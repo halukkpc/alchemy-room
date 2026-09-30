@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/alchemy_room.iml" filepath="$PROJECT_DIR$/alchemy_room.iml" />
+      <module fileurl="file://$PROJECT_DIR$/android/alchemy_room_android.iml" filepath="$PROJECT_DIR$/android/alchemy_room_android.iml" />
+    </modules>
+  </component>
+</project>

@@ -1,0 +1,414 @@
+import 'package:flutter/material.dart';
+
+import '../game_state.dart';
+import '../sfx.dart';
+import '../theme.dart';
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key, required this.game});
+  final GameState game;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: ListenableBuilder(
+        listenable: game,
+        builder: (context, _) => Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+              child: Row(
+                children: [
+                  SquareButton(
+                    onTap: () {
+                      game.tap();
+                      Navigator.pop(context);
+                    },
+                    child: const Icon(Icons.arrow_back_rounded, size: 22),
+                  ),
+                  Expanded(
+                    child: Text(
+                      game.t('sTitle'),
+                      textAlign: TextAlign.center,
+                      style: serif.copyWith(fontSize: 18, letterSpacing: 1.5),
+                    ),
+                  ),
+                  const SizedBox(width: 44),
+                ],
+              ),
+            ),
+            Expanded(child: _body(context)),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Widget _body(BuildContext context) {
+    final n = game.found.length, total = game.book.total;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      children: [
+        _Group(
+          title: game.t('gSound'),
+          children: [
+            _SwitchRow(
+              icon: '🔊',
+              title: game.t('lSound'),
+              subtitle: game.t('dSound'),
+              value: game.sound,
+              onChanged: (v) {
+                game.update(sound: v);
+                game.sfx(Sfx.merge);
+              },
+            ),
+            _SegRow(
+              icon: '📳',
+              title: game.t('lVib'),
+              subtitle: game.t('dVib'),
+              options: {
+                for (final k in ['off', 'light', 'strong']) k: game.t('hap.$k'),
+              },
+              value: game.haptic,
+              onChanged: (v) {
+                game.update(haptic: v);
+                game.buzz(Haptic.hard); // seçilen şiddeti hemen hissettir
+              },
+            ),
+          ],
+        ),
+        _Group(
+          title: game.t('gView'),
+          children: [
+            _SegRow(
+              icon: '🌐',
+              title: game.t('lLang'),
+              options: const {'tr': 'Türkçe', 'en': 'English'},
+              value: game.lang,
+              onChanged: (v) => game.update(lang: v),
+            ),
+            _SegRow(
+              icon: '🔎',
+              title: game.t('lSize'),
+              subtitle: game.t('dSize'),
+              options: {
+                for (final k in ['s', 'm', 'l']) k: game.t('size.$k'),
+              },
+              value: game.size,
+              onChanged: (v) => game.update(size: v),
+            ),
+            _SegRow(
+              icon: '↕️',
+              title: game.t('lSort'),
+              options: {
+                for (final k in ['found', 'az']) k: game.t('sort.$k'),
+              },
+              value: game.sort,
+              onChanged: (v) => game.update(sort: v),
+            ),
+            _SwitchRow(
+              icon: '🎞️',
+              title: game.t('lReduce'),
+              subtitle: game.t('dReduce'),
+              value: game.reduceMotion,
+              onChanged: (v) => game.update(reduceMotion: v),
+            ),
+          ],
+        ),
+        _Group(
+          title: game.t('gStats'),
+          children: [
+            Row(
+              children: [
+                _Stat('$n', game.t('items')),
+                _Stat('${(n / total * 100).round()}%', game.t('pct')),
+                _Stat('${game.book.recipes.length}', game.t('combos')),
+                _Stat('${game.hints}', game.t('hints')),
+              ],
+            ),
+          ],
+        ),
+        _Group(
+          title: game.t('gData'),
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: GestureDetector(
+                onTap: () => _confirmReset(context),
+                child: Container(
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppColors.danger.withValues(alpha: .12),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.danger.withValues(alpha: .4),
+                    ),
+                  ),
+                  child: Text(
+                    '🗑️  ${game.t('reset')}',
+                    style: const TextStyle(
+                      color: AppColors.danger,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        Center(
+          child: Text(
+            game.t('about').replaceAll('{v}', game.book.version),
+            style: const TextStyle(
+              color: AppColors.ink3,
+              fontSize: 12,
+              height: 1.7,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _confirmReset(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      icon: const Text('⚠️', style: TextStyle(fontSize: 44)),
+      title: Text(
+        game.t('rTitle'),
+        style: serif.copyWith(color: AppColors.gold2),
+      ),
+      content: Text(
+        game.t('rText'),
+        textAlign: TextAlign.center,
+        style: const TextStyle(color: AppColors.ink2),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(game.t('cancel')),
+        ),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.danger,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () {
+            game.reset();
+            Navigator.pop(ctx);
+          },
+          child: Text(game.t('ok')),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Group extends StatelessWidget {
+  const _Group({required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            title.toUpperCase(),
+            style: const TextStyle(
+              color: AppColors.gold,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.6,
+            ),
+          ),
+        ),
+        GlassCard(
+          child: Column(
+            children: [
+              for (var i = 0; i < children.length; i++) ...[
+                if (i > 0) Divider(height: 1, color: AppColors.cardBorder),
+                children[i],
+              ],
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _RowHead extends StatelessWidget {
+  const _RowHead({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+  });
+  final String icon, title;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      SizedBox(
+        width: 28,
+        child: Text(
+          icon,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 22),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+            ),
+            if (subtitle case final sub?)
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Text(
+                  sub,
+                  style: const TextStyle(color: AppColors.ink3, fontSize: 12.5),
+                ),
+              ),
+          ],
+        ),
+      ),
+      if (trailing != null) trailing!,
+    ],
+  );
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+  final String icon, title, subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+    child: _RowHead(
+      icon: icon,
+      title: title,
+      subtitle: subtitle,
+      trailing: Switch(
+        value: value,
+        onChanged: onChanged,
+        activeThumbColor: Colors.white,
+        activeTrackColor: AppColors.gold,
+        inactiveTrackColor: Colors.white.withValues(alpha: .14),
+        inactiveThumbColor: Colors.white,
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+    ),
+  );
+}
+
+class _SegRow extends StatelessWidget {
+  const _SegRow({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+  final String icon, title, value;
+  final String? subtitle;
+  final Map<String, String> options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      children: [
+        _RowHead(icon: icon, title: title, subtitle: subtitle),
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: .28),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              for (final e in options.entries)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(e.key),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: e.key == value
+                            ? AppColors.gold
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        e.value,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: e.key == value
+                              ? const Color(0xFF2B1A00)
+                              : AppColors.ink2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat(this.value, this.label);
+  final String value, label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 14),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: serif.copyWith(fontSize: 22, color: AppColors.gold2),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: AppColors.ink3),
+          ),
+        ],
+      ),
+    ),
+  );
+}
