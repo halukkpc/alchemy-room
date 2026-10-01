@@ -123,7 +123,7 @@ class SettingsScreen extends StatelessWidget {
                 _Stat('$n', game.t('items')),
                 _Stat('${(n / total * 100).round()}%', game.t('pct')),
                 _Stat('${game.book.recipes.length}', game.t('combos')),
-                _Stat('${game.hints}', game.t('hints')),
+                _Stat('∞', game.t('hints')),
               ],
             ),
           ],

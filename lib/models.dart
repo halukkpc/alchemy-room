@@ -32,25 +32,60 @@ class Item {
   final int? autoUnlockAt;
 
   String label(String lang) => lang == 'tr' ? nameTr : name;
+
+  /// Büyük Eser'in bir evresi ya da Felsefe Taşı'nın kendisi.
+  bool get opus => category == 'magnum_opus';
 }
 
 /// `recipes.json` içeriğinin bellekteki hali.
 class RecipeBook {
   RecipeBook._({
     required this.version,
+    required this.categories,
     required this.items,
     required this.itemList,
     required this.recipes,
   });
 
   final String version;
+
+  /// Kategori kimlikleri, dosyadaki sırayla.
+  final List<String> categories;
   final Map<String, Item> items;
   final List<Item> itemList;
   final Map<String, String> recipes;
 
+  /// [id] öğesini veren tarifler: (a, b).
+  List<(String, String)> recipesFor(String id) => _makes[id] ?? const [];
+
+  /// [id] öğesinin girdiği tarifler: (diğer öğe, sonuç).
+  List<(String, String)> usesOf(String id) => _uses[id] ?? const [];
+
+  late final _makes = () {
+    final m = <String, List<(String, String)>>{};
+    for (final e in recipes.entries) {
+      final [a, b] = e.key.split('|');
+      (m[e.value] ??= []).add((a, b));
+    }
+    return m;
+  }();
+
+  late final _uses = () {
+    final m = <String, List<(String, String)>>{};
+    for (final e in recipes.entries) {
+      final [a, b] = e.key.split('|');
+      (m[a] ??= []).add((b, e.value));
+      if (a != b) (m[b] ??= []).add((a, e.value));
+    }
+    return m;
+  }();
+
   List<Item> get baseItems => itemList.where((i) => i.base).toList();
   List<Item> get autoUnlocks =>
       itemList.where((i) => i.autoUnlockAt != null).toList();
+
+  /// Büyük Eser öğeleri, dosyadaki sırayla: Nigredo → … → Felsefe Taşı.
+  late final List<Item> opus = itemList.where((i) => i.opus).toList();
   int get total => itemList.length;
 
   /// Sıralı çift anahtarı: (a,b) ile (b,a) aynı tarife gider.
@@ -87,6 +122,7 @@ class RecipeBook {
     ];
     return RecipeBook._(
       version: json['version'] as String,
+      categories: [...layerOfCat.keys],
       items: {for (final i in list) i.id: i},
       itemList: list,
       recipes: {
@@ -96,4 +132,36 @@ class RecipeBook {
       },
     );
   }
+}
+
+/// `encyclopedia.json`: her öğe için iki dilde ansiklopedi metni.
+class Lore {
+  const Lore(this._entries);
+  const Lore.empty() : _entries = const {};
+
+  final Map<String, Map<String, String>> _entries;
+
+  /// Metin yoksa null; sayfa açıklama kısmını gizler.
+  String? text(String id, String lang) => _entries[id]?[lang];
+
+  Iterable<String> get ids => _entries.keys;
+
+  static Future<Lore> load() async {
+    try {
+      return Lore.fromJson(
+        jsonDecode(await rootBundle.loadString('encyclopedia.json'))
+            as Map<String, dynamic>,
+      );
+    } catch (_) {
+      return const Lore.empty();
+    }
+  }
+
+  factory Lore.fromJson(Map<String, dynamic> json) => Lore({
+    for (final e in (json['entries'] as Map).entries)
+      e.key as String: {
+        for (final t in (e.value as Map).entries)
+          t.key as String: t.value as String,
+      },
+  });
 }

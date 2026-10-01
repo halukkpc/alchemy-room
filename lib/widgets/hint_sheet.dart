@@ -10,7 +10,6 @@ Future<bool?> showHintSheet(
   BuildContext context,
   GameState game, {
   required Hint? hint,
-  required bool outOfHints,
 }) {
   return showModalBottomSheet<bool>(
     context: context,
@@ -115,7 +114,7 @@ Future<bool?> showHintSheet(
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
-                  game.t(outOfHints ? 'hintEmpty' : 'hintNone'),
+                  game.t('hintNone'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: AppColors.ink2,
@@ -128,7 +127,7 @@ Future<bool?> showHintSheet(
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
               child: Text(
-                '${game.t('hintClose')}  ·  ${game.t('hintLeft')}: ${game.hints}',
+                '${game.t('hintClose')}  ·  ${game.t('hintUnlimited')}',
                 style: const TextStyle(color: AppColors.ink2),
               ),
             ),
