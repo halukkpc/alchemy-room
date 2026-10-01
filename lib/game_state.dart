@@ -72,11 +72,6 @@ class GameState extends ChangeNotifier {
   /// 5 Felsefe Taşı. Evreler birbirinden yapıldığı için sırayla gelir.
   int get opusLevel => book.opus.where((i) => has(i.id)).length;
 
-  /// Dört evre bulundu ama Taş henüz doğmadı: ana ekran finali oynatmalı.
-  /// Final yarıda kalırsa (uygulama kapanırsa) ana ekranda yeniden oynar.
-  bool get stoneDue =>
-      opusLevel == book.opus.length - 1 && !has(book.opus.last.id);
-
   // ---------------- oyun ----------------
 
   /// Yeni bir öğe bulunduysa true döner.
@@ -111,13 +106,6 @@ class GameState extends ChangeNotifier {
   void markWon() {
     won = true;
     _save();
-  }
-
-  /// Final Taş'ı doğurdu: Taş bulunur ve Büyük Eser tamamlanır.
-  void bearStone() {
-    if (!stoneDue) return;
-    won = true;
-    discover(book.opus.last.id);
   }
 
   void reset() {

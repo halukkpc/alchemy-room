@@ -5,7 +5,6 @@ import 'package:alchemy_room/game_state.dart';
 import 'package:alchemy_room/main.dart';
 import 'package:alchemy_room/screens/discovery_screen.dart';
 import 'package:alchemy_room/screens/encyclopedia_screen.dart';
-import 'package:alchemy_room/widgets/finale.dart';
 import 'package:alchemy_room/widgets/opus.dart';
 import 'package:alchemy_room/widgets/orrery.dart';
 import 'package:alchemy_room/widgets/piece_view.dart';
@@ -272,7 +271,6 @@ void craftFlowTest() {
     expect(rows(), 2);
 
     // İpucu: sınırsız, iki öğeyi çalışma alanına koyar
-    expect(find.text('∞'), findsOneWidget);
     await tester.tap(find.text('💡'));
     await tester.pumpAndSettle();
     expect(find.text('İpucu'), findsOneWidget);
@@ -384,30 +382,11 @@ void opusTest() {
     expect(book.opus.last.goal, isTrue);
   });
 
-  testWidgets('Büyük Eser: ana ekranda Devam Et\'in üstünde görünür', (
-    tester,
-  ) async {
-    var game = await boot(tester, ['steam']);
+  testWidgets('Büyük Eser: ana ekranda evre yuvaları yok', (tester) async {
+    final game = await boot(tester, ['steam', 'nigredo', 'albedo']);
     await tester.pumpWidget(AlchemyApp(game: game));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.byType(OpusTrack), findsNothing);
-
-    game = await boot(tester, ['steam', 'nigredo', 'albedo']);
-    await tester.pumpWidget(AlchemyApp(game: game));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(OpusTrack), findsOneWidget);
-    expect(find.byKey(const ValueKey('opus-nigredo')), findsOneWidget);
-    expect(find.byKey(const ValueKey('opus-albedo')), findsOneWidget);
-    expect(find.byKey(const ValueKey('opus-rubedo-empty')), findsOneWidget);
-    expect(
-      tester.getBottomLeft(find.byType(OpusTrack)).dy,
-      lessThan(tester.getTopLeft(find.textContaining('DEVAM')).dy),
-    );
-
-    // Bulunan evreye dokununca ansiklopedi sayfası açılır
-    await tester.tap(find.byKey(const ValueKey('opus-nigredo')));
-    await tester.pumpAndSettle();
-    expect(find.byType(EntryScreen), findsOneWidget);
   });
 
   testWidgets('Büyük Eser: evreye ve Taş\'a özel kutlama', (tester) async {
@@ -493,107 +472,23 @@ void opusTest() {
     expect(tester.widget<Orrery>(find.byType(Orrery)).level, 1);
   });
 
-  test('Büyük Eser: dört evreden sonra Taş finalde doğar', () async {
-    SharedPreferences.setMockInitialValues({});
-    final book = RecipeBook.fromJson(
-      jsonDecode(File('recipes.json').readAsStringSync())
-          as Map<String, dynamic>,
-    );
-    final game = GameState(book, await SharedPreferences.getInstance());
-    for (final id in ['nigredo', 'albedo', 'citrinitas']) {
-      game.discover(id);
-    }
-    expect(game.stoneDue, isFalse);
-    game.bearStone(); // vakti gelmeden Taş doğmaz
-    expect(game.has('philosopher_stone'), isFalse);
-    game.discover('rubedo');
-    expect(game.stoneDue, isTrue);
-    game.bearStone();
-    expect(game.has('philosopher_stone'), isTrue);
-    expect(game.won, isTrue);
-    expect(game.stoneDue, isFalse);
-  });
-
-  testWidgets('Büyük Eser: final ana ekranda oynar, Taş kürenin yerine geçer', (
-    tester,
-  ) async {
+  testWidgets('Büyük Eser: Taş bulununca kürenin yerini alır', (tester) async {
     final game =
         await boot(tester, ['nigredo', 'albedo', 'citrinitas', 'rubedo'])
           ..update(reduceMotion: false)
-          ..markOpusShown(3);
+          ..markOpusShown(4);
     await tester.pumpWidget(AlchemyApp(game: game));
-
-    Future<void> play(double seconds) async {
-      for (var i = 0; i < seconds * 20; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-      }
-    }
-
-    double labels() => tester
-        .widget<FadeTransition>(
-          find
-              .ancestor(
-                of: find.textContaining('DEVAM'),
-                matching: find.byType(FadeTransition),
-              )
-              .first,
-        )
-        .opacity
-        .value;
-    final overlay = find.byType(FinaleOverlay);
+    await tester.pump(const Duration(milliseconds: 300));
     final stone = find.descendant(
       of: find.byType(Orrery),
       matching: find.byType(Image),
     );
-
-    // Önce dördüncü halka açılır, final ondan sonra başlar
-    await play(.5);
-    expect(overlay, findsNothing);
-    await play(2.5);
-    expect(game.opusShown, 4);
-    expect(overlay, findsOneWidget);
-
-    // Yazılar söner, evreler yükselip kürenin etrafında döner
-    await play(2);
-    expect(labels(), lessThan(.01));
-    expect(game.has('philosopher_stone'), isFalse);
-
-    // Patlama ve Taş'ın doğuşu: ortada dönerken kürenin yerinde Taş yok
-    await play(Finale.born + 1 - 2);
     expect(stone, findsNothing);
-    expect(
-      find.descendant(of: overlay, matching: find.byType(Image)),
-      findsOneWidget,
-    );
 
-    // Taş yerine oturunca bulunmuş sayılır, yazılar geri gelir
-    await play(Finale.total - Finale.born);
-    expect(game.has('philosopher_stone'), isTrue);
-    expect(game.won, isTrue);
-    expect(overlay, findsNothing);
-    expect(stone, findsOneWidget);
-    expect(labels(), 1);
-    expect(tester.widget<Orrery>(find.byType(Orrery)).level, 5);
-    await play(3);
+    game.discover('philosopher_stone');
+    await tester.pump();
+    expect(stone, findsOneWidget); // animasyonsuz, hemen
+    await tester.pump(const Duration(seconds: 3));
     expect(game.opusShown, 5);
-  });
-
-  testWidgets('Büyük Eser: animasyonlar kapalıysa Taş hemen gelir', (
-    tester,
-  ) async {
-    final game = await boot(tester, [
-      'nigredo',
-      'albedo',
-      'citrinitas',
-      'rubedo',
-    ]);
-    await tester.pumpWidget(AlchemyApp(game: game));
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.byType(FinaleOverlay), findsNothing);
-    expect(game.has('philosopher_stone'), isTrue);
-    expect(
-      find.descendant(of: find.byType(Orrery), matching: find.byType(Image)),
-      findsOneWidget,
-    );
   });
 }

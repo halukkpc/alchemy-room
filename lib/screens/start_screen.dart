@@ -7,167 +7,36 @@ import '../main.dart' show fadeRoute;
 import '../sfx.dart';
 import '../theme.dart';
 import '../widgets/emoji_text.dart';
-import '../widgets/finale.dart';
-import '../widgets/opus.dart';
 import '../widgets/orrery.dart';
 import 'craft_screen.dart';
 import 'encyclopedia_screen.dart';
 import 'settings_screen.dart';
 
-class StartScreen extends StatefulWidget {
+class StartScreen extends StatelessWidget {
   const StartScreen({super.key, required this.game});
   final GameState game;
 
   @override
-  State<StartScreen> createState() => _StartScreenState();
-}
-
-/// Finalin sesli anları (sn).
-const _cues = [Finale.lift, Finale.bang, Finale.born, Finale.landed];
-
-class _StartScreenState extends State<StartScreen>
-    with SingleTickerProviderStateMixin {
-  GameState get game => widget.game;
-
-  late final _finale = AnimationController(
-    vsync: this,
-    duration: Finale.duration,
-  )..addListener(_onFinaleTick);
-
-  /// Final sürerken yazıların görünürlüğü.
-  late final _ui = _finale.drive(_Fn(Finale.labels));
-
-  FinaleLayout? _layout;
-  int _cue = 0;
-  bool _current = true;
-
-  final _stageKey = GlobalKey();
-  final _orbKey = GlobalKey();
-  final _trackKey = GlobalKey();
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // Üstte başka ekran varken final beklesin.
-    _current = ModalRoute.isCurrentOf(context) ?? true;
-    _scheduleFinale();
-  }
-
-  @override
-  void dispose() {
-    _finale.dispose();
-    super.dispose();
-  }
-
-  /// Dört evre bulunmuş, dördüncü halka kürede açılmışsa ve ekran
-  /// görünüyorsa final başlar. Yerleşim bitince ölçülsün diye çerçeve sonu.
-  void _scheduleFinale() =>
-      WidgetsBinding.instance.addPostFrameCallback((_) => _startFinale());
-
-  void _startFinale() {
-    if (!mounted || _layout != null || !_current || !game.stoneDue) return;
-    if (game.opusShown < game.opusLevel) return; // halka henüz açılıyor
-    final layout = game.reduceMotion ? null : _measure();
-    if (layout == null) {
-      game.bearStone();
-      return;
-    }
-    setState(() {
-      _layout = layout;
-      _cue = 0;
-    });
-    _finale.forward(from: 0).whenComplete(() {
-      if (!mounted) return;
-      _finale.value = 0;
-      setState(() => _layout = null);
-    });
-  }
-
-  /// Kürenin ve izdeki evrelerin yerleri, sahnenin koordinatlarında.
-  FinaleLayout? _measure() {
-    RenderBox? box(GlobalKey k) {
-      final b = k.currentContext?.findRenderObject();
-      return b is RenderBox && b.hasSize ? b : null;
-    }
-
-    final stage = box(_stageKey), orb = box(_orbKey), track = box(_trackKey);
-    final opus = _trackKey.currentWidget as OpusTrack?;
-    if (stage == null || orb == null || track == null || opus == null) {
-      return null;
-    }
-    Offset at(RenderBox b, Offset p) => b.localToGlobal(p, ancestor: stage);
-    return FinaleLayout(
-      size: stage.size,
-      orb: at(orb, orb.size.center(Offset.zero)),
-      radius: orb.size.shortestSide / Orrery.span,
-      slots: [for (var i = 0; i < 4; i++) at(track, opus.slotCenter(i))],
-      slotSize: opus.size,
-    );
-  }
-
-  void _onFinaleTick() {
-    final s = _finale.value * Finale.total;
-    while (_cue < _cues.length && s >= _cues[_cue]) {
-      switch (_cue++) {
-        case 0:
-          game.sfx(Sfx.discover);
-          game.buzz(Haptic.soft);
-        case 1:
-          game.sfx(Sfx.win);
-          game.buzz(Haptic.hard);
-        case 2:
-          game.buzz(Haptic.soft);
-        case 3:
-          // Taş yerine oturdu: artık kürenin yerinde o çizilir.
-          game.bearStone();
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final layout = _layout;
-    return Scaffold(
-      body: ClipRect(
-        child: Stack(
-          key: _stageKey,
-          fit: StackFit.expand,
-          children: [
-            const RepaintBoundary(child: CustomPaint(painter: _StarField())),
-            SafeArea(
-              child: ListenableBuilder(
-                listenable: game,
-                builder: (context, _) =>
-                    _content(context, playing: layout != null),
-              ),
+  Widget build(BuildContext context) => Scaffold(
+    body: ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const RepaintBoundary(child: CustomPaint(painter: _StarField())),
+          SafeArea(
+            child: ListenableBuilder(
+              listenable: game,
+              builder: (context, _) => _content(context),
             ),
-            if (layout != null)
-              Positioned.fill(
-                child: FinaleOverlay(
-                  animation: _finale,
-                  layout: layout,
-                  stages: game.book.opus.take(4).toList(),
-                  stone: _stoneGlyph,
-                ),
-              ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 
-  Widget get _stoneGlyph {
-    final stone = game.book.opus.last;
-    return ItemGlyph(emoji: stone.emoji, icon: stone.icon, size: 100);
-  }
-
-  /// Ana ekranın kendisi. Final sürerken kürenin dışındaki her şey söner.
-  Widget _content(BuildContext context, {required bool playing}) {
+  Widget _content(BuildContext context) {
     final n = game.found.length, total = game.book.total;
-    Widget fade(Widget child) => FadeTransition(
-      opacity: _ui,
-      child: IgnorePointer(ignoring: playing, child: child),
-    );
+    final stone = game.book.opus.last;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
@@ -179,7 +48,6 @@ class _StartScreenState extends State<StartScreen>
                 Flexible(
                   child: LayoutBuilder(
                     builder: (context, box) => Orrery(
-                      key: _orbKey,
                       radius: math.min(
                         math.min(
                           box.maxWidth * .225,
@@ -190,123 +58,96 @@ class _StartScreenState extends State<StartScreen>
                       animate: !game.reduceMotion,
                       level: game.opusLevel,
                       seen: game.opusShown,
-                      stone: _stoneGlyph,
-                      finale: playing ? _finale : null,
+                      stone: ItemGlyph(
+                        emoji: stone.emoji,
+                        icon: stone.icon,
+                        size: 100,
+                      ),
                       onStep: (level) {
-                        // Taş'ın sesi finalde çaldı.
+                        // Taş'ın kutlaması keşif ekranında yapıldı.
                         if (level > 4) return;
                         game.sfx(Sfx.discover);
                         game.buzz(Haptic.soft);
                       },
-                      onRevealed: (level) {
-                        game.markOpusShown(level);
-                        _scheduleFinale();
-                      },
+                      onRevealed: game.markOpusShown,
                     ),
                   ),
                 ),
                 const SizedBox(height: 18),
-                fade(
-                  Column(
-                    children: [
-                      _Title(game.t('title')),
-                      const SizedBox(height: 10),
-                      Text(
-                        game.t('tag'),
-                        textAlign: TextAlign.center,
-                        style: serif.copyWith(
-                          fontSize: 14,
-                          letterSpacing: 2.6,
-                          color: const Color(0xFFE6CB8E),
-                          shadows: const [
-                            Shadow(
-                              color: Color(0x99000000),
-                              offset: Offset(0, 1),
-                              blurRadius: 3,
-                            ),
-                          ],
-                        ),
+                _Title(game.t('title')),
+                const SizedBox(height: 10),
+                Text(
+                  game.t('tag'),
+                  textAlign: TextAlign.center,
+                  style: serif.copyWith(
+                    fontSize: 14,
+                    letterSpacing: 2.6,
+                    color: const Color(0xFFE6CB8E),
+                    shadows: const [
+                      Shadow(
+                        color: Color(0x99000000),
+                        offset: Offset(0, 1),
+                        blurRadius: 3,
                       ),
-                      const SizedBox(height: 26),
-                      _Progress(found: n, total: total, label: game.t('disc')),
                     ],
                   ),
                 ),
+                const SizedBox(height: 26),
+                _Progress(found: n, total: total, label: game.t('disc')),
               ],
             ),
           ),
           const SizedBox(height: 16),
-          // Büyük Eser'den bir şey bulununca evreler burada parlar. Finalde
-          // evreler buradan yükselir.
-          if (game.book.opus.any((i) => game.has(i.id))) ...[
-            fade(OpusTrack(key: _trackKey, game: game, interactive: true)),
-            const SizedBox(height: 16),
-          ],
-          fade(
-            Column(
-              children: [
-                _PrimaryButton(
-                  icon: Icons.play_arrow_rounded,
-                  label: game.t(game.started ? 'cont' : 'play'),
+          _PrimaryButton(
+            icon: Icons.play_arrow_rounded,
+            label: game.t(game.started ? 'cont' : 'play'),
+            onTap: () {
+              game.tap();
+              Navigator.push(context, fadeRoute(CraftScreen(game: game)));
+            },
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _GhostButton(
+                  icon: Icons.menu_book_rounded,
+                  label: game.t('enc'),
                   onTap: () {
                     game.tap();
-                    Navigator.push(context, fadeRoute(CraftScreen(game: game)));
+                    Navigator.push(
+                      context,
+                      fadeRoute(EncyclopediaScreen(game: game)),
+                    );
                   },
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _GhostButton(
-                        icon: Icons.menu_book_rounded,
-                        label: game.t('enc'),
-                        onTap: () {
-                          game.tap();
-                          Navigator.push(
-                            context,
-                            fadeRoute(EncyclopediaScreen(game: game)),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _GhostButton(
-                        icon: Icons.settings_rounded,
-                        label: game.t('settings'),
-                        onTap: () {
-                          game.tap();
-                          Navigator.push(
-                            context,
-                            fadeRoute(SettingsScreen(game: game)),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _GhostButton(
+                  icon: Icons.settings_rounded,
+                  label: game.t('settings'),
+                  onTap: () {
+                    game.tap();
+                    Navigator.push(
+                      context,
+                      fadeRoute(SettingsScreen(game: game)),
+                    );
+                  },
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  'v${game.book.version}',
-                  style: const TextStyle(color: AppColors.ink3, fontSize: 12),
-                ),
-              ],
-            ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'v${game.book.version}',
+            style: const TextStyle(color: AppColors.ink3, fontSize: 12),
           ),
           const SizedBox(height: 8),
         ],
       ),
     );
   }
-}
-
-/// Finalin bir zaman fonksiyonunu animasyon dönüşümü olarak kullanır.
-class _Fn extends Animatable<double> {
-  const _Fn(this.f);
-  final double Function(double s) f;
-
-  @override
-  double transform(double t) => f(t * Finale.total);
 }
 
 /// Altın gradyanlı serif başlık; her kelimenin ilk harfi daha büyük.

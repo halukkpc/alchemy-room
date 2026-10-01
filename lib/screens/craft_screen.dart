@@ -270,9 +270,8 @@ class _CraftScreenState extends State<CraftScreen> {
     _pump();
   }
 
-  /// Keşif ekranlarını sırayla gösterir. Büyük Eser evreleri kendi
-  /// kutlamalarını burada alır; dördüncüsünden sonra ana ekrana dönülür ve
-  /// Taş orada, finalde doğar.
+  /// Keşif ekranlarını sırayla gösterir. Büyük Eser öğeleri kendi
+  /// kutlamalarını (ve Taş oyunun finalini) bu ekranda alır.
   void _pump() {
     if (_showingDiscovery || !mounted || _queue.isEmpty) return;
     final d = _queue.removeAt(0);
@@ -297,13 +296,7 @@ class _CraftScreenState extends State<CraftScreen> {
         )
         .then((_) {
           _showingDiscovery = false;
-          if (!mounted) return;
-          // Dördüncü evre: final ana ekranda oynar.
-          if (game.stoneDue) {
-            Navigator.popUntil(context, (r) => r.isFirst);
-          } else {
-            _pump();
-          }
+          _pump();
         });
   }
 
@@ -549,19 +542,9 @@ class _CraftScreenState extends State<CraftScreen> {
             child: const Text('📖', style: TextStyle(fontSize: 20)),
           ),
           const SizedBox(width: 10),
-          // İpuçları sınırsız.
-          Badge(
-            label: const Text(
-              '∞',
-              style: TextStyle(fontWeight: FontWeight.w800),
-            ),
-            backgroundColor: AppColors.gold,
-            textColor: const Color(0xFF2B1A00),
-            offset: const Offset(-2, -2),
-            child: SquareButton(
-              onTap: _onHint,
-              child: const Text('💡', style: TextStyle(fontSize: 20)),
-            ),
+          SquareButton(
+            onTap: _onHint,
+            child: const Text('💡', style: TextStyle(fontSize: 20)),
           ),
           const SizedBox(width: 10),
           SquareButton(

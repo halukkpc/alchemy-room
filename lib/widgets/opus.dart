@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../game_state.dart';
 import '../models.dart';
-import '../screens/encyclopedia_screen.dart';
 import '../theme.dart';
 import 'emoji_text.dart';
 
@@ -26,7 +25,6 @@ class OpusTrack extends StatelessWidget {
     required this.game,
     this.current,
     this.size = 42,
-    this.interactive = false,
   });
 
   final GameState game;
@@ -35,16 +33,10 @@ class OpusTrack extends StatelessWidget {
   final String? current;
   final double size;
 
-  /// Bulunan duraklara dokununca ansiklopedi sayfası açılır.
-  final bool interactive;
-
-  /// [i]. durağın merkezi, izin sol üst köşesine göre.
-  Offset slotCenter(int i) => Offset(i * size * 1.34 + size / 2, size / 2);
-
   @override
   Widget build(BuildContext context) {
     final stages = game.book.opus;
-    final gap = size * .34; // [slotCenter] ile aynı
+    final gap = size * .34;
     return Semantics(
       label: [
         game.t('cat.magnum_opus'),
@@ -73,13 +65,7 @@ class OpusTrack extends StatelessWidget {
                   color: Colors.white.withValues(alpha: .1),
                 ),
               ),
-            _Stage(
-              game: game,
-              item: s,
-              size: size,
-              current: s.id == current,
-              interactive: interactive,
-            ),
+            _Stage(game: game, item: s, size: size, current: s.id == current),
           ],
         ],
       ),
@@ -93,13 +79,12 @@ class _Stage extends StatelessWidget {
     required this.item,
     required this.size,
     required this.current,
-    required this.interactive,
   });
 
   final GameState game;
   final Item item;
   final double size;
-  final bool current, interactive;
+  final bool current;
 
   @override
   Widget build(BuildContext context) {
@@ -115,17 +100,11 @@ class _Stage extends StatelessWidget {
         ),
       );
     }
-    final slot = OpusSlot(
+    return OpusSlot(
       key: ValueKey('opus-${item.id}'),
       item: item,
       size: size,
       current: current,
-    );
-    if (!interactive) return slot;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => openEntry(context, game, item),
-      child: slot,
     );
   }
 }

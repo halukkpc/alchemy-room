@@ -4,13 +4,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
-import 'finale.dart';
 import 'opus.dart' show opusColor;
 
 /// Ana ekranın merkezi: altın cam küre içinde iksir şişesi. Büyük Eser'in
-/// her evresi kürenin etrafına dönen bir halka ekler. Dört evre tamamlanınca
-/// final ([Finale]) oynar: küre ışıkla dolup patlar ve Taş doğar. Ondan sonra
-/// küre de halkalar da yoktur: yerinde yalnızca Taş kalır.
+/// her evresi kürenin etrafına dönen bir halka ekler. Felsefe Taşı
+/// bulununca küre de halkalar da gider: yerinde yalnızca Taş kalır.
 ///
 /// Sahne kürenin yarıçapı [radius] ile ölçeklenir; kutu [span]·R karedir.
 /// Arkadaki mor ışıma ve sembol çemberi kutunun dışına taşar.
@@ -22,7 +20,6 @@ class Orrery extends StatefulWidget {
     this.level = 0,
     this.seen = 0,
     this.stone,
-    this.finale,
     this.onStep,
     this.onRevealed,
   });
@@ -46,10 +43,6 @@ class Orrery extends StatefulWidget {
   /// Taş bulununca kürenin yerini alan görsel.
   final Widget? stone;
 
-  /// Final sürerken ilerlemesi (0..1, bkz. [Finale]): küre ışıkla dolar,
-  /// halkalar hızlanır, patlamada ikisi de yok olur.
-  final Animation<double>? finale;
-
   /// Açılışta her adım başlarken (ses ve titreşim için).
   final ValueChanged<int>? onStep;
 
@@ -70,7 +63,7 @@ class _Plan {
   const _Plan(this.from, this.to);
   final int from, to;
 
-  /// Taş'ın adımı yalnızca süzülmesinin yavaşça başlaması; doğuşu finalde.
+  /// Taş'ın adımında küre hemen gider; Taş'ın süzülmesi yavaşça başlar.
   static const _lead = .7, _ring = 1.5, _settle = 2.0;
   static double _len(int level) => level == 5 ? _settle : _ring;
 
@@ -95,21 +88,15 @@ class _Plan {
 double _smooth(double x, double a, double b) =>
     Curves.easeInOut.transform(((x - a) / (b - a)).clamp(0.0, 1.0));
 
-/// Çizicilerin ve Taş'ın ortak okuduğu an: saat, açılış ve final.
+/// Çizicilerin ve Taş'ın ortak okuduğu an: saat ve açılış ilerlemesi.
 class _Scene {
-  _Scene(this.clock, this.reveal, this.plan, this.finale);
+  _Scene(this.clock, this.reveal, this.plan);
   final AnimationController clock, reveal;
   final _Plan plan;
-  final Animation<double>? finale;
 
-  late final listenable = Listenable.merge([clock, reveal, finale]);
+  late final listenable = Listenable.merge([clock, reveal]);
   double get t => clock.value * _loop;
   double progress(int level) => plan.progress(level, reveal.value * plan.total);
-
-  double get _s => (finale?.value ?? 0) * Finale.total;
-  double get glow => finale == null ? 0 : Finale.glow(_s);
-  double get spin => finale == null ? 0 : Finale.spin(_s);
-  bool get gone => finale != null && Finale.gone(_s);
 }
 
 class _OrreryState extends State<Orrery> with TickerProviderStateMixin {
@@ -192,7 +179,7 @@ class _OrreryState extends State<Orrery> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final side = widget.radius * Orrery.span;
-    final scene = _Scene(_clock, _reveal, _plan, widget.finale);
+    final scene = _Scene(_clock, _reveal, _plan);
     final stone = widget.stone;
     return SizedBox.square(
       dimension: side,
@@ -230,7 +217,7 @@ class _OrreryState extends State<Orrery> with TickerProviderStateMixin {
   }
 }
 
-/// Kürenin yerinde hafifçe süzülen Taş. Finalden buraya döndüğünde durgun
+/// Kürenin yerinde hafifçe süzülen Taş. Belirdiğinde durgun
 /// gelir; süzülmesi yavaşça başlar.
 class _Stone extends StatelessWidget {
   const _Stone({
@@ -298,16 +285,8 @@ class _Ring {
   /// [th] açısındaki nokta; sin(th) > 0 olan yarı izleyiciye yakındır,
   /// th = 0 ve π büyük eksenin uçlarıdır. [grow] 0'da halka kürenin
   /// yüzeyindedir, 1'de kendi yarıçapında (açılışta dışarı doğru büyür).
-  /// [spin] finalde eklenen dönüş; halka kendi yönünde hızlanır.
-  Offset at(
-    Offset c,
-    double r,
-    double t,
-    double th, {
-    double grow = 1,
-    double spin = 0,
-  }) {
-    final a = angle + 2 * math.pi * t / period + spin * period.sign;
+  Offset at(Offset c, double r, double t, double th, [double grow = 1]) {
+    final a = angle + 2 * math.pi * t / period;
     final rad = (1 + (radius - 1) * grow) * r;
     final x = rad * math.cos(th);
     final y = rad * math.sin(th) * math.cos(tilt);
@@ -365,8 +344,8 @@ class _OrreryPainter extends CustomPainter {
     : super(repaint: scene.listenable);
   final _Scene scene;
 
-  /// Ön katman: halkaların önden geçen yarıları ve finalde küreyi dolduran
-  /// ışık. Arka katman: arka yarılar, küre ve içindeki şişe.
+  /// Ön katman: halkaların önden geçen yarıları. Arka katman: arka yarılar,
+  /// küre ve içindeki şişe.
   final bool front;
 
   @override
@@ -379,20 +358,16 @@ class _OrreryPainter extends CustomPainter {
       if (!front) _stoneGlow(canvas, c, r, t);
       return;
     }
-    if (scene.gone) return;
-    final spin = scene.spin;
     final rings = math.min(scene.plan.to, _rings.length);
     for (var i = 0; i < rings; i++) {
       final k = scene.progress(i + 1);
       if (k <= 0) continue;
-      _ringHalf(canvas, c, r, t, _rings[i], k, spin, front: front);
-      _glint(canvas, c, r, t, _rings[i], k, spin, front: front);
+      _ringHalf(canvas, c, r, t, _rings[i], k, front: front);
+      _glint(canvas, c, r, t, _rings[i], k, front: front);
     }
     if (!front) {
       _sphere(canvas, c, r, t);
       _flask(canvas, c, r, t);
-    } else if (scene.glow > 0) {
-      _charge(canvas, c, r, scene.glow);
     }
   }
 
@@ -402,8 +377,7 @@ class _OrreryPainter extends CustomPainter {
     double r,
     double t,
     _Ring g,
-    double k,
-    double spin, {
+    double k, {
     required bool front,
   }) {
     // Açılış: halka küreden dışarı doğru büyüyerek belirir ve bir an parlar.
@@ -412,13 +386,12 @@ class _OrreryPainter extends CustomPainter {
     final from = front ? 0.0 : math.pi;
     final path = Path();
     for (var i = 0; i <= 48; i++) {
-      final p = g.at(c, r, t, from + math.pi * i / 48, grow: grow, spin: spin);
+      final p = g.at(c, r, t, from + math.pi * i / 48, grow);
       i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
     }
     // İki yarı uçlarda aynı parlaklıkta buluşur; ön yarının ortası parlak,
     // arkadakinin ortası sönük kalır.
-    final e0 = g.at(c, r, t, 0, grow: grow, spin: spin),
-        e1 = g.at(c, r, t, math.pi, grow: grow, spin: spin);
+    final e0 = g.at(c, r, t, 0, grow), e1 = g.at(c, r, t, math.pi, grow);
     final mid = front ? 1.0 : .35;
     Shader shade(Color col, double k) => ui.Gradient.linear(
       e0,
@@ -478,8 +451,7 @@ class _OrreryPainter extends CustomPainter {
     double r,
     double t,
     _Ring g,
-    double k,
-    double spin, {
+    double k, {
     required bool front,
   }) {
     final show = _smooth(k, .5, 1);
@@ -489,17 +461,11 @@ class _OrreryPainter extends CustomPainter {
     final depth = (.6 + .4 * math.sin(head)) * show;
     final tail = Path();
     for (var i = 0; i <= 12; i++) {
-      final p = g.at(
-        c,
-        r,
-        t,
-        head - g.glint.sign * .5 * (1 - i / 12),
-        spin: spin,
-      );
+      final p = g.at(c, r, t, head - g.glint.sign * .5 * (1 - i / 12));
       i == 0 ? tail.moveTo(p.dx, p.dy) : tail.lineTo(p.dx, p.dy);
     }
-    final p = g.at(c, r, t, head, spin: spin);
-    final end = g.at(c, r, t, head - g.glint.sign * .5, spin: spin);
+    final p = g.at(c, r, t, head);
+    final end = g.at(c, r, t, head - g.glint.sign * .5);
     canvas.drawPath(
       tail,
       Paint()
@@ -530,34 +496,7 @@ class _OrreryPainter extends CustomPainter {
     );
   }
 
-  // ─────────────────────────── Final ───────────────────────────
-
-  /// Evreler yaklaştıkça küre içten ışıkla dolar; patlamadan hemen önce
-  /// şişe bile görünmez, küre beyaz-altın bir ışık topudur. [k] 0→1.
-  void _charge(Canvas canvas, Offset c, double r, double k) {
-    canvas.drawCircle(
-      c,
-      r * (1.15 + .7 * k),
-      Paint()
-        ..color = AppColors.gold2.withValues(alpha: .55 * k)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * (.3 + .4 * k)),
-    );
-    canvas.drawCircle(
-      c,
-      r * 1.02,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          c,
-          r * 1.02,
-          [
-            Colors.white.withValues(alpha: k),
-            const Color(0xFFFFF1C0).withValues(alpha: .95 * k),
-            AppColors.gold.withValues(alpha: .7 * k),
-          ],
-          const [0, .55, 1],
-        ),
-    );
-  }
+  // ─────────────────────────── Taş ───────────────────────────
 
   /// Taş'ın arkasındaki kızıl ışıltı.
   void _stoneGlow(Canvas canvas, Offset c, double r, double t) {
@@ -853,9 +792,7 @@ class _OrreryPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_OrreryPainter old) =>
-      old.scene.plan != scene.plan ||
-      old.scene.finale != scene.finale ||
-      old.front != front;
+      old.scene.plan != scene.plan || old.front != front;
 }
 
 // ───────────────────── Arkadaki ışıma ve semboller ─────────────────────
