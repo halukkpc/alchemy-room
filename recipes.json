@@ -3197,6 +3197,7 @@
       "name": "Philosopher's Stone",
       "name_tr": "Felsefe Taşı",
       "emoji": "💎",
+      "icon": "assets/items/philosopher_stone.png",
       "category": "magnum_opus",
       "phase": "E4",
       "goal": true

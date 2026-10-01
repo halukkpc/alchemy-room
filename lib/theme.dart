@@ -18,9 +18,11 @@ class AppColors {
 /// Tüm platformlarda aynı görünmesi için gömülü Noto Color Emoji.
 const emojiFont = 'NotoColorEmoji';
 
+/// Başlık ve sayılar için serif. Emoji fontu yedekte olmasın: serif yüklü
+/// olmayan yerde (ör. web) rakamlar ve boşluk ona düşüp gri ve geniş çıkıyor.
 const serif = TextStyle(
   fontFamily: 'Georgia',
-  fontFamilyFallback: ['Cambria', 'Times New Roman', 'serif', emojiFont],
+  fontFamilyFallback: ['Cambria', 'Times New Roman', 'serif'],
   fontWeight: FontWeight.w700,
 );
 

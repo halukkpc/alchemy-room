@@ -25,24 +25,24 @@ class GameState extends ChangeNotifier {
   GameState(
     this.book,
     this._prefs, {
+    this.lore = const Lore.empty(),
     SoundPlayer player = const SilentSoundPlayer(),
   }) : _player = player {
     _restore();
   }
 
-  static const startingHints = 3;
-  static const discoveriesPerHint = 10;
-  static const maxHints = 9;
-
   final RecipeBook book;
+  final Lore lore;
   final SharedPreferences _prefs;
   final SoundPlayer _player;
 
   List<String> found = [];
   Set<String> fresh = {};
   bool won = false;
-  int hints = startingHints;
-  String? _activeHintKey; // gösterilmiş ama henüz çözülmemiş ipucu (tekrar ücret alınmaz)
+
+  /// Ana ekrandaki kürede açılışı oynatılmış Büyük Eser adımı (bkz. [opusLevel]).
+  int opusShown = 0;
+  String? _activeHintKey; // gösterilmiş ama henüz çözülmemiş ipucu
 
   bool sound = true;
   bool reduceMotion = false;
@@ -54,6 +54,7 @@ class GameState extends ChangeNotifier {
   static Future<GameState> create() async => GameState(
     await RecipeBook.load(),
     await SharedPreferences.getInstance(),
+    lore: await Lore.load(),
     player: AudioSoundPlayer(),
   );
 
@@ -67,25 +68,21 @@ class GameState extends ChangeNotifier {
   bool get started => found.length > book.baseItems.length;
   bool has(String id) => found.contains(id);
 
+  /// Bulunan Büyük Eser öğesi sayısı: 1-4 evreler (küredeki halkalar),
+  /// 5 Felsefe Taşı. Evreler birbirinden yapıldığı için sırayla gelir.
+  int get opusLevel => book.opus.where((i) => has(i.id)).length;
+
   // ---------------- oyun ----------------
 
-  /// Yeni bir öğe bulunduysa true döner. Her [discoveriesPerHint] keşifte bir ipucu kazanılır.
+  /// Yeni bir öğe bulunduysa true döner.
   bool discover(String id) {
     if (!book.items.containsKey(id) || has(id)) return false;
     found.add(id);
     fresh.add(id);
-    _lastEarnedHint =
-        found.length % discoveriesPerHint == 0 && hints < maxHints;
-    if (_lastEarnedHint) hints++;
     _save();
     notifyListeners();
     return true;
   }
-
-  bool _lastEarnedHint = false;
-
-  /// Son [discover] çağrısı bir ipucu kazandırdı mı?
-  bool get lastDiscoveryEarnedHint => _lastEarnedHint;
 
   /// Keşif sayısı eşiğe ulaştığı için (ör. Zaman) açılması gereken öğeler.
   List<Item> get dueAutoUnlocks => book.autoUnlocks
@@ -99,6 +96,13 @@ class GameState extends ChangeNotifier {
     }
   }
 
+  /// Ana ekran bu adıma kadar açılışı gösterdi; tekrar oynatılmaz.
+  void markOpusShown(int level) {
+    if (opusShown == level) return;
+    opusShown = level;
+    _save();
+  }
+
   void markWon() {
     won = true;
     _save();
@@ -108,7 +112,7 @@ class GameState extends ChangeNotifier {
     found = book.baseItems.map((i) => i.id).toList();
     fresh = {};
     won = false;
-    hints = startingHints;
+    opusShown = 0;
     _activeHintKey = null;
     _save();
     notifyListeners();
@@ -139,18 +143,11 @@ class GameState extends ChangeNotifier {
     return Hint(book.items[ids[0]]!, book.items[ids[1]]!, book.items[result]!);
   }
 
-  /// İpucu göstermek için hak harcar. Zaten açık bir ipucu varsa ücretsizdir.
-  /// Hak yoksa null döner.
+  /// İpuçları sınırsız ve ücretsiz. Gösterilen ipucu çözülene kadar aynı
+  /// kalır; önerilecek tarif yoksa null döner.
   Hint? useHint() {
     final hint = findHint();
-    if (hint == null) return null;
-    final key = hint.key;
-    if (_activeHintKey == key) return hint;
-    if (hints <= 0) return null;
-    hints--;
-    _activeHintKey = key;
-    _save();
-    notifyListeners();
+    _activeHintKey = hint?.key;
     return hint;
   }
 
@@ -212,7 +209,8 @@ class GameState extends ChangeNotifier {
         ];
         fresh = {for (final id in (d['fresh'] as List? ?? [])) id as String};
         won = d['won'] == true;
-        hints = d['hints'] as int? ?? hints;
+        // Bu alandan önceki kayıtlar: bulunanlar zaten görülmüş sayılır.
+        opusShown = d['opusShown'] as int? ?? opusLevel;
         final s = (d['settings'] as Map?) ?? {};
         sound = s['sound'] as bool? ?? sound;
         reduceMotion = s['reduce'] as bool? ?? reduceMotion;
@@ -236,7 +234,7 @@ class GameState extends ChangeNotifier {
         'found': found,
         'fresh': fresh.toList(),
         'won': won,
-        'hints': hints,
+        'opusShown': opusShown,
         'settings': {
           'sound': sound,
           'haptic': haptic,

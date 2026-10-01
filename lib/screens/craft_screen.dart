@@ -4,27 +4,25 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../game_state.dart';
+import '../main.dart' show fadeRoute;
 import '../models.dart';
 import '../sfx.dart';
 import '../theme.dart';
-import '../widgets/medallion.dart';
+import '../widgets/filters.dart';
 import '../widgets/hint_sheet.dart';
+import '../widgets/medallion.dart';
 import '../widgets/piece_view.dart';
 import 'discovery_screen.dart';
+import 'encyclopedia_screen.dart';
 
 /// Ekranın sol/sağ kenarına bu kadar yaklaşan (piksel) sürükleme öğeyi siler.
 const _edgeZone = 26.0;
 
 class _Discovery {
-  const _Discovery(
-    this.item, {
-    this.from,
-    this.earnedHint = false,
-    this.byTime = false,
-  });
+  const _Discovery(this.item, {this.from, this.byTime = false});
   final Item item;
   final (Item, Item)? from;
-  final bool earnedHint, byTime;
+  final bool byTime;
 }
 
 class CraftScreen extends StatefulWidget {
@@ -62,13 +60,11 @@ class _CraftScreenState extends State<CraftScreen> {
   int _rowsAtDragStart = _minRows;
   double _handleDy = 0;
   String _query = '';
-  final Set<int> _layers = {}; // boşsa hepsi
-  final _search = TextEditingController();
+  Set<int> _layers = {}; // boşsa hepsi
 
   // keşif ekranı kuyruğu
   final List<_Discovery> _queue = [];
   bool _showingDiscovery = false;
-  bool _winPending = false;
 
   final _timers = <Timer>[];
 
@@ -77,7 +73,6 @@ class _CraftScreenState extends State<CraftScreen> {
     for (final t in _timers) {
       t.cancel();
     }
-    _search.dispose();
     super.dispose();
   }
 
@@ -264,40 +259,24 @@ class _CraftScreenState extends State<CraftScreen> {
   void _discover(String id, {(Item, Item)? from, bool byTime = false}) {
     if (!game.discover(id)) return;
     final item = game.book.items[id]!;
-    _queue.add(
-      _Discovery(
-        item,
-        from: from,
-        earnedHint: game.lastDiscoveryEarnedHint,
-        byTime: byTime,
-      ),
-    );
+    _queue.add(_Discovery(item, from: from, byTime: byTime));
     for (final u in game.dueAutoUnlocks) {
       _later(
         const Duration(milliseconds: 600),
         () => _discover(u.id, byTime: true),
       );
     }
-    if (item.goal && !game.won) {
-      game.markWon();
-      _winPending = true;
-    }
+    if (item.goal && !game.won) game.markWon();
     _pump();
   }
 
-  /// Keşif ekranlarını sırayla gösterir; hepsi bitince (varsa) final penceresini açar.
+  /// Keşif ekranlarını sırayla gösterir. Büyük Eser öğeleri kendi
+  /// kutlamalarını (ve Taş oyunun finalini) bu ekranda alır.
   void _pump() {
-    if (_showingDiscovery || !mounted) return;
-    if (_queue.isEmpty) {
-      if (_winPending) {
-        _winPending = false;
-        _showWin();
-      }
-      return;
-    }
+    if (_showingDiscovery || !mounted || _queue.isEmpty) return;
     final d = _queue.removeAt(0);
     _showingDiscovery = true;
-    game.sfx(Sfx.discover);
+    game.sfx(d.item.opus ? Sfx.win : Sfx.discover);
     game.buzz(Haptic.hard);
     Navigator.of(context)
         .push(
@@ -307,7 +286,6 @@ class _CraftScreenState extends State<CraftScreen> {
               game: game,
               item: d.item,
               from: d.from,
-              earnedHint: d.earnedHint,
               byTime: d.byTime,
             ),
             transitionDuration: const Duration(milliseconds: 350),
@@ -322,47 +300,14 @@ class _CraftScreenState extends State<CraftScreen> {
         });
   }
 
-  void _showWin() {
-    game.sfx(Sfx.win);
-    game.buzz(Haptic.hard);
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        icon: const Text('💎', style: TextStyle(fontSize: 56)),
-        title: Text(
-          game.t('winTitle'),
-          style: serif.copyWith(color: AppColors.gold2),
-        ),
-        content: Text(
-          game.t('winText'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.ink2),
-        ),
-        actions: [
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text(game.t('cont2')),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ---------------- ipucu ----------------
 
   Future<void> _onHint() async {
     game.tap();
-    final hasAny = game.findHint() != null;
     final hint = game.useHint();
-    final outOfHints = hint == null && hasAny;
     game.sfx(Sfx.hint);
     if (hint != null) game.buzz(Haptic.soft);
-    final place = await showHintSheet(
-      context,
-      game,
-      hint: hint,
-      outOfHints: outOfHints,
-    );
+    final place = await showHintSheet(context, game, hint: hint);
     if (place == true && hint != null && mounted) {
       final mid = Offset(_area.size.width / 2, (_topBound + _bottomBound) / 2);
       final gap = game.pieceSize * .8;
@@ -559,11 +504,16 @@ class _CraftScreenState extends State<CraftScreen> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Text(
-                      game.t('found'),
-                      style: const TextStyle(
-                        color: AppColors.ink2,
-                        fontSize: 12,
+                    // Dar ekranda yer sayaca kalsın, etiket kısalır.
+                    Flexible(
+                      child: Text(
+                        game.t('found'),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.ink2,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                     Text(
@@ -581,18 +531,20 @@ class _CraftScreenState extends State<CraftScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          Badge(
-            label: Text(
-              '${game.hints}',
-              style: const TextStyle(fontWeight: FontWeight.w800),
-            ),
-            backgroundColor: game.hints > 0 ? AppColors.gold : AppColors.ink3,
-            textColor: const Color(0xFF2B1A00),
-            offset: const Offset(-2, -2),
-            child: SquareButton(
-              onTap: _onHint,
-              child: const Text('💡', style: TextStyle(fontSize: 20)),
-            ),
+          SquareButton(
+            onTap: () {
+              game.tap();
+              Navigator.push(
+                context,
+                fadeRoute(EncyclopediaScreen(game: game)),
+              );
+            },
+            child: const Text('📖', style: TextStyle(fontSize: 20)),
+          ),
+          const SizedBox(width: 10),
+          SquareButton(
+            onTap: _onHint,
+            child: const Text('💡', style: TextStyle(fontSize: 20)),
           ),
           const SizedBox(width: 10),
           SquareButton(
@@ -703,75 +655,15 @@ class _CraftScreenState extends State<CraftScreen> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: TextField(
-              controller: _search,
-              onChanged: (v) => setState(() => _query = v.trim()),
-              textInputAction: TextInputAction.search,
-              style: const TextStyle(fontSize: 16),
-              decoration: InputDecoration(
-                isDense: true,
-                hintText: game.t('search'),
-                hintStyle: const TextStyle(color: AppColors.ink3),
-                filled: true,
-                fillColor: AppColors.card,
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 11,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: AppColors.cardBorder),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: AppColors.gold),
-                ),
-              ),
+            child: SearchField(
+              hint: game.t('search'),
+              onChanged: (v) => setState(() => _query = v),
             ),
           ),
-          SizedBox(
-            height: 30,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              itemCount: 7,
-              separatorBuilder: (_, _) => const SizedBox(width: 6),
-              itemBuilder: (_, i) {
-                // 0 = Tümü (seçim yok); 1..6 birden fazla seçilebilir.
-                final on = i == 0 ? _layers.isEmpty : _layers.contains(i);
-                return GestureDetector(
-                  onTap: () {
-                    game.tap();
-                    setState(() {
-                      if (i == 0) {
-                        _layers.clear();
-                      } else if (!_layers.remove(i)) {
-                        _layers.add(i);
-                      }
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: on ? AppColors.gold : AppColors.card,
-                      borderRadius: BorderRadius.circular(99),
-                      border: Border.all(
-                        color: on ? AppColors.gold : AppColors.cardBorder,
-                      ),
-                    ),
-                    child: Text(
-                      game.t('layer.$i'),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: on ? const Color(0xFF2B1A00) : AppColors.ink2,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+          LayerChips(
+            game: game,
+            selected: _layers,
+            onChanged: (next) => setState(() => _layers = next),
           ),
           const SizedBox(height: 10),
           AnimatedContainer(
@@ -810,6 +702,10 @@ class _CraftScreenState extends State<CraftScreen> {
       key: ValueKey('chip-${it.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: () => _spawnCenter(it.id),
+      onLongPress: () {
+        game.markSeen(it.id);
+        openEntry(context, game, it);
+      },
       // Rayı yatay kaydırırken çakışma olmasın diye yalnızca dikey sürükleme yeni parça başlatır.
       onVerticalDragStart: (d) => _startDragFromInventory(it.id, d),
       onVerticalDragUpdate: (d) => _dragTo(d.globalPosition),

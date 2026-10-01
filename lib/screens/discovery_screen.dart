@@ -7,22 +7,23 @@ import '../models.dart';
 import '../theme.dart';
 import '../widgets/emoji_text.dart';
 import '../widgets/medallion.dart';
+import '../widgets/opus.dart';
+import 'encyclopedia_screen.dart';
 
-/// Yeni öğe keşfedilince açılan tam ekran kutlama.
+/// Yeni öğe keşfedilince açılan tam ekran kutlama. Büyük Eser öğelerinde
+/// evrenin rengine bürünür, kıvılcım saçar ve beş durağı gösterir.
 class DiscoveryScreen extends StatefulWidget {
   const DiscoveryScreen({
     super.key,
     required this.game,
     required this.item,
     this.from,
-    this.earnedHint = false,
     this.byTime = false,
   });
 
   final GameState game;
   final Item item;
   final (Item, Item)? from;
-  final bool earnedHint;
   final bool byTime;
 
   @override
@@ -39,11 +40,22 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
     vsync: this,
     duration: const Duration(milliseconds: 900),
   )..forward();
+  late final _burst = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.item.opus && !widget.game.reduceMotion) _burst.forward();
+  }
 
   @override
   void dispose() {
     _rays.dispose();
     _enter.dispose();
+    _burst.dispose();
     super.dispose();
   }
 
@@ -57,6 +69,19 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
     );
     final pop = curve(Curves.elasticOut, 0, .75);
     final fade = curve(Curves.easeOut, .3, .8);
+
+    final opus = it.opus;
+    final accent = opus ? opusColor(it.id) : AppColors.gold;
+    final header = !opus
+        ? g.t(widget.byTime ? 'discAuto' : 'discTitle')
+        : it.goal
+        ? g.t('opusDone')
+        : g.t('opusStage').replaceAll('{n}', '${g.book.opus.indexOf(it) + 1}');
+    // Taş bütün evrelerin rengini taşır; bir evre kendi renginin tonlarını.
+    final sparks = it.goal
+        ? [for (final s in g.book.opus) opusColor(s.id), AppColors.gold2]
+        : [accent, Color.lerp(accent, Colors.white, .5)!, AppColors.gold2];
+    final size = opus ? 168.0 : 190.0;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -75,7 +100,10 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                   center: const Alignment(0, -.25),
                   radius: 1.1,
                   colors: [
-                    const Color(0xFF3A2380).withValues(alpha: .97),
+                    (opus
+                            ? Color.lerp(AppColors.bg1, accent, .28)!
+                            : const Color(0xFF3A2380))
+                        .withValues(alpha: .97),
                     const Color(0xFF0D0820).withValues(alpha: .98),
                   ],
                 ),
@@ -84,8 +112,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
             IgnorePointer(
               child: AnimatedBuilder(
                 animation: _rays,
-                builder: (_, _) =>
-                    CustomPaint(painter: _RayPainter(still ? 0 : _rays.value)),
+                builder: (_, _) => CustomPaint(
+                  painter: _RayPainter(still ? 0 : _rays.value, accent),
+                ),
               ),
             ),
             SafeArea(
@@ -97,10 +126,10 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                     FadeTransition(
                       opacity: fade,
                       child: Text(
-                        g.t(widget.byTime ? 'discAuto' : 'discTitle'),
+                        header,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          color: AppColors.gold2,
+                        style: TextStyle(
+                          color: opus ? accent : AppColors.gold2,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 3,
@@ -108,37 +137,42 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                       ),
                     ),
                     const SizedBox(height: 26),
-                    ScaleTransition(
-                      scale: still ? const AlwaysStoppedAnimation(1.0) : pop,
-                      child: Container(
-                        width: 190,
-                        height: 190,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              Colors.white.withValues(alpha: .2),
-                              Colors.white.withValues(alpha: .04),
+                    CustomPaint(
+                      painter: opus
+                          ? OpusBurst(progress: _burst, colors: sparks)
+                          : null,
+                      child: ScaleTransition(
+                        scale: still ? const AlwaysStoppedAnimation(1.0) : pop,
+                        child: Container(
+                          width: size,
+                          height: size,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                Colors.white.withValues(alpha: .2),
+                                Colors.white.withValues(alpha: .04),
+                              ],
+                            ),
+                            border: Border.all(
+                              color: accent.withValues(alpha: .8),
+                              width: opus ? 3 : 2,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: accent.withValues(alpha: .55),
+                                blurRadius: 70,
+                                spreadRadius: 4,
+                              ),
                             ],
                           ),
-                          border: Border.all(
-                            color: AppColors.gold.withValues(alpha: .8),
-                            width: 2,
+                          child: ItemGlyph(
+                            emoji: it.emoji,
+                            icon: it.icon,
+                            size: size * .5,
+                            maxWidth: size * .79,
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.gold.withValues(alpha: .55),
-                              blurRadius: 70,
-                              spreadRadius: 4,
-                            ),
-                          ],
-                        ),
-                        child: ItemGlyph(
-                          emoji: it.emoji,
-                          icon: it.icon,
-                          size: 96,
-                          maxWidth: 150,
                         ),
                       ),
                     ),
@@ -152,23 +186,30 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                             textAlign: TextAlign.center,
                             style: serif.copyWith(
                               fontSize: 34,
-                              color: AppColors.gold,
+                              color: accent,
                               letterSpacing: 1.5,
                               height: 1.15,
                             ),
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            g.t('layer.${it.layer}'),
-                            style: const TextStyle(
+                            g.t(opus ? 'opus.${it.id}' : 'layer.${it.layer}'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
                               color: AppColors.ink2,
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
+                              fontStyle: opus ? FontStyle.italic : null,
+                              height: 1.35,
                             ),
                           ),
                           if (widget.from case (final a, final b)) ...[
-                            const SizedBox(height: 22),
+                            SizedBox(height: opus ? 18 : 22),
                             _Recipe(a: a, b: b, result: it),
+                          ],
+                          if (opus) ...[
+                            const SizedBox(height: 20),
+                            OpusTrack(game: g, current: it.id, size: 38),
                           ],
                           const SizedBox(height: 22),
                           Text(
@@ -178,29 +219,27 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                               color: AppColors.gold2,
                             ),
                           ),
-                          if (widget.earnedHint) ...[
-                            const SizedBox(height: 14),
-                            Container(
+                          const SizedBox(height: 14),
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => openEntry(context, g, it),
+                            child: Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.gold.withValues(alpha: .14),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(
-                                  color: AppColors.gold.withValues(alpha: .6),
-                                ),
+                                horizontal: 12,
+                                vertical: 6,
                               ),
                               child: Text(
-                                '💡 ${g.t('hintEarned')}',
+                                '📖 ${g.t('encRead')}',
                                 style: const TextStyle(
                                   color: AppColors.gold2,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: AppColors.gold2,
                                 ),
                               ),
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
@@ -260,8 +299,9 @@ class _Recipe extends StatelessWidget {
 }
 
 class _RayPainter extends CustomPainter {
-  _RayPainter(this.t);
+  _RayPainter(this.t, this.color);
   final double t;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -270,10 +310,7 @@ class _RayPainter extends CustomPainter {
     const n = 14;
     final paint = Paint()
       ..shader = RadialGradient(
-        colors: [
-          AppColors.gold.withValues(alpha: .28),
-          AppColors.gold.withValues(alpha: 0),
-        ],
+        colors: [color.withValues(alpha: .28), color.withValues(alpha: 0)],
       ).createShader(Rect.fromCircle(center: c, radius: r * .6));
     for (var i = 0; i < n; i++) {
       final a = t * 2 * math.pi + i * 2 * math.pi / n;
@@ -287,5 +324,5 @@ class _RayPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RayPainter old) => old.t != t;
+  bool shouldRepaint(_RayPainter old) => old.t != t || old.color != color;
 }

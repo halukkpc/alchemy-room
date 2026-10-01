@@ -4,6 +4,9 @@ import 'dart:io';
 import 'package:alchemy_room/game_state.dart';
 import 'package:alchemy_room/main.dart';
 import 'package:alchemy_room/screens/discovery_screen.dart';
+import 'package:alchemy_room/screens/encyclopedia_screen.dart';
+import 'package:alchemy_room/widgets/opus.dart';
+import 'package:alchemy_room/widgets/orrery.dart';
 import 'package:alchemy_room/widgets/piece_view.dart';
 import 'package:flutter/material.dart';
 import 'package:alchemy_room/models.dart';
@@ -12,6 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   craftFlowTest();
+  encyclopediaTest();
+  opusTest();
   late RecipeBook book;
 
   setUp(() {
@@ -54,27 +59,50 @@ void main() {
       expect(game.has(h.a.id) && game.has(h.b.id), isTrue);
       expect(game.has(h.result.id), isFalse);
       expect(book.combine(h.a.id, h.b.id), h.result.id);
-      expect(game.hints, GameState.startingHints - 1);
-      // Aynı ipucu çözülene kadar tekrar ücret alınmaz
+      // Aynı ipucu çözülene kadar değişmez
       expect(game.useHint()!.result.id, h.result.id);
-      expect(game.hints, GameState.startingHints - 1);
       // Çözülünce bir sonrakine geçer
       game.discover(h.result.id);
       expect(game.useHint()!.result.id, isNot(h.result.id));
     },
   );
 
-  test('her 10 keşifte bir ipucu kazanılır', () async {
+  test('ipuçları sınırsız', () async {
     final game = GameState(book, await SharedPreferences.getInstance());
-    final before = game.hints;
-    var earned = 0;
-    for (final id in ['wind', 'dust', 'smoke', 'mist', 'steam', 'cloud']) {
-      game.discover(id);
-      if (game.lastDiscoveryEarnedHint) earned++;
+    for (var i = 0; i < 30; i++) {
+      final h = game.useHint();
+      if (h == null) break;
+      game.discover(h.result.id);
     }
-    expect(game.found.length, 10);
-    expect(earned, 1);
-    expect(game.hints, before + 1);
+    expect(game.found.length, greaterThanOrEqualTo(30));
+  });
+
+  test('tarif dizinleri: bir öğeyi veren ve onun girdiği tarifler', () {
+    expect(book.recipesFor('steam'), contains(('fire', 'water')));
+    expect(book.usesOf('fire'), contains(('water', 'steam')));
+    expect(book.usesOf('water'), contains(('fire', 'steam')));
+    // Kendisiyle birleşen öğe kendi listesinde bir kez görünür
+    expect(book.usesOf('air').where((u) => u == ('air', 'wind')).length, 1);
+  });
+
+  test('ansiklopedi kayıtları geçerli öğelere ait ve iki dilde dolu', () {
+    final lore = Lore.fromJson(
+      jsonDecode(File('encyclopedia.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    // Her öğenin bir sayfası olmalı
+    expect(
+      book.itemList
+          .where((i) => lore.text(i.id, 'tr') == null)
+          .map((i) => i.id),
+      isEmpty,
+    );
+    for (final id in lore.ids) {
+      expect(book.items.containsKey(id), isTrue, reason: '$id öğe değil');
+      for (final lang in ['tr', 'en']) {
+        expect(lore.text(id, lang)?.trim(), isNotEmpty, reason: '$id/$lang');
+      }
+    }
   });
 
   test('emojiler benzersiz ve boş değil', () {
@@ -242,12 +270,11 @@ void craftFlowTest() {
     await tester.pumpAndSettle();
     expect(rows(), 2);
 
-    // İpucu: hak harcar, iki öğeyi çalışma alanına koyar
-    expect(game.hints, 3);
+    // İpucu: sınırsız, iki öğeyi çalışma alanına koyar
     await tester.tap(find.text('💡'));
     await tester.pumpAndSettle();
     expect(find.text('İpucu'), findsOneWidget);
-    expect(game.hints, 2);
+    expect(find.textContaining('Sınırsız ipucu'), findsOneWidget);
     await tester.tap(find.text('Çalışma alanına koy'));
     await tester.pumpAndSettle();
     expect(find.byType(PieceView), findsNWidgets(2));
@@ -258,5 +285,210 @@ void craftFlowTest() {
       matching: find.byType(AnimatedOpacity),
     );
     expect(tester.widget<AnimatedOpacity>(intro.first).opacity, 0);
+  });
+}
+
+void encyclopediaTest() {
+  testWidgets('ansiklopedi: liste, gizli öğeler ve öğe sayfası', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(750, 1624);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final book = RecipeBook.fromJson(
+      jsonDecode(File('recipes.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    final lore = Lore.fromJson(
+      jsonDecode(File('encyclopedia.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    final game =
+        GameState(book, await SharedPreferences.getInstance(), lore: lore)
+          ..update(reduceMotion: true)
+          ..discover('steam');
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('Ansiklopedi'));
+    await tester.pumpAndSettle();
+    expect(find.byType(EncyclopediaScreen), findsOneWidget);
+    expect(find.text('İlk Elementler'), findsOneWidget);
+    expect(find.text('4 / 4'), findsOneWidget);
+    // Keşfedilmemiş öğe adını ele vermez
+    expect(find.text('???'), findsWidgets);
+    expect(find.text('RÜZGÂR'), findsNothing);
+
+    // Arama yalnızca keşfedilenlerde
+    await tester.enterText(find.byType(TextField), 'rüzg');
+    await tester.pumpAndSettle();
+    expect(find.text('Sonuç yok'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'buh');
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('enc-steam')), findsOneWidget);
+    expect(find.byKey(const ValueKey('enc-water')), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('enc-steam')));
+    await tester.pumpAndSettle();
+    expect(find.byType(EntryScreen), findsOneWidget);
+    expect(find.textContaining('damıtmanın sırrını'), findsOneWidget);
+    expect(find.text('Nasıl elde edilir'), findsOneWidget);
+    expect(find.text('5. keşfin'), findsOneWidget);
+    // Buharın bilinen bir sonucu yok: girdiği tarifler gizli sayılır
+    await tester.scrollUntilVisible(
+      find.textContaining('gizli tarif'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining('gizli tarif'), findsOneWidget);
+
+    // Tarifteki suya dokununca onun sayfası açılır
+    await tester.tap(find.text('SU'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('İki hidrojen'), findsOneWidget);
+    expect(find.text('Temel element'), findsOneWidget);
+  });
+}
+
+void opusTest() {
+  Future<GameState> boot(WidgetTester tester, List<String> ids) async {
+    SharedPreferences.setMockInitialValues({});
+    tester.view.physicalSize = const Size(750, 1624);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final book = RecipeBook.fromJson(
+      jsonDecode(File('recipes.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    final game = GameState(book, await SharedPreferences.getInstance())
+      ..update(reduceMotion: true);
+    ids.forEach(game.discover);
+    return game;
+  }
+
+  test('Büyük Eser: beş öğe, sırayla ve Taş en sonda', () {
+    final book = RecipeBook.fromJson(
+      jsonDecode(File('recipes.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    expect(book.opus.map((i) => i.id), [
+      'nigredo',
+      'albedo',
+      'citrinitas',
+      'rubedo',
+      'philosopher_stone',
+    ]);
+    expect(book.opus.last.goal, isTrue);
+  });
+
+  testWidgets('Büyük Eser: ana ekranda evre yuvaları yok', (tester) async {
+    final game = await boot(tester, ['steam', 'nigredo', 'albedo']);
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(OpusTrack), findsNothing);
+  });
+
+  testWidgets('Büyük Eser: evreye ve Taş\'a özel kutlama', (tester) async {
+    final game = await boot(tester, ['nigredo', 'albedo']);
+    final albedo = game.book.items['albedo']!;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DiscoveryScreen(game: game, item: albedo),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('BÜYÜK ESER · 2. EVRE'), findsOneWidget);
+    expect(find.text('YENİ ÖĞE KEŞFEDİLDİ'), findsNothing);
+    expect(find.byType(OpusTrack), findsOneWidget);
+
+    game.discover('philosopher_stone');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DiscoveryScreen(
+          game: game,
+          item: game.book.items['philosopher_stone']!,
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 3));
+    expect(find.text('BÜYÜK ESER TAMAMLANDI'), findsOneWidget);
+    expect(find.textContaining('efendisi sensin'), findsOneWidget);
+  });
+
+  test('Büyük Eser: küredeki ilerleme kaydedilir ve sıfırlanır', () async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final book = RecipeBook.fromJson(
+      jsonDecode(File('recipes.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    final game = GameState(book, prefs);
+    expect(game.opusLevel, 0);
+    game
+      ..discover('nigredo')
+      ..discover('albedo');
+    expect(game.opusLevel, 2);
+    expect(game.opusShown, 0);
+    game.markOpusShown(2);
+    expect(GameState(book, prefs).opusShown, 2);
+    game.reset();
+    expect(game.opusLevel, 0);
+    expect(game.opusShown, 0);
+  });
+
+  testWidgets('Büyük Eser: halka, ana ekran göründüğünde açılır', (
+    tester,
+  ) async {
+    final game = await boot(tester, ['steam'])
+      ..update(reduceMotion: false);
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.widget<Orrery>(find.byType(Orrery)).level, 0);
+
+    // Sahne sürekli döndüğü için pumpAndSettle bitmez; kare kare ilerlet.
+    Future<void> play(double seconds) async {
+      for (var i = 0; i < seconds * 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    // Craft ekranındayken ilk evre bulunur
+    await tester.tap(find.textContaining('DEVAM'));
+    await play(1);
+    game.discover('nigredo');
+    await play(1);
+
+    // Ana ekran altta beklerken açılış oynamaz
+    await play(4);
+    expect(game.opusShown, 0);
+
+    // Geri dönünce halka açılır ve görülmüş sayılır
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await play(.5);
+    expect(game.opusShown, 0);
+    await play(3);
+    expect(game.opusShown, 1);
+    expect(tester.widget<Orrery>(find.byType(Orrery)).level, 1);
+  });
+
+  testWidgets('Büyük Eser: Taş bulununca kürenin yerini alır', (tester) async {
+    final game =
+        await boot(tester, ['nigredo', 'albedo', 'citrinitas', 'rubedo'])
+          ..update(reduceMotion: false)
+          ..markOpusShown(4);
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+    final stone = find.descendant(
+      of: find.byType(Orrery),
+      matching: find.byType(Image),
+    );
+    expect(stone, findsNothing);
+
+    game.discover('philosopher_stone');
+    await tester.pump();
+    expect(stone, findsOneWidget); // animasyonsuz, hemen
+    await tester.pump(const Duration(seconds: 3));
+    expect(game.opusShown, 5);
   });
 }
