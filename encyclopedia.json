@@ -161,8 +161,8 @@
       "en": "The power to move, heat or change something. It can be neither created nor destroyed, only transformed; Einstein's E=mc² showed that matter itself is concentrated energy. Alchemists sensed this without knowing it: behind every transformation lies the same essence."
     },
     "sun": {
-      "tr": "Güneş Sistemi’nin merkezindeki yıldız; çekirdeğinde her saniye milyonlarca ton hidrojeni helyuma çevirerek ışık ve ısı üretir. Simyacılar onu altınla özdeşleştirir ve ☉ işaretiyle gösterirdi; Büyük Eser’in son hedefi, maddenin içinde ‘küçük bir güneş’ yakmaktı.",
-      "en": "The star at the centre of the Solar System; in its core it turns millions of tonnes of hydrogen into helium every second, giving out light and heat. Alchemists identified it with gold and marked it with ☉; the final aim of the Great Work was to kindle ‘a little sun’ within matter."
+      "tr": "Güneş Sistemi’nin merkezindeki yıldız; çekirdeğinde her saniye yüz milyonlarca ton hidrojeni helyuma çevirerek ışık ve ısı üretir. Simyacılar onu altınla özdeşleştirir ve ☉ işaretiyle gösterirdi; Büyük Eser’in son hedefi, maddenin içinde ‘küçük bir güneş’ yakmaktı.",
+      "en": "The star at the centre of the Solar System; in its core it turns hundreds of millions of tonnes of hydrogen into helium every second, giving out light and heat. Alchemists identified it with gold and marked it with ☉; the final aim of the Great Work was to kindle ‘a little sun’ within matter."
     },
     "metal": {
       "tr": "Parlak, elektriği ve ısıyı iyi ileten, dövülerek biçimlenebilen madde. Antik simyacılar yedi metal tanırdı ve her birini bir gök cismine bağlardı: altını Güneş’e, gümüşü Ay’a, demiri Mars’a, kurşunu Satürn’e. Onlara göre bütün metaller, olgunlaşmayı bekleyen altınlardı.",
@@ -205,7 +205,7 @@
       "en": "A living thing that makes its own food from sunlight, water and carbon dioxide. Plants make up the vast majority of Earth's living mass; alchemists saw a plant rising from soil toward the sky as the finest example of matter being given spirit."
     },
     "grass": {
-      "tr": "Dar yapraklı, toprağa sık kökler salan bitkiler ailesi. Buğday, pirinç ve mısır da birer çimen türüdür, yani insanlığı besleyen tahılların hepsi bu aileden gelir; simyacı çimende, ezildikçe yeniden doğrulan sabrı görür.",
+      "tr": "Dar yapraklı, toprağa sık kökler salan bitkiler ailesi. Buğday, pirinç ve mısır da bu aileye, buğdaygillere aittir; yani insanlığı besleyen tahılların hepsi bu aileden gelir; simyacı çimende, ezildikçe yeniden doğrulan sabrı görür.",
       "en": "A family of narrow-leaved plants with dense roots. Wheat, rice and maize are grasses too, so the grains that feed humanity all come from this family; in grass the alchemist sees a patience that rises again each time it is trodden down."
     },
     "tree": {
@@ -253,7 +253,7 @@
       "en": "A single-celled creature with no fixed shape, moving by stretching out ‘false feet’. It engulfs its food and multiplies by splitting in two; the alchemist sees in the amoeba the living form of matter that endlessly changes its shape."
     },
     "seed": {
-      "tr": "Bir bitkinin embriyosunu ve ona yetecek besini taşıyan küçük kapsül. Bazı tohumlar uygun koşulu yüzyıllarca bekleyebilir; simyacılar tohumu, Büyük Eser’in en sevdiği benzetme yaptı: altın da kendi tohumundan büyür.",
+      "tr": "Bir bitkinin embriyosunu ve ona yetecek besini taşıyan küçük kapsül. Bazı tohumlar uygun koşulu yüzyıllarca bekleyebilir; simyacılar tohumu Büyük Eser için en sevdikleri benzetme yaptı: altın da kendi tohumundan büyür.",
       "en": "A small capsule carrying a plant's embryo and the food it needs. Some seeds can wait centuries for the right conditions; alchemists made the seed their favourite metaphor for the Great Work: gold, too, grows from its own seed."
     },
     "fern": {
@@ -285,7 +285,7 @@
       "en": "A grain domesticated some 10,000 years ago in the Fertile Crescent, including what is now southeastern Anatolia. It is the foundation of bread and of civilisation; in the grain buried in soil and reborn, the alchemist sees the cycle of death and resurrection."
     },
     "cotton": {
-      "tr": "Tohumlarını yumuşak beyaz liflerle saran bitki. Hindistan’da binlerce yıldır dokunuyor ve dünyanın en çok kullanılan doğal lifi; simyacıya göre pamuk, toprağın ışıkla örülmüş beyaz yünüdür.",
+      "tr": "Tohumlarını yumuşak beyaz liflerle saran bitki. Hindistan’da binlerce yıldır dokunuyor ve dünyanın en çok kullanılan doğal lifidir; simyacıya göre pamuk, toprağın ışıkla örülmüş beyaz yünüdür.",
       "en": "A plant that wraps its seeds in soft white fibre. It has been woven in India for thousands of years and is the world's most widely used natural fibre; to the alchemist cotton is earth's white wool, spun from light."
     },
     "vegetable": {
@@ -337,7 +337,7 @@
       "en": "An animal untouched by human hands, living by nature's own rules. The balance of forest and steppe is kept by the dance between hunter and hunted; alchemists made wild beasts such as the ‘green lion’ symbols of powerful substances that devour and dissolve metals."
     },
     "monkey": {
-      "tr": "Kavrayıcı elleri ve gelişmiş beyniyle ağaçlarda yaşayan primat. Bazı türleri alet kullanır ve karmaşık topluluklar kurar; ortaçağda maymun, doğayı taklit eden sanatın simgesiydi, bu yüzden simyaya ‘doğanın maymunu’ denirdi.",
+      "tr": "Kavrayıcı elleri ve gelişmiş beyniyle ağaçlarda yaşayan primat. Bazı türleri alet kullanır ve karmaşık topluluklar kurar; Orta Çağ’da maymun, doğayı taklit eden sanatın simgesiydi, bu yüzden simyaya ‘doğanın maymunu’ denirdi.",
       "en": "A tree-dwelling primate with grasping hands and a well-developed brain. Some species use tools and form complex societies; in the Middle Ages the ape symbolised art imitating nature, which is why alchemy was called ‘the ape of nature’."
     },
     "dinosaur": {
@@ -357,8 +357,8 @@
       "en": "An animal accustomed to living alongside people, fed and protected by them. Domesticating dogs, sheep and cattle made settled life possible; the alchemist sees it as nature's wildness patiently softened."
     },
     "egg": {
-      "tr": "İçinde yeni bir canlıyı ve onun besinini taşıyan kabuklu kap. Simyacılar kapalı cam kaplarına ‘felsefe yumurtası’ derdi: kabuk dünyayı, ak havayı, sarı ise ateşi temsil eder ve Büyük Eser onun içinde kuluçkaya yatar.",
-      "en": "A shelled vessel holding a new life and the food it needs. Alchemists called their sealed glass flask the ‘philosophical egg’: the shell stands for the world, the white for air, the yolk for fire, and the Great Work incubates within."
+      "tr": "İçinde yeni bir canlıyı ve onun besinini taşıyan kabuklu kap. Simyacılar kapalı cam kaplarına ‘felsefe yumurtası’ derdi: kabuğu, zarı, akı ve sarısı dört elementi temsil eder ve Büyük Eser onun içinde kuluçkaya yatar.",
+      "en": "A shelled vessel holding a new life and the food it needs. Alchemists called their sealed glass flask the ‘philosophical egg’: its shell, membrane, white and yolk stand for the four elements, and the Great Work incubates within."
     },
     "shell": {
       "tr": "Yumuşakçaların kalsiyum karbonattan ördüğü koruyucu ev. Deniz kabuklarının sarmalı çoğu zaman doğadaki oranların güzelliğini yansıtır; kimi kıyı halkları kabukları para olarak kullandı. Simyacı kabukta, yumuşak olanın kendine sert bir ev örmesinin zarafetini görür.",
@@ -489,11 +489,11 @@
       "en": "A weapon in which a bent stave and a drawn string launch an arrow. Turkish composite bows were built from wood, horn and sinew and are counted among the most powerful in history; to the alchemist a bow is the moment tension turns into energy."
     },
     "plow": {
-      "tr": "Toprağı yarıp altüst ederek ekime hazırlayan tarım aleti. Hayvan gücüyle çekilen saban, insanın beslemekte olduğu nüfusu katlayarak büyüttü; simyacı onda toprağı uyandıran, alt katmanı güneşe çıkaran bir el görür.",
+      "tr": "Toprağı yarıp altüst ederek ekime hazırlayan tarım aleti. Hayvan gücüyle çekilen saban, bir çiftçinin besleyebildiği insan sayısını katladı; simyacı onda toprağı uyandıran, alt katmanı güneşe çıkaran bir el görür.",
       "en": "A farming tool that cuts and turns the soil to prepare it for sowing. The animal-drawn plough multiplied the number of people farmers could feed; the alchemist sees in it a hand that wakes the earth, lifting the lower layer to the sun."
     },
     "needle": {
-      "tr": "Bir ucunda ipliği geçirmek için deliği olan ince, sivri alet. Kemikten yapılmış en eski iğneler on binlerce yıl öncesine uzanır ve buzul çağında dikişli giysiler yapmayı sağladı; simyacı için küçük bir aletin büyük bir hayatta kalma sırrı oluşudur.",
+      "tr": "Bir ucunda ipliği geçirmek için deliği olan ince, sivri alet. Kemikten yapılmış en eski iğneler on binlerce yıl öncesine uzanır ve Buzul Çağı’nda dikişli giysiler yapmayı sağladı; simyacı için küçük bir aletin büyük bir hayatta kalma sırrı oluşudur.",
       "en": "A thin, pointed tool with an eye at one end for thread. The oldest needles, made of bone, go back tens of thousands of years and made sewn clothing possible in the Ice Age; for the alchemist it shows how a tiny tool can hold a great secret of survival."
     },
     "fishing_rod": {
@@ -513,7 +513,7 @@
       "en": "A simple shelter made of whatever is close at hand: branches, reeds, mud or hides. It is among the first traces of humanity's move from wandering to settled life; the alchemist sees in it matter taken from nature becoming ‘home’ for the first time."
     },
     "house": {
-      "tr": "İnsanların yaşadığı, onları dış koşullardan koruyan yapı. Taştan, ahşaptan, tuğladan ya da betondan yapılabilir ama işlevi hep aynıdır; simyacılar ruhu bedenin ‘evi’ne, bedeni de dünyanın evine benzetirdi.",
+      "tr": "İnsanların yaşadığı, onları dış koşullardan koruyan yapı. Taştan, ahşaptan, tuğladan ya da betondan yapılabilir ama işlevi hep aynıdır; simyacılar bedeni ruhun ‘evi’ne, dünyayı da bedenin evine benzetirdi.",
       "en": "A building where people live, sheltered from the world outside. It may be stone, timber, brick or concrete, but its purpose never changes; alchemists likened the soul to a dweller in the house of the body, and the body to a dweller in the house of the world."
     },
     "wall": {
@@ -561,7 +561,7 @@
       "en": "Humanity's oldest companion, domesticated from the wolf at least 15,000 years ago. Its sense of smell is tens of thousands of times keener than ours; in the dog the alchemist sees wildness transformed into loyalty."
     },
     "cow": {
-      "tr": "Yaklaşık 10.000 yıl önce yabani yaban sığırından evcilleştirilen büyükbaş hayvan. Sütü, eti, derisi ve gücüyle tarım toplumlarının bel kemiği oldu; pek çok kültürde bolluk ve annelik simgesidir. Simyacı onu toprağın otunu süte çeviren sabırlı bir dönüştürücü olarak görür.",
+      "tr": "Yaklaşık 10.000 yıl önce yaban sığırından evcilleştirilen büyükbaş hayvan. Sütü, eti, derisi ve gücüyle tarım toplumlarının bel kemiği oldu; pek çok kültürde bolluk ve annelik simgesidir. Simyacı onu toprağın otunu süte çeviren sabırlı bir dönüştürücü olarak görür.",
       "en": "A large animal domesticated about 10,000 years ago from the wild aurochs. With its milk, meat, hide and strength it became the backbone of farming societies; in many cultures it symbolises abundance and motherhood. The alchemist sees it as a patient transmuter that turns the grass of the field into milk."
     },
     "sheep": {
@@ -569,8 +569,8 @@
       "en": "A small animal whose wool, milk and meat formed the basis of steppe life from Anatolia to Central Asia. It was one of the first animals to be domesticated; in alchemical texts the Golden Fleece is another name for the goal of the Great Work."
     },
     "horse": {
-      "tr": "Binlerce yıl önce Avrasya bozkırlarında evcilleştirilen, hızı ve gücüyle tarihi değiştiren hayvan. Göçebe Türk boylarının ‘atı ölen yiğit’ deyişi, atın yaşamdaki yerini anlatır; simyacı onda, ehlileştirilmiş hızın ve özgürlüğün birleşimini görür.",
-      "en": "An animal domesticated thousands of years ago on the Eurasian steppes, whose speed and strength changed history. For the nomadic Turkic peoples a rider without a horse was half a person; the alchemist sees in it a union of tamed speed and freedom."
+      "tr": "Binlerce yıl önce Avrasya bozkırlarında evcilleştirilen, hızı ve gücüyle tarihi değiştiren hayvan. Bozkırın göçebe boylarında at o kadar değerliydi ki çoğu zaman sahibiyle birlikte gömülürdü; simyacı onda, ehlileştirilmiş hızın ve özgürlüğün birleşimini görür.",
+      "en": "An animal domesticated thousands of years ago on the Eurasian steppes, whose speed and strength changed history. Among the nomads of the steppe it was so prized that it was often buried alongside its rider; the alchemist sees in it a union of tamed speed and freedom."
     },
     "chicken": {
       "tr": "Güneydoğu Asya’nın yaban tavuğundan evcilleştirilen kümes hayvanı; bugün dünyada insanlardan çok daha fazla tavuk var. Simyacılar sabahı müjdeleyen horozu, karanlıktan sonra doğan ışığın, yani güneşin habercisi sayardı.",
@@ -697,7 +697,7 @@
       "en": "A large settlement of many people, centre of trade, government and culture. Uruk was one of the first; today more than half of humanity lives in cities. Alchemists dreamed of the ideal city as order and harmony reflected on Earth."
     },
     "castle": {
-      "tr": "Kalın duvarlar, kuleler ve hendeklerle korunan savunma yapısı. Ortaçağda soylular ve halk tehlike anında içine sığınırdı; simya resimlerinde kale, Büyük Eser’in korunaklı kabını ve sınanmış ruhu temsil eder.",
+      "tr": "Kalın duvarlar, kuleler ve hendeklerle korunan savunma yapısı. Orta Çağ’da soylular ve halk tehlike anında içine sığınırdı; simya resimlerinde kale, Büyük Eser’in korunaklı kabını ve sınanmış ruhu temsil eder.",
       "en": "A defensive stronghold guarded by thick walls, towers and moats. In the Middle Ages nobles and commoners alike sheltered inside in times of danger; in alchemical pictures the castle stands for the protected vessel of the Great Work and the tested soul."
     },
     "tower": {
@@ -717,7 +717,7 @@
       "en": "A stretch of coast where ships anchor sheltered from wind and waves. For thousands of years the Golden Horn was one of the busiest harbours in the world; for the alchemist a harbour is the gate through which the knowledge of distant lands comes ashore."
     },
     "mill": {
-      "tr": "Tahılı una çeviren, su ya da rüzgâr gücüyle çalışan yapı. Ortaçağın en önemli makinelerinden biriydi ve insan kasının yerine doğanın gücünü koydu; simyacı onda, akan suyun dönüşü ekmeğe çevirmesini görür.",
+      "tr": "Tahılı una çeviren, su ya da rüzgâr gücüyle çalışan yapı. Orta Çağ’ın en önemli makinelerinden biriydi ve insan kasının yerine doğanın gücünü koydu; simyacı onda, akan suyun hareketinin ekmeğe dönüşmesini görür.",
       "en": "A building that grinds grain into flour, driven by water or wind. It was one of the most important machines of the Middle Ages, replacing human muscle with nature's power; the alchemist sees in it flowing water's motion turned into bread."
     },
     "tent": {
@@ -849,7 +849,7 @@
       "en": "The state of a body whose life has ended. In alchemical texts the ‘dead body’ describes matter rotting in the nigredo stage; alchemists held that only after this death could the purified spirit return and bring the body back to life."
     },
     "alcohol": {
-      "tr": "Şekerin mayalanmasıyla oluşan, kolayca buharlaşan yanıcı sıvı. Adı Arapça el-kuhl sözcüğünden gelir; ortaçağ simyacıları onu damıtıp ‘aqua vitae’, yani hayat suyu adını verdi.",
+      "tr": "Şekerin mayalanmasıyla oluşan, kolayca buharlaşan yanıcı sıvı. Adı Arapça el-kuhl sözcüğünden gelir; Orta Çağ simyacıları onu damıtıp ‘aqua vitae’, yani hayat suyu adını verdi.",
       "en": "A volatile, flammable liquid formed as yeast ferments sugar. Its name comes from the Arabic al-kuhl; medieval alchemists distilled it and called it ‘aqua vitae’, the water of life."
     },
     "beer": {
@@ -901,7 +901,7 @@
       "en": "A source of light made by setting a wick in wax or tallow. Before electricity it lit the night, and alchemists read their manuscripts by its glow; the candle is the emblem of giving light by consuming oneself."
     },
     "hourglass": {
-      "tr": "İnce bir boğazdan akan kumla zamanı ölçen cam alet. Ortaçağ denizcileri hızlarını hesaplarken onu kullandı; simyacılar kum saatini, her şeyin zamanında olgunlaştığını ve sabrın Büyük Eser’in ilk kuralı olduğunu hatırlatmak için masalarında tutardı.",
+      "tr": "İnce bir boğazdan akan kumla zamanı ölçen cam alet. Orta Çağ denizcileri hızlarını hesaplarken onu kullandı; simyacılar kum saatini, her şeyin zamanında olgunlaştığını ve sabrın Büyük Eser’in ilk kuralı olduğunu hatırlatmak için masalarında tutardı.",
       "en": "A glass instrument that measures time by sand flowing through a narrow neck. Medieval sailors used it to reckon their speed; alchemists kept one on their tables to remind them that everything ripens in its time and patience is the first rule of the Great Work."
     },
     "pen": {
@@ -969,8 +969,8 @@
       "en": "A huge release of energy in a very short time. Gunpowder, steam or the death of stars can all cause one; the mixtures alchemists heated in sealed vessels sometimes blew their laboratories apart too."
     },
     "medicine": {
-      "tr": "Hastalıkları önlemek ya da iyileştirmek için kullanılan madde. Paracelsus, ‘Zehri ilaçtan ayıran dozudur’ diyerek modern farmakolojinin temel ilkesini koydu; pek çok ilaç, simyacıların damıtma ve arıtma yöntemleriyle hazırlanmaya başlandı.",
-      "en": "A substance used to prevent or cure disease. Paracelsus laid down a founding principle of pharmacology: ‘the dose makes the poison’; many medicines were first prepared using the alchemists' methods of distilling and purifying."
+      "tr": "Hastalıkları önlemek ya da iyileştirmek için kullanılan madde. Paracelsus, ‘Zehri ilaçtan ayıran dozudur’ diyerek modern toksikolojinin temel ilkesini koydu; pek çok ilaç, simyacıların damıtma ve arıtma yöntemleriyle hazırlanmaya başlandı.",
+      "en": "A substance used to prevent or cure disease. Paracelsus laid down a founding principle of toxicology: ‘the dose makes the poison’; many medicines were first prepared using the alchemists' methods of distilling and purifying."
     },
     "virus": {
       "tr": "Kendi başına çoğalamayan, bir hücreye girip onun düzenini kullanarak kopyalanan minicik yapı. Canlı ile cansız arasındaki sınırda durur; simyacı virüste, kendi bedeni olmayan ama başka bedenleri dönüştüren bir ruh görür.",
@@ -1109,7 +1109,7 @@
       "en": "An institution that keeps, lends and circulates money. Its name comes from the ‘banco’, the benches of money-changers in Renaissance Italy; while alchemists dreamed of making gold, bankers found a way to turn gold into paper and numbers."
     },
     "hospital": {
-      "tr": "Hastaların tedavi edildiği ve bakıldığı kurum. Ortaçağ İslam dünyasının darüşşifaları, müzikle ve su sesiyle tedavi de uygulayan gelişmiş hastanelerdi; Edirne’deki II. Bayezid Darüşşifası bunun en güzel örneklerindendir.",
+      "tr": "Hastaların tedavi edildiği ve bakıldığı kurum. Orta Çağ İslam dünyasının darüşşifaları, müzikle ve su sesiyle tedavi de uygulayan gelişmiş hastanelerdi; Edirne’deki II. Bayezid Darüşşifası bunun en güzel örneklerindendir.",
       "en": "An institution where the sick are cared for and treated. The hospitals of the medieval Islamic world were advanced places of healing that even used music and the sound of water as therapy; the Bayezid II complex in Edirne is one of the finest examples."
     },
     "school": {
@@ -1137,7 +1137,7 @@
       "en": "A person who uses science to design structures, machines and systems. The line runs from al-Jazari's automata to modern bridges and satellites; the alchemist sees in the engineer a mastery that understands nature's laws and sets them to work for people."
     },
     "scientist": {
-      "tr": "Deney ve gözlemle doğayı anlamaya çalışan kişi. Modern kimyanın kurucularından Robert Boyle ve Isaac Newton aynı zamanda simyayla da uğraşmıştı; bilim, simyanın sorularını ölçüm ve deneyle sormayı öğrenen çocuğudur.",
+      "tr": "Deney ve gözlemle doğayı anlamaya çalışan kişi. Modern kimyanın kurucularından Robert Boyle da, Isaac Newton da simyayla uğraşmıştı; bilim, simyanın sorularını ölçüm ve deneyle sormayı öğrenen çocuğudur.",
       "en": "A person who seeks to understand nature through experiment and observation. Robert Boyle, a founder of modern chemistry, and Isaac Newton both practised alchemy too; science is alchemy's child that learned to ask its questions through measurement and experiment."
     },
     "pilot": {
@@ -1157,7 +1157,7 @@
       "en": "A person who understands computer systems deeply and pushes their limits. Some work to close security holes, others break in with ill intent; like alchemists, they try to decode the hidden rules of closed systems."
     },
     "sugar": {
-      "tr": "Şeker kamışı ya da şeker pancarından elde edilen tatlı kristal. Ortaçağda o kadar değerliydi ki eczanelerde ilaç gibi satılırdı; simyacılar şeker kristalleştirmeyi, saf özün sıvıdan ayrılmasının güzel bir örneği sayardı.",
+      "tr": "Şeker kamışı ya da şeker pancarından elde edilen tatlı kristal. Orta Çağ’da o kadar değerliydi ki eczanelerde ilaç gibi satılırdı; simyacılar şeker kristalleştirmeyi, saf özün sıvıdan ayrılmasının güzel bir örneği sayardı.",
       "en": "A sweet crystal made from sugar cane or sugar beet. In the Middle Ages it was so precious that apothecaries sold it like medicine; alchemists saw the crystallising of sugar as a fine example of pure essence separating from a liquid."
     },
     "ice_cream": {
@@ -1185,8 +1185,8 @@
       "en": "An image made by recording light on a surface. It stretches from the daguerreotype, announced in 1839, to today's digital pictures; silver's darkening in light, known to the alchemists, became the secret of freezing time in an instant."
     },
     "movie": {
-      "tr": "Hareketli görüntülerin ardı ardına gösterilmesiyle anlatılan hikâye. 1895’te Lumière kardeşlerin ilk gösterimlerinde, ekranda üzerine gelen trenden korkan seyirciler olduğu anlatılır; simyacı sinemada, ışığın ve gölgenin hayale dönüşmesini görür.",
-      "en": "A story told through moving images shown one after another. At the Lumière brothers' first screenings in 1895, some viewers are said to have flinched at a train rushing toward them; in cinema the alchemist sees light and shadow turned into dreams."
+      "tr": "Hareketli görüntülerin ardı ardına gösterilmesiyle anlatılan hikâye. Lumière kardeşler ilk gösterimlerini 1895’te yaptı; ilk yıllarındaki gösterimlerde ekranda üzerine gelen trenden korkan seyirciler olduğu anlatılır; simyacı sinemada, ışığın ve gölgenin hayale dönüşmesini görür.",
+      "en": "A story told through moving images shown one after another. The Lumière brothers held their first screenings in 1895, and in those early shows some viewers are said to have flinched at a train rushing toward them; in cinema the alchemist sees light and shadow turned into dreams."
     },
     "newspaper": {
       "tr": "Haberlerin ve yorumların düzenli olarak basıldığı yayın. Türkçe ilk gazetelerden Takvim-i Vekayi 1831’de çıktı; simyacı için gazete, dünyanın her gün yeniden yazılan kısa bir kaydıdır.",
@@ -1257,7 +1257,7 @@
       "en": "The spirit of someone who has died, believed to wander the world. Almost every culture has ghost stories; to alchemists a spirit can leave its body, just as in distillation the ‘spirit’ of a substance rises away as vapour."
     },
     "wizard": {
-      "tr": "Büyü bilgisine ve gizemli güçlere sahip olduğuna inanılan bilge kişi. Merlin’den masallardaki ihtiyar bilgelere uzanır; ortaçağda pek çok simyacı da halk arasında büyücü sanılırdı.",
+      "tr": "Büyü bilgisine ve gizemli güçlere sahip olduğuna inanılan bilge kişi. Merlin’den masallardaki ihtiyar bilgelere uzanır; Orta Çağ’da pek çok simyacı da halk arasında büyücü sanılırdı.",
       "en": "A wise person believed to command magical knowledge and mysterious powers. The figure stretches from Merlin to the old sages of fairy tales; in the Middle Ages many alchemists were taken for wizards by ordinary folk."
     },
     "witch": {
@@ -1269,7 +1269,7 @@
       "en": "A being that rises again after death in a body without will. It was born in Haitian folklore and spread worldwide through twentieth-century cinema; to the alchemist it is a body without a soul, a transformation left unfinished."
     },
     "mummy": {
-      "tr": "Kurutularak ve özel maddelerle sarılarak korunmuş ölü beden. Mısırlılar ruhun ölümden sonra bedene dönebilmesi için onu korurdu; ortaçağ Avrupa’sında öğütülmüş mumya tozu ne tuhaftır ki ilaç olarak satıldı.",
+      "tr": "Kurutularak ve özel maddelerle sarılarak korunmuş ölü beden. Mısırlılar ruhun ölümden sonra bedene dönebilmesi için onu korurdu; Orta Çağ Avrupa’sında öğütülmüş mumya tozu ne tuhaftır ki ilaç olarak satıldı.",
       "en": "A dead body preserved by drying and wrapping with special substances. Egyptians preserved the body so the soul could return to it after death; strangely enough, ground mummy powder was sold as medicine in medieval Europe."
     },
     "vampire": {
@@ -1289,7 +1289,7 @@
       "en": "A legendary bird that sets itself ablaze when old and is reborn from its own ashes. It is one of alchemy's strongest symbols, standing for rubedo at the end of the Great Work, the perfect cycle of death and rebirth. In Turkish and Persian tradition it merges with the Anka and the Simurgh of Mount Qaf."
     },
     "unicorn": {
-      "tr": "Alnında tek bir boynuz taşıyan, saflığın simgesi efsanevi at. Ortaçağda boynuzunun zehri temizlediğine inanılır ve fil dişinden, deniz gergedanı dişinden yapılan ‘tek boynuz’ tozu servete satılırdı; simyada ruhun saflığını temsil eder.",
+      "tr": "Alnında tek bir boynuz taşıyan, saflığın simgesi efsanevi at. Orta Çağ’da boynuzunun zehri temizlediğine inanılırdı ve deniz gergedanı dişinden yapılan ‘tek boynuz’ tozu servete satılırdı; simyada ruhun saflığını temsil eder.",
       "en": "A legendary horse with a single horn on its brow, symbol of purity. In the Middle Ages its horn was believed to cleanse poison, and ‘unicorn horn’ made from narwhal tusk sold for a fortune; in alchemy it stands for the purity of the spirit."
     },
     "mermaid": {
@@ -1353,7 +1353,7 @@
       "en": "The moral strength that turns a person toward the good, such as justice, courage, temperance and wisdom. From ancient philosophers to the Ahi guilds, virtue was held to be the foundation of a good life; alchemists said that whoever seeks the Stone must first refine their own virtue."
     },
     "sin": {
-      "tr": "Dini ya da ahlaki kuralları çiğneyen davranış. Ortaçağ düşüncesinde yedi ölümcül günah tanımlandı; simyacılar açgözlülüğü sanatın en büyük düşmanı sayar, altını yalnızca zengin olmak için arayanların başarısız olacağını söylerdi.",
+      "tr": "Dini ya da ahlaki kuralları çiğneyen davranış. Orta Çağ düşüncesinde yedi ölümcül günah tanımlandı; simyacılar açgözlülüğü sanatın en büyük düşmanı sayar, altını yalnızca zengin olmak için arayanların başarısız olacağını söylerdi.",
       "en": "An act that breaks religious or moral law. Medieval thought defined seven deadly sins; alchemists counted greed the greatest enemy of the art and said that those seeking gold merely to grow rich were bound to fail."
     },
     "love": {
@@ -1365,7 +1365,7 @@
       "en": "Images and events that appear in the mind during sleep. Some alchemists said they learned their secrets in dreams; the chemist Kekulé claimed he found the ring structure of benzene after dreaming of a snake biting its own tail."
     },
     "soul": {
-      "tr": "Canlıya hayat veren, bedenden ayrı düşünülen öz. Simyacılar her şeyin beden, ruh ve can üçlüsünden oluştuğuna inanırdı: bedeni tuz, canı cıva, ruhu kükürt temsil ederdi. Büyük Eser, bu üçünü arındırıp yeniden birleştirmekti.",
+      "tr": "Canlıya hayat veren, bedenden ayrı düşünülen öz. Simyacılar her şeyin beden, ruh ve tin üçlüsünden oluştuğuna inanırdı: bedeni tuz, tini cıva, ruhu kükürt temsil ederdi. Büyük Eser, bu üçünü arındırıp yeniden birleştirmekti.",
       "en": "The essence that gives a living thing life, thought of as distinct from the body. Alchemists believed everything is made of body, soul and spirit, represented by salt, sulphur and mercury; the Great Work was to purify these three and unite them anew."
     },
     "death": {
@@ -1457,7 +1457,7 @@
       "en": "A place where the dead are laid in the earth. For tens of thousands of years people have buried their dead with care, leaving objects beside them; for alchemists the grave symbolised nigredo, the death that comes before rebirth."
     },
     "crucible": {
-      "tr": "Metalleri ve diğer maddeleri çok yüksek sıcaklıkta eritmek için kullanılan dayanıklı kap. Pişmiş kilden, grafitten ya da porselenden yapılır; simyacının en önemli aletlerinden biridir; İngilizcede adı ‘ağır bir sınav’ anlamında da kullanılır.",
+      "tr": "Metalleri ve diğer maddeleri çok yüksek sıcaklıkta eritmek için kullanılan dayanıklı kap. Pişmiş kilden, grafitten ya da porselenden yapılır ve simyacının en önemli aletlerinden biridir. İngilizcede adı ‘ağır bir sınav’ anlamında da kullanılır.",
       "en": "A tough vessel used to melt metals and other substances at very high heat. It is made of fired clay, graphite or porcelain; it is one of the alchemist's most important tools and lends its name to the idea of a severe trial."
     },
     "alembic": {
@@ -1505,16 +1505,148 @@
       "en": "The final stage of the Great Work, the ‘reddening’. Purified matter glows crimson in the fire, and the opposites, sulphur and mercury, sun and moon, king and queen, at last unite in a single body. The Philosopher's Stone is born from this redness."
     },
     "philosopher_stone": {
-      "tr": "Simyacıların yüzyıllar boyunca aradığı efsanevi madde. Değersiz metalleri altına çevireceğine, ‘hayat iksiri’ olarak hastalıkları iyileştirip ömrü uzatacağına inanılırdı. Cabir bin Hayyan’dan Paracelsus’a, efsanevi Nicolas Flamel’den Isaac Newton’a nice bilgin onun peşine düştü. Hiçbiri gerçek bir taş bulamadı; ama bu arayışta geliştirilen damıtma, arıtma ve yeni maddelerin keşfi kimya biliminin temellerini attı. Belki de asıl dönüşen, onu arayanlardı. Tebrikler, simyacı: Büyük Eser tamamlandı.",
+      "tr": "Simyacıların yüzyıllar boyunca aradığı efsanevi madde. Değersiz metalleri altına çevireceğine, ‘hayat iksiri’ olarak hastalıkları iyileştirip ömrü uzatacağına inanılırdı. Câbir bin Hayyân’dan Paracelsus’a, efsanevi Nicolas Flamel’den Isaac Newton’a nice bilgin onun peşine düştü. Hiçbiri gerçek bir taş bulamadı; ama bu arayışta geliştirilen damıtma, arıtma ve yeni maddelerin keşfi kimya biliminin temellerini attı. Belki de asıl dönüşen, onu arayanlardı. Tebrikler, simyacı: Büyük Eser tamamlandı.",
       "en": "The legendary substance alchemists sought for centuries. It was said to turn base metals into gold and, as the elixir of life, to heal disease and prolong life. From Jabir ibn Hayyan to Paracelsus, from the legendary Nicolas Flamel to Isaac Newton, generations of scholars pursued it. None found a real stone, yet the distilling, refining and discovery of new substances along the way laid the foundations of chemistry. Perhaps what was truly transformed was the seeker. Congratulations, alchemist: the Great Work is complete."
     },
     "alchemist": {
-      "tr": "Maddeyi dönüştürmeye, Felsefe Taşı’nı ve hayat iksirini bulmaya çalışan kişi. Cabir bin Hayyan, Ebubekir Razi, Paracelsus ve Newton bu yolda yürüdü; damıtmayı, arıtmayı ve yeni maddeleri keşfederek kimyanın temellerini attılar. Bu oyunda o simyacı sensin.",
+      "tr": "Maddeyi dönüştürmeye, Felsefe Taşı’nı ve hayat iksirini bulmaya çalışan kişi. Câbir bin Hayyân, Ebû Bekir er-Râzî, Paracelsus ve Newton bu yolda yürüdü; damıtmayı, arıtmayı ve yeni maddeleri keşfederek kimyanın temellerini attılar. Bu oyunda o simyacı sensin.",
       "en": "A person who seeks to transform matter and to find the Philosopher's Stone and the elixir of life. Jabir ibn Hayyan, al-Razi, Paracelsus and Newton walked this path, laying the foundations of chemistry by distilling, purifying and discovering new substances. In this game, that alchemist is you."
     },
     "quicksilver": {
       "tr": "Oda sıcaklığında sıvı olan tek metal; bugünkü adıyla cıva. Simyacılar onu bütün metallerin ortak ruhu sayardı: kükürtle doğru oranda evlendirilirse altın doğacaktı. Buharı zehirlidir; pek çok simyacı bunu çok geç öğrendi.",
       "en": "The only metal that is liquid at room temperature, known today as mercury. Alchemists held it to be the common spirit of all metals: wed it to sulphur in the right proportion and gold would be born. Its vapour is poisonous, a lesson many alchemists learned too late."
     }
+  },
+  "guide": {
+    "tr": [
+      {
+        "title": "Simya nedir?",
+        "items": [
+          "Simya; maddeyi dönüştürmeyi, sıradan metalleri altına çevirmeyi ve ömrü uzatan iksiri bulmayı amaçlayan, felsefeyi, inancı ve deneyi bir arada yürüten eski bir gelenektir.",
+          "Simyacılar madde ile ruhu birbirinden ayırmazdı: metali arındırmak, insanın kendini arındırmasının da simgesiydi.",
+          "Adı Arapça el-kîmyâ sözcüğünden gelir; bu sözcüğün daha eski kökeni (Yunanca mı, Mısır’ın eski adı Kemet mi) tartışmalıdır.",
+          "Simya yaklaşık iki bin yıl boyunca Mısır, Çin, Hindistan, İslam dünyası ve Avrupa’da, birbirinden etkilenerek gelişti."
+        ]
+      },
+      {
+        "title": "Kısa tarihçe",
+        "items": [
+          "MS ilk yüzyıllarda İskenderiye’de Yunan felsefesi, Mısır zanaatı ve gizemcilik birleşti; yazıları geniş ölçüde bugüne ulaşan ilk simyacılardan biri Panopolisli Zosimos’tur (MS 300 dolayı).",
+          "Çin’de simyacılar ölümsüzlük iksiri aradı; cıva içeren iksirlerin bazı imparatorları zehirlediği düşünülür.",
+          "8.–10. yüzyıllarda İslam dünyasındaki simyacılar Yunan bilgisini geliştirdi; damıtma ve laboratuvar teknikleri ilerledi.",
+          "1144’te Chesterlı Robert’in Arapça bir simya kitabını Latinceye çevirmesiyle simya Avrupa’ya yayıldı.",
+          "17. yüzyılda deneye dayalı kimya simyadan ayrılmaya başladı; 18. yüzyılın sonunda Lavoisier’nin çalışmalarıyla modern kimya doğdu."
+        ]
+      },
+      {
+        "title": "Temel kavramlar",
+        "items": [
+          "Dört element: Ateş (sıcak ve kuru), Hava (sıcak ve nemli), Su (soğuk ve nemli), Toprak (soğuk ve kuru). Bu görüş Empedokles ve Aristoteles’e dayanır.",
+          "Kükürt ve cıva: İslam simyasına göre metaller bu iki ilkenin farklı oranlarda birleşmesinden oluşur.",
+          "Üç ilke (tria prima): Paracelsus bu ikiliye tuzu ekledi; kükürt ruhu, cıva tini, tuz bedeni temsil eder.",
+          "Felsefe Taşı: Sıradan metalleri altına çevirdiğine ve hastalıkları iyileştirdiğine inanılan efsanevi madde.",
+          "Hayat İksiri: Ömrü uzattığına, hatta ölümsüzlük verdiğine inanılan içecek.",
+          "Büyük Eser (Magnum Opus): Taş’a giden yol; evreleri Nigredo (kararma), Albedo (ağarma), Citrinitas (sararma) ve Rubedo (kızıllaşma).",
+          "Solve et coagula (çöz ve birleştir): Önce maddeyi parçalarına ayır, sonra daha yüce bir biçimde yeniden birleştir."
+        ]
+      },
+      {
+        "title": "Ünlü simyacılar",
+        "items": [
+          "Hermes Trismegistus: Simyanın efsanevi kurucusu. Ona atfedilen Zümrüt Tablet’teki ‘Yukarıda ne varsa aşağıda da o vardır’ sözü simyanın düsturu oldu.",
+          "Panopolisli Zosimos (MS 300 dolayı): Yazıları geniş ölçüde bugüne ulaşan, adı bilinen ilk simyacılardan; aletleri ve işlemleri ayrıntılı biçimde anlattı.",
+          "Câbir bin Hayyân (8. yüzyıl): Avrupa’da ‘Geber’ diye bilinir; ona atfedilen geniş külliyat kükürt–cıva kuramını yaydı.",
+          "Ebû Bekir er-Râzî (865–925 dolayı): Hekim ve simyacı; maddeleri sınıflandırdı, laboratuvar araçlarını tarif etti.",
+          "Paracelsus (1493–1541): İsviçreli hekim; simyayı altın aramaktan çok ilaç yapmaya yöneltti.",
+          "Nicolas Flamel (1330–1418 dolayı): Parisli bir kâtip; Taş’ı bulduğu efsanesi ölümünden yaklaşık iki yüzyıl sonra doğdu.",
+          "Isaac Newton (1643–1727): Fizikteki çalışmalarının yanında simya üzerine de yaklaşık bir milyon kelime yazdı."
+        ]
+      },
+      {
+        "title": "Simyacının dünyası",
+        "items": [
+          "Simyacılar bilgilerini gizli tutar, maddelere takma adlar ve simgeler verirdi; kitapları ancak bir ustanın rehberliğinde anlaşılabilirdi.",
+          "Bilgi çoğunlukla ustadan tek bir öğrenciye aktarılırdı; zanaat loncalarındaki gibi resmî rütbeler yoktu.",
+          "Büyük Eser’i tamamladığına inanılan kişiye ‘adept’ denirdi; ateşi körükleyen ama Sanat’ı kavramayanlar küçümseyerek ‘körükçü’ diye anılırdı.",
+          "Her metal bir gök cismiyle eşleşirdi: Güneş–altın, Ay–gümüş, Merkür–cıva, Venüs–bakır, Mars–demir, Jüpiter–kalay, Satürn–kurşun.",
+          "Laboratuvarın kalbi, günlerce sabit ısı veren athanor fırınıydı; imbik, pota ve retort başlıca aletlerdi.",
+          "Sahtekârlık da yaygındı: İngiltere 1404’te altın ve gümüşü ‘çoğaltmayı’ yasakladı."
+        ]
+      },
+      {
+        "title": "Simyanın mirası",
+        "items": [
+          "Damıtma, süblimleştirme ve kristallendirme gibi yöntemler simya laboratuvarlarında gelişti.",
+          "Bazı kelimeler simyadan dilimize geçti: alkol, alkali, iksir ve imbik Arapça kökenlidir.",
+          "Robert Boyle 1661’de ‘Şüpheci Kimyager’i yazarak deneye dayalı kimyanın öncülerinden oldu; kendisi de simyayla uğraştı.",
+          "Bugün nükleer tepkimelerle bir elementi başka bir elemente dönüştürmek mümkündür; ama bu yolla altın yapmak, altının kendisinden çok daha pahalıdır."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "title": "What is alchemy?",
+        "items": [
+          "Alchemy is an ancient tradition that combined philosophy, faith and experiment in the hope of transforming matter, turning base metals into gold and finding an elixir to prolong life.",
+          "Alchemists did not separate matter from spirit: purifying a metal was also a symbol of purifying oneself.",
+          "The name comes from the Arabic al-kīmiyā; the older origin of that word (Greek, or Kemet, the ancient name of Egypt) is disputed.",
+          "Over some two thousand years alchemy developed in Egypt, China, India, the Islamic world and Europe, each tradition influencing the others."
+        ]
+      },
+      {
+        "title": "A short history",
+        "items": [
+          "In the first centuries CE, Greek philosophy, Egyptian craft and mysticism merged in Alexandria; Zosimos of Panopolis (c. 300 CE) is among the earliest alchemists whose writings survive in quantity.",
+          "In China, alchemists sought an elixir of immortality; mercury-based elixirs are thought to have poisoned several emperors.",
+          "Between the 8th and 10th centuries, alchemists in the Islamic world built on Greek learning and advanced distillation and laboratory techniques.",
+          "In 1144 Robert of Chester translated an Arabic alchemical book into Latin, and alchemy spread through Europe.",
+          "In the 17th century experimental chemistry began to split from alchemy; at the end of the 18th century Lavoisier's work gave birth to modern chemistry."
+        ]
+      },
+      {
+        "title": "Key ideas",
+        "items": [
+          "The four elements: Fire (hot and dry), Air (hot and wet), Water (cold and wet), Earth (cold and dry). The idea goes back to Empedocles and Aristotle.",
+          "Sulphur and mercury: in Islamic alchemy, metals form when these two principles combine in different proportions.",
+          "The three principles (tria prima): Paracelsus added salt to the pair; sulphur stands for the soul, mercury for the spirit, salt for the body.",
+          "The Philosopher's Stone: a legendary substance believed to turn base metals into gold and to cure disease.",
+          "The Elixir of Life: a drink believed to prolong life, or even grant immortality.",
+          "The Great Work (Magnum Opus): the path to the Stone, through the stages Nigredo (blackening), Albedo (whitening), Citrinitas (yellowing) and Rubedo (reddening).",
+          "Solve et coagula (dissolve and coagulate): first break matter into its parts, then join them again in a nobler form."
+        ]
+      },
+      {
+        "title": "Famous alchemists",
+        "items": [
+          "Hermes Trismegistus: the legendary founder of alchemy. The saying ‘as above, so below’ from the Emerald Tablet attributed to him became alchemy's motto.",
+          "Zosimos of Panopolis (c. 300 CE): one of the earliest named alchemists whose writings survive in quantity; he described apparatus and operations in detail.",
+          "Jabir ibn Hayyan (8th century): known in Europe as ‘Geber’; the large body of work attributed to him spread the sulphur–mercury theory.",
+          "Abu Bakr al-Razi (c. 865–925): physician and alchemist; he classified substances and described laboratory equipment.",
+          "Paracelsus (1493–1541): a Swiss physician who turned alchemy from gold-making toward medicine.",
+          "Nicolas Flamel (c. 1330–1418): a Parisian scribe; the legend that he found the Stone arose about two centuries after his death.",
+          "Isaac Newton (1643–1727): alongside his work in physics, he wrote roughly a million words on alchemy."
+        ]
+      },
+      {
+        "title": "The alchemist's world",
+        "items": [
+          "Alchemists kept their knowledge secret, giving substances code names and symbols; their books could only be understood with a master's guidance.",
+          "Knowledge usually passed from a master to a single pupil; there were no formal ranks like those of the craft guilds.",
+          "Someone believed to have completed the Great Work was called an ‘adept’; those who worked the bellows without grasping the Art were mocked as ‘puffers’.",
+          "Each metal was paired with a heavenly body: Sun–gold, Moon–silver, Mercury–quicksilver, Venus–copper, Mars–iron, Jupiter–tin, Saturn–lead.",
+          "The heart of the laboratory was the athanor, a furnace that gave steady heat for days; the alembic, crucible and retort were the main tools.",
+          "Fraud was common too: in 1404 England outlawed the ‘multiplying’ of gold and silver."
+        ]
+      },
+      {
+        "title": "The legacy of alchemy",
+        "items": [
+          "Methods such as distillation, sublimation and crystallisation were developed in alchemical laboratories.",
+          "Some everyday words come from alchemy: alcohol, alkali, elixir and alembic all have Arabic roots.",
+          "In 1661 Robert Boyle wrote ‘The Sceptical Chymist’ and became a pioneer of experimental chemistry; he practised alchemy himself.",
+          "Today nuclear reactions can turn one element into another, but making gold this way costs far more than the gold itself."
+        ]
+      }
+    ]
   }
 }

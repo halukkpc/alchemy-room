@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import 'opus.dart' show opusColor;
+import 'sigils.dart';
 
 /// Ana ekranın merkezi: altın cam küre içinde iksir şişesi. Büyük Eser'in
 /// her evresi kürenin etrafına dönen bir halka ekler. Felsefe Taşı
@@ -797,17 +798,15 @@ class _OrreryPainter extends CustomPainter {
 
 // ───────────────────── Arkadaki ışıma ve semboller ─────────────────────
 
-typedef _Sigil = void Function(Canvas canvas, Offset p, double s, Paint k);
-
 /// (açı°, sembol): küreyi çevreleyen çemberdeki simya işaretleri.
-const List<(double, _Sigil)> _sigils = [
-  (-90, _fire),
-  (-135, _sun),
-  (-45, _venus),
-  (180, _air),
-  (0, _water),
-  (135, _mercury),
-  (45, _moon),
+const List<(double, Sigil)> _sigils = [
+  (-90, fireSigil),
+  (-135, sunSigil),
+  (-45, venusSigil),
+  (180, airSigil),
+  (0, waterSigil),
+  (135, mercurySigil),
+  (45, moonSigil),
 ];
 
 class _SigilPainter extends CustomPainter {
@@ -855,61 +854,4 @@ class _SigilPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
-}
-
-Path _triangle(Offset p, double s, {required bool up}) {
-  final d = up ? 1 : -1;
-  return Path()
-    ..moveTo(p.dx, p.dy - .85 * s * d)
-    ..lineTo(p.dx + .85 * s, p.dy + .6 * s * d)
-    ..lineTo(p.dx - .85 * s, p.dy + .6 * s * d)
-    ..close();
-}
-
-void _fire(Canvas c, Offset p, double s, Paint k) =>
-    c.drawPath(_triangle(p, s, up: true), k);
-
-void _water(Canvas c, Offset p, double s, Paint k) =>
-    c.drawPath(_triangle(p, s, up: false), k);
-
-void _air(Canvas c, Offset p, double s, Paint k) {
-  c.drawPath(_triangle(p, s, up: true), k);
-  c.drawLine(p + Offset(-s * .62, s * .05), p + Offset(s * .62, s * .05), k);
-}
-
-void _sun(Canvas c, Offset p, double s, Paint k) {
-  c.drawCircle(p, s * .85, k);
-  c.drawCircle(p, s * .14, Paint()..color = k.color);
-}
-
-void _moon(Canvas c, Offset p, double s, Paint k) {
-  final top = p + Offset(-s * .29, -s * .8),
-      bottom = p + Offset(-s * .29, s * .8);
-  c.drawPath(
-    Path()
-      ..moveTo(top.dx, top.dy)
-      ..arcToPoint(bottom, radius: Radius.circular(s * .85), largeArc: true)
-      ..arcToPoint(top, radius: Radius.circular(s * .95), clockwise: false)
-      ..close(),
-    k,
-  );
-}
-
-void _mercury(Canvas c, Offset p, double s, Paint k) {
-  c.drawCircle(p + Offset(0, -s * .1), s * .38, k);
-  c.drawArc(
-    Rect.fromCircle(center: p + Offset(0, -s * .78), radius: s * .32),
-    .15,
-    math.pi - .3,
-    false,
-    k,
-  );
-  c.drawLine(p + Offset(0, s * .28), p + Offset(0, s * .98), k);
-  c.drawLine(p + Offset(-s * .3, s * .66), p + Offset(s * .3, s * .66), k);
-}
-
-void _venus(Canvas c, Offset p, double s, Paint k) {
-  c.drawCircle(p + Offset(0, -s * .3), s * .48, k);
-  c.drawLine(p + Offset(0, s * .18), p + Offset(0, s * .98), k);
-  c.drawLine(p + Offset(-s * .32, s * .6), p + Offset(s * .32, s * .6), k);
 }

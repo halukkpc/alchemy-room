@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game_state.dart';
 import '../sfx.dart';
+import '../strings.dart';
 import '../theme.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -50,6 +51,7 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
         _Group(
+          lang: game.lang,
           title: game.t('gSound'),
           children: [
             _SwitchRow(
@@ -78,6 +80,7 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         _Group(
+          lang: game.lang,
           title: game.t('gView'),
           children: [
             _SegRow(
@@ -116,6 +119,7 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         _Group(
+          lang: game.lang,
           title: game.t('gStats'),
           children: [
             Row(
@@ -129,6 +133,7 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         _Group(
+          lang: game.lang,
           title: game.t('gData'),
           children: [
             Padding(
@@ -145,8 +150,13 @@ class SettingsScreen extends StatelessWidget {
                       color: AppColors.danger.withValues(alpha: .4),
                     ),
                   ),
-                  child: Text(
-                    '🗑️  ${game.t('reset')}',
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        emojiSpan('🗑️'),
+                        TextSpan(text: '  ${game.t('reset')}'),
+                      ],
+                    ),
                     style: const TextStyle(
                       color: AppColors.danger,
                       fontSize: 17,
@@ -175,7 +185,7 @@ class SettingsScreen extends StatelessWidget {
   void _confirmReset(BuildContext context) => showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      icon: const Text('⚠️', style: TextStyle(fontSize: 44)),
+      icon: Text('⚠️', style: emojiStyle(44)),
       title: Text(
         game.t('rTitle'),
         style: serif.copyWith(color: AppColors.gold2),
@@ -207,8 +217,12 @@ class SettingsScreen extends StatelessWidget {
 }
 
 class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.children});
-  final String title;
+  const _Group({
+    required this.lang,
+    required this.title,
+    required this.children,
+  });
+  final String lang, title;
   final List<Widget> children;
 
   @override
@@ -220,12 +234,12 @@ class _Group extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
-            title.toUpperCase(),
+            upper(lang, title),
             style: const TextStyle(
               color: AppColors.gold,
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.6,
+              letterSpacing: 1,
             ),
           ),
         ),
@@ -260,11 +274,7 @@ class _RowHead extends StatelessWidget {
     children: [
       SizedBox(
         width: 28,
-        child: Text(
-          icon,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22),
-        ),
+        child: Text(icon, textAlign: TextAlign.center, style: emojiStyle(22)),
       ),
       const SizedBox(width: 12),
       Expanded(
@@ -286,7 +296,7 @@ class _RowHead extends StatelessWidget {
           ],
         ),
       ),
-      if (trailing != null) trailing!,
+      ?trailing,
     ],
   );
 }

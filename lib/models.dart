@@ -134,15 +134,28 @@ class RecipeBook {
   }
 }
 
-/// `encyclopedia.json`: her öğe için iki dilde ansiklopedi metni.
+/// Ansiklopedinin "Simya" sekmesindeki bir başlık ve maddeleri.
+class GuideSection {
+  const GuideSection(this.title, this.items);
+  final String title;
+  final List<String> items;
+}
+
+/// `encyclopedia.json`: her öğe için iki dilde ansiklopedi metni ve simya
+/// üzerine genel bilgiler (`guide`).
 class Lore {
-  const Lore(this._entries);
-  const Lore.empty() : _entries = const {};
+  const Lore(this._entries, [this._guide = const {}]);
+  const Lore.empty() : _entries = const {}, _guide = const {};
 
   final Map<String, Map<String, String>> _entries;
+  final Map<String, List<GuideSection>> _guide;
 
   /// Metin yoksa null; sayfa açıklama kısmını gizler.
   String? text(String id, String lang) => _entries[id]?[lang];
+
+  /// Simya üzerine genel bilgiler; dilde yoksa İngilizcesi, o da yoksa boş.
+  List<GuideSection> guide(String lang) =>
+      _guide[lang] ?? _guide['en'] ?? const [];
 
   Iterable<String> get ids => _entries.keys;
 
@@ -157,11 +170,22 @@ class Lore {
     }
   }
 
-  factory Lore.fromJson(Map<String, dynamic> json) => Lore({
-    for (final e in (json['entries'] as Map).entries)
-      e.key as String: {
-        for (final t in (e.value as Map).entries)
-          t.key as String: t.value as String,
-      },
-  });
+  factory Lore.fromJson(Map<String, dynamic> json) => Lore(
+    {
+      for (final e in (json['entries'] as Map).entries)
+        e.key as String: {
+          for (final t in (e.value as Map).entries)
+            t.key as String: t.value as String,
+        },
+    },
+    {
+      for (final e in ((json['guide'] as Map?) ?? const {}).entries)
+        e.key as String: [
+          for (final s in e.value as List)
+            GuideSection((s as Map)['title'] as String, [
+              for (final i in s['items'] as List) i as String,
+            ]),
+        ],
+    },
+  );
 }

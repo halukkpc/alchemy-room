@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,11 +6,15 @@ import 'package:alchemy_room/game_state.dart';
 import 'package:alchemy_room/main.dart';
 import 'package:alchemy_room/screens/discovery_screen.dart';
 import 'package:alchemy_room/screens/encyclopedia_screen.dart';
+import 'package:alchemy_room/screens/rank_screen.dart';
 import 'package:alchemy_room/widgets/opus.dart';
 import 'package:alchemy_room/widgets/orrery.dart';
 import 'package:alchemy_room/widgets/piece_view.dart';
 import 'package:flutter/material.dart';
 import 'package:alchemy_room/models.dart';
+import 'package:alchemy_room/ranks.dart';
+import 'package:alchemy_room/strings.dart';
+import 'package:alchemy_room/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -17,6 +22,10 @@ void main() {
   craftFlowTest();
   encyclopediaTest();
   opusTest();
+  pieceShakeTest();
+  rankTest();
+  hintNudgeTest();
+  guideTest();
   late RecipeBook book;
 
   setUp(() {
@@ -137,6 +146,67 @@ void main() {
 
     again.reset();
     expect(again.found.length, 4);
+  });
+
+  test('arama Türkçe I/ı harflerini eşler', () {
+    for (final q in ['ışık', 'IŞIK', 'Işık', 'işik']) {
+      expect(searchKey('Light Işık').contains(searchKey(q)), isTrue, reason: q);
+    }
+    expect(searchKey('Hayat İksiri').contains(searchKey('iksir')), isTrue);
+    expect(searchKey('Iron Demir').contains(searchKey('iron')), isTrue);
+  });
+
+  test('büyük harf dile göre: Türkçede i → İ, ı → I', () {
+    expect(upper('tr', 'Ses ve his'), 'SES VE HİS');
+    expect(upper('tr', 'Işık ve İksir'), 'IŞIK VE İKSİR');
+    expect(upper('en', 'Iron fire'), 'IRON FIRE');
+  });
+
+  test('tema emoji fontunu yedek yapmaz (boşluklar ondan çizilmesin)', () {
+    final t = buildTheme().textTheme;
+    for (final style in [t.bodyMedium!, t.bodyLarge!, t.titleMedium!]) {
+      expect(style.fontFamilyFallback ?? const [], isNot(contains(emojiFont)));
+    }
+  });
+
+  test('zamanla açılanlar zincirleme ve hemen kaydedilir', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final game = GameState(book, prefs);
+    // Zaman (100) açılmadan önce 100 keşfe ulaş.
+    for (final i in book.itemList) {
+      if (game.found.length >= 100) break;
+      if (i.autoUnlockAt == null && !i.goal) game.discover(i.id);
+    }
+    expect(game.has('time'), isFalse);
+    final opened = game.unlockDue().map((i) => i.id);
+    expect(opened, contains('time'));
+    expect(game.unlockDue(), isEmpty);
+    expect(GameState(book, prefs).has('time'), isTrue);
+  });
+
+  test('Taş bulununca oyun kazanılır', () async {
+    final game = GameState(book, await SharedPreferences.getInstance());
+    expect(game.won, isFalse);
+    game.discover('philosopher_stone');
+    expect(game.won, isTrue);
+  });
+
+  test('kayıt: tekrarlar ve eski öğeler atılır, eksik temel öğe eklenir', () {
+    SharedPreferences.setMockInitialValues({
+      'simya.v1': jsonEncode({
+        'found': ['fire', 'steam', 'steam', 'gone_item'],
+        'fresh': ['steam', 'gone_item', 'mud'],
+      }),
+    });
+    return SharedPreferences.getInstance().then((prefs) {
+      final game = GameState(book, prefs);
+      expect(game.found.where((i) => i == 'steam').length, 1);
+      expect(game.has('gone_item'), isFalse);
+      for (final b in book.baseItems) {
+        expect(game.has(b.id), isTrue, reason: b.id);
+      }
+      expect(game.fresh, {'steam'});
+    });
   });
 }
 
@@ -490,5 +560,343 @@ void opusTest() {
     expect(stone, findsOneWidget); // animasyonsuz, hemen
     await tester.pump(const Duration(seconds: 3));
     expect(game.opusShown, 5);
+  });
+}
+
+void pieceShakeTest() {
+  testWidgets('parça: başarısız birleştirmede sallanır', (tester) async {
+    final data = PieceData(uid: 0, id: 'fire', pos: Offset.zero);
+    Widget view() => MaterialApp(
+      home: Center(
+        child: PieceView(
+          data: data,
+          emoji: '🔥',
+          label: 'Ateş',
+          lang: 'tr',
+          size: 66,
+          hot: false,
+          dragging: false,
+          reduceMotion: false,
+        ),
+      ),
+    );
+    double dx() => tester
+        .widgetList<Transform>(
+          find.descendant(
+            of: find.byType(PieceView),
+            matching: find.byType(Transform),
+          ),
+        )
+        .map((t) => t.transform.getTranslation().x.abs())
+        .fold(0.0, math.max);
+
+    await tester.pumpWidget(view());
+    await tester.pumpAndSettle();
+    expect(dx(), 0);
+    data.shake++; // aynı nesne yerinde değişir, craft ekranındaki gibi
+    await tester.pumpWidget(view());
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(dx(), greaterThan(1));
+  });
+}
+
+void rankTest() {
+  late RecipeBook book;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    book = RecipeBook.fromJson(
+      jsonDecode(File('recipes.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+  });
+
+  /// Taş ve zamanla açılanlar dışında [n] keşfe tamamlar.
+  void fill(GameState game, int n) {
+    for (final i in book.itemList) {
+      if (game.found.length >= n) break;
+      if (i.autoUnlockAt == null && !i.opus) game.discover(i.id);
+    }
+  }
+
+  test('rütbe: 8 rütbe, sırayla; Taş olmadan Adept\'ten öteye yok', () async {
+    expect(ranks.length, 8);
+    final game = GameState(book, await SharedPreferences.getInstance());
+    expect(game.rank, 0);
+    expect(game.toNextRank, 11); // 4 temel öğe, Körükçü 15'te
+    fill(game, 15);
+    expect(game.rank, 1);
+    fill(game, 110);
+    expect(game.rank, 3);
+    expect(game.toNextRank, isNull); // sonraki rütbe Taş'la gelir
+    fill(game, 300);
+    expect(game.rank, 3, reason: 'Taş bulunmadan Filozof olunmaz');
+    game.discover('philosopher_stone');
+    expect(game.rank, 5); // Adept ve 270'teki Filozof birlikte
+    expect(game.toNextRank, 29); // 301 keşif, Üstat 330'da
+  });
+
+  test(
+    'rütbe: kutlanan rütbe kaydedilir; eski kayıtlarda yeniden kutlanmaz',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      final game = GameState(book, prefs);
+      fill(game, 40);
+      game.markRankShown(game.rank);
+      expect(GameState(book, prefs).rankShown, 2);
+      game.reset();
+      expect(game.rank, 0);
+      expect(game.rankShown, 0);
+
+      // rankShown alanı olmayan eski kayıt: ulaşılmış rütbe görülmüş sayılır.
+      final old = GameState(book, prefs);
+      fill(old, 45);
+      final raw = jsonDecode(prefs.getString('simya.v1')!) as Map;
+      raw.remove('rankShown');
+      await prefs.setString('simya.v1', jsonEncode(raw));
+      expect(GameState(book, prefs).rankShown, 2);
+    },
+  );
+
+  testWidgets('rütbe: eşiği geçen keşiften sonra terfi kutlaması gelir', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(750, 1624);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final game = GameState(book, await SharedPreferences.getInstance())
+      ..update(reduceMotion: true);
+    for (final i in book.itemList) {
+      if (game.found.length >= 14) break;
+      if (i.autoUnlockAt == null && !i.opus && i.id != 'steam') {
+        game.discover(i.id);
+      }
+    }
+    expect(game.rank, 0);
+
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.textContaining('DEVAM'));
+    await tester.pumpAndSettle();
+
+    // Dokunmak parçayı rastgele bir yere koyar; iki parça üst üste
+    // düşerse sürükleme eşiği aşılmaz. Sabit mesafelerle sürüklenir.
+    await tester.drag(
+      find.byKey(const ValueKey('chip-fire')),
+      const Offset(0, -350),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.drag(
+      find.byKey(const ValueKey('chip-water')),
+      const Offset(120, -350),
+    );
+    await tester.pump(const Duration(milliseconds: 400));
+    final fire = tester.getCenter(find.byType(PieceView).first);
+    final water = tester.getCenter(find.byType(PieceView).last);
+    await tester.dragFrom(water, fire - water);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(game.rank, 1);
+    expect(find.byType(DiscoveryScreen), findsOneWidget); // önce öğe
+    expect(find.byType(RankScreen), findsNothing);
+    await tester.tap(find.byType(DiscoveryScreen));
+    await tester.pumpAndSettle();
+    expect(find.byType(RankScreen), findsOneWidget); // sonra terfi
+    expect(find.text('Körükçü'), findsOneWidget);
+    expect(game.rankShown, 1);
+    await tester.tap(find.byType(RankScreen));
+    await tester.pumpAndSettle();
+    expect(find.byType(RankScreen), findsNothing);
+  });
+
+  testWidgets('rütbe: mühür animasyonu baştan sona hatasız oynar', (
+    tester,
+  ) async {
+    final game = GameState(book, await SharedPreferences.getInstance());
+    expect(game.reduceMotion, isFalse);
+    await tester.pumpWidget(MaterialApp(home: RankScreen(game: game, rank: 4)));
+    for (var ms = 0; ms <= 2400; ms += 50) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.text('Adept'), findsOneWidget);
+    expect(find.byKey(const ValueKey('rank-7')), findsOneWidget);
+    // Sonsuz dönen çember: ekran kapanınca zamanlayıcı kalmasın.
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('rütbe: test butonu her dokunuşta sonraki rütbeyi kutlar', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(750, 1624);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final game = GameState(book, await SharedPreferences.getInstance())
+      ..update(reduceMotion: true);
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    // Çırak'tan başlar: Körükçü, Kalfa, Sanatkâr … sonra başa döner.
+    for (final name in ['Körükçü', 'Kalfa', 'Sanatkâr']) {
+      await tester.tap(find.byKey(const ValueKey('rank-preview')));
+      await tester.pumpAndSettle();
+      expect(find.byType(RankScreen), findsOneWidget);
+      expect(find.text(name), findsOneWidget);
+      await tester.tap(find.byType(RankScreen));
+      await tester.pumpAndSettle();
+    }
+    // Yalnızca gösterir: ilerleme ve kayıtlı rütbe değişmez.
+    expect(game.rank, 0);
+    expect(game.rankShown, 0);
+    expect(game.found.length, 4);
+  });
+}
+
+void hintNudgeTest() {
+  late RecipeBook book;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    book = RecipeBook.fromJson(
+      jsonDecode(File('recipes.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+  });
+
+  test(
+    'ipucu dürtmesi: 5 boş denemede uyanır, keşifte ve ipucunda söner',
+    () async {
+      final game = GameState(book, await SharedPreferences.getInstance());
+      for (var i = 0; i < GameState.nudgeAfter - 1; i++) {
+        game.recordMiss();
+      }
+      expect(game.hintNudge, isFalse);
+      game.recordMiss();
+      expect(game.hintNudge, isTrue);
+
+      game.discover('steam');
+      expect(game.hintNudge, isFalse, reason: 'yeni keşif sayacı sıfırlar');
+
+      for (var i = 0; i < GameState.nudgeAfter; i++) {
+        game.recordMiss();
+      }
+      expect(game.hintNudge, isTrue);
+      game.useHint();
+      expect(game.hintNudge, isFalse, reason: 'ipucuna basmak sayacı sıfırlar');
+    },
+  );
+
+  test('ipucu dürtmesi: önerilecek tarif yoksa parlamaz', () async {
+    final game = GameState(book, await SharedPreferences.getInstance());
+    game.found = [for (final i in book.itemList) i.id];
+    for (var i = 0; i < GameState.nudgeAfter; i++) {
+      game.recordMiss();
+    }
+    expect(game.findHint(), isNull);
+    expect(game.hintNudge, isFalse);
+  });
+
+  testWidgets('ipucu dürtmesi: buton nabız gibi atar, basınca durur', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(750, 1624);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final game = GameState(book, await SharedPreferences.getInstance());
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.textContaining('OYNA'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('hint-nudge')), findsNothing);
+
+    for (var i = 0; i < GameState.nudgeAfter; i++) {
+      game.recordMiss();
+    }
+    await tester.pump();
+    expect(find.byKey(const ValueKey('hint-nudge')), findsOneWidget);
+    // Nabız: buton zamanla büyüyüp küçülür.
+    Matrix4 scale() => tester
+        .widget<Transform>(
+          find
+              .descendant(
+                of: find.byKey(const ValueKey('hint-nudge')),
+                matching: find.byType(Transform),
+              )
+              .first,
+        )
+        .transform;
+    final a = scale().getMaxScaleOnAxis();
+    await tester.pump(const Duration(milliseconds: 425));
+    expect(scale().getMaxScaleOnAxis(), isNot(a));
+
+    await tester.tap(find.byKey(const ValueKey('hint-button')));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byKey(const ValueKey('hint-nudge')), findsNothing);
+  });
+}
+
+void guideTest() {
+  late RecipeBook book;
+  late Lore lore;
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    book = RecipeBook.fromJson(
+      jsonDecode(File('recipes.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+    lore = Lore.fromJson(
+      jsonDecode(File('encyclopedia.json').readAsStringSync())
+          as Map<String, dynamic>,
+    );
+  });
+
+  test(
+    'simya rehberi: uygulamanın yükleme yolu (paketlenmiş dosya) okur',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final loaded = await Lore.load();
+      expect(loaded.guide('tr').length, lore.guide('tr').length);
+      expect(loaded.text('air', 'tr'), isNotNull);
+    },
+  );
+
+  test('simya rehberi: iki dilde aynı başlık ve madde sayısı, boş değil', () {
+    final tr = lore.guide('tr'), en = lore.guide('en');
+    expect(tr, isNotEmpty);
+    expect(tr.length, en.length);
+    for (final (i, s) in tr.indexed) {
+      expect(s.title.trim(), isNotEmpty);
+      expect(s.items, isNotEmpty);
+      expect(s.items.length, en[i].items.length, reason: s.title);
+      expect(s.items.every((m) => m.trim().isNotEmpty), isTrue);
+    }
+  });
+
+  testWidgets('ansiklopedi: Simya sekmesi madde madde bilgi gösterir', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(750, 1624);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    final game = GameState(
+      book,
+      await SharedPreferences.getInstance(),
+      lore: lore,
+    )..update(reduceMotion: true);
+    await tester.pumpWidget(AlchemyApp(game: game));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Ansiklopedi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Öğeler'), findsOneWidget);
+    expect(find.text('Simya nedir?'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('tab-guide')));
+    await tester.pumpAndSettle();
+    expect(find.text('Simya nedir?'), findsOneWidget);
+    expect(find.textContaining('el-kîmyâ'), findsOneWidget);
+
+    // Dil değişince rehber de değişir.
+    game.update(lang: 'en');
+    await tester.pumpAndSettle();
+    expect(find.text('What is alchemy?'), findsOneWidget);
   });
 }

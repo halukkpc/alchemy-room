@@ -1,15 +1,18 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../game_state.dart';
-import '../main.dart' show fadeRoute;
+import '../ranks.dart';
+import '../main.dart' show celebrationRoute, fadeRoute;
 import '../sfx.dart';
 import '../theme.dart';
 import '../widgets/emoji_text.dart';
 import '../widgets/orrery.dart';
 import 'craft_screen.dart';
 import 'encyclopedia_screen.dart';
+import 'rank_screen.dart';
 import 'settings_screen.dart';
 
 class StartScreen extends StatelessWidget {
@@ -81,7 +84,7 @@ class StartScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: serif.copyWith(
                     fontSize: 14,
-                    letterSpacing: 2.6,
+                    letterSpacing: 1.4,
                     color: const Color(0xFFE6CB8E),
                     shadows: const [
                       Shadow(
@@ -94,6 +97,12 @@ class StartScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 26),
                 _Progress(found: n, total: total, label: game.t('disc')),
+                const SizedBox(height: 14),
+                _RankLine(game: game),
+                if (kDebugMode) ...[
+                  const SizedBox(height: 10),
+                  _RankPreviewButton(game: game),
+                ],
               ],
             ),
           ),
@@ -166,11 +175,14 @@ class _Title extends StatelessWidget {
             if (i > 0) const TextSpan(text: '\n'),
             for (final (j, word) in line.split(' ').indexed) ...[
               if (j > 0) const TextSpan(text: ' '),
-              TextSpan(
-                text: word.substring(0, 1),
-                style: const TextStyle(fontSize: big),
-              ),
-              TextSpan(text: word.substring(1)),
+              // Çift ya da sondaki boşluk boş kelime verir.
+              if (word.isNotEmpty) ...[
+                TextSpan(
+                  text: word.substring(0, 1),
+                  style: const TextStyle(fontSize: big),
+                ),
+                TextSpan(text: word.substring(1)),
+              ],
             ],
           ],
         ],
@@ -276,6 +288,103 @@ class _Progress extends StatelessWidget {
           const SizedBox(width: 18),
           Expanded(child: _Gauge(value: total == 0 ? 0 : found / total)),
         ],
+      ),
+    ),
+  );
+}
+
+/// Şu anki rütbe ve sonrakine ne kaldığı.
+class _RankLine extends StatelessWidget {
+  const _RankLine({required this.game});
+  final GameState game;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = game.rank, rank = ranks[r];
+    final name = game.t('rank.${rank.id}');
+    final String next;
+    if (r + 1 >= ranks.length) {
+      next = game.t('rankMax');
+    } else {
+      final nextName = game.t('rank.${ranks[r + 1].id}');
+      final left = game.toNextRank;
+      next = left == null
+          ? game.t('rankNextStone').replaceAll('{r}', nextName)
+          : game
+                .t('rankNext')
+                .replaceAll('{r}', nextName)
+                .replaceAll('{n}', '$left');
+    }
+    return Semantics(
+      label: '$name. $next',
+      excludeSemantics: true,
+      child: Column(
+        children: [
+          Text.rich(
+            TextSpan(
+              children: [
+                emojiSpan(rank.emoji),
+                TextSpan(text: '  $name'),
+              ],
+            ),
+            style: serif.copyWith(fontSize: 18, color: AppColors.gold2),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            next,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.ink3, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Yalnızca debug derlemesinde: her dokunuşta bir sonraki rütbenin
+/// kutlamasını gösterir, sekizinciden sonra başa döner. Oyuncunun
+/// ilerlemesine ve kayıtlı rütbesine dokunmaz.
+class _RankPreviewButton extends StatefulWidget {
+  const _RankPreviewButton({required this.game});
+  final GameState game;
+
+  @override
+  State<_RankPreviewButton> createState() => _RankPreviewButtonState();
+}
+
+class _RankPreviewButtonState extends State<_RankPreviewButton> {
+  /// Sıradaki gösterilecek rütbe; şimdiki rütbenin bir üstünden başlar.
+  late int _next = (widget.game.rank + 1) % ranks.length;
+
+  void _show() {
+    final r = _next;
+    setState(() => _next = (r + 1) % ranks.length);
+    widget.game.sfx(Sfx.rank);
+    Navigator.push(
+      context,
+      celebrationRoute(RankScreen(game: widget.game, rank: r)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    key: const ValueKey('rank-preview'),
+    onTap: _show,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.gold.withValues(alpha: .5)),
+        color: AppColors.gold.withValues(alpha: .08),
+      ),
+      // Geliştirici aracı: çevrilmez.
+      child: Text(
+        'Rütbe kutlaması: ${widget.game.t('rank.${ranks[_next].id}')}',
+        style: const TextStyle(
+          color: AppColors.gold2,
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     ),
   );

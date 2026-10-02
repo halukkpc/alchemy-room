@@ -40,7 +40,7 @@ Future<bool?> showHintSheet(
               ),
             ),
             const SizedBox(height: 16),
-            const Text('💡', style: TextStyle(fontSize: 40)),
+            Text('💡', style: emojiStyle(40)),
             const SizedBox(height: 4),
             Text(
               game.t('hintTitle'),

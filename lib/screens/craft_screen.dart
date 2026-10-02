@@ -4,9 +4,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../game_state.dart';
-import '../main.dart' show fadeRoute;
+import '../main.dart' show celebrationRoute;
 import '../models.dart';
 import '../sfx.dart';
+import '../strings.dart';
 import '../theme.dart';
 import '../widgets/filters.dart';
 import '../widgets/hint_sheet.dart';
@@ -14,6 +15,7 @@ import '../widgets/medallion.dart';
 import '../widgets/piece_view.dart';
 import 'discovery_screen.dart';
 import 'encyclopedia_screen.dart';
+import 'rank_screen.dart';
 
 /// Ekranın sol/sağ kenarına bu kadar yaklaşan (piksel) sürükleme öğeyi siler.
 const _edgeZone = 26.0;
@@ -66,7 +68,19 @@ class _CraftScreenState extends State<CraftScreen> {
   final List<_Discovery> _queue = [];
   bool _showingDiscovery = false;
 
+  /// Zamanlayıcıda bekleyen kutlamalar; terfi bunlardan sonra gelir.
+  int _pending = 0;
+
   final _timers = <Timer>[];
+
+  @override
+  void initState() {
+    super.initState();
+    // Önceki oturumda eşik geçilip açılış yarım kaldıysa şimdi açılır.
+    _unlockDue();
+    // Kutlaması yapılmamış bir terfi varsa (ör. uygulama kapandıysa) gelir.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _pump());
+  }
 
   @override
   void dispose() {
@@ -151,6 +165,7 @@ class _CraftScreenState extends State<CraftScreen> {
     _dragging = p;
     _dragOffset = p.pos - _local(d.globalPosition);
     setState(() {
+      p.fresh = false; // yeni keşfin parıltısı ilk dokunuşta söner
       _pieces.remove(p);
       _pieces.add(p);
     });
@@ -227,6 +242,7 @@ class _CraftScreenState extends State<CraftScreen> {
   void _combine(PieceData a, PieceData b) {
     final res = game.book.combine(a.id, b.id);
     if (res == null) {
+      game.recordMiss();
       game.sfx(Sfx.fail);
       game.buzz(Haptic.hard);
       final dir = a.pos - b.pos;
@@ -244,60 +260,76 @@ class _CraftScreenState extends State<CraftScreen> {
     final from = (game.book.items[a.id]!, game.book.items[b.id]!);
     _remove(a);
     _remove(b);
-    final isNew = !game.has(res);
+    // Keşif hemen kaydedilir: parça ve kutlama gelmeden ekrandan çıkılsa
+    // bile kaybolmasın. Yalnızca görsel kısım gecikir.
+    final isNew = game.discover(res);
+    if (!isNew) game.recordMiss();
     game.buzz(Haptic.soft);
+    _pending++;
     _later(const Duration(milliseconds: 120), () {
+      _pending--;
       _spawn(res, _clamp(mid), fresh: isNew);
       if (isNew) {
-        _discover(res, from: from);
+        _celebrate(_Discovery(game.book.items[res]!, from: from));
       } else {
         game.sfx(Sfx.merge);
       }
     });
+    if (isNew) _unlockDue();
   }
 
-  void _discover(String id, {(Item, Item)? from, bool byTime = false}) {
-    if (!game.discover(id)) return;
-    final item = game.book.items[id]!;
-    _queue.add(_Discovery(item, from: from, byTime: byTime));
-    for (final u in game.dueAutoUnlocks) {
-      _later(
-        const Duration(milliseconds: 600),
-        () => _discover(u.id, byTime: true),
-      );
-    }
-    if (item.goal && !game.won) game.markWon();
+  /// Eşiği geçilen öğeler (ör. Zaman) hemen kaydedilir; kutlamaları
+  /// biraz sonra sıraya girer.
+  void _unlockDue() {
+    final due = game.unlockDue();
+    if (due.isEmpty) return;
+    _pending++;
+    _later(const Duration(milliseconds: 720), () {
+      _pending--;
+      for (final u in due) {
+        _celebrate(_Discovery(u, byTime: true));
+      }
+    });
+  }
+
+  void _celebrate(_Discovery d) {
+    _queue.add(d);
     _pump();
   }
 
   /// Keşif ekranlarını sırayla gösterir. Büyük Eser öğeleri kendi
-  /// kutlamalarını (ve Taş oyunun finalini) bu ekranda alır.
+  /// kutlamalarını (ve Taş oyunun finalini) bu ekranda alır. Hepsi bitince
+  /// yeni bir rütbe alındıysa onun kutlaması gelir.
   void _pump() {
-    if (_showingDiscovery || !mounted || _queue.isEmpty) return;
+    if (_showingDiscovery || !mounted) return;
+    if (_queue.isEmpty) {
+      if (_pending == 0) _promote();
+      return;
+    }
     final d = _queue.removeAt(0);
-    _showingDiscovery = true;
     game.sfx(d.item.opus ? Sfx.win : Sfx.discover);
     game.buzz(Haptic.hard);
-    Navigator.of(context)
-        .push(
-          PageRouteBuilder<void>(
-            opaque: false,
-            pageBuilder: (_, _, _) => DiscoveryScreen(
-              game: game,
-              item: d.item,
-              from: d.from,
-              byTime: d.byTime,
-            ),
-            transitionDuration: const Duration(milliseconds: 350),
-            reverseTransitionDuration: const Duration(milliseconds: 200),
-            transitionsBuilder: (_, anim, _, child) =>
-                FadeTransition(opacity: anim, child: child),
-          ),
-        )
-        .then((_) {
-          _showingDiscovery = false;
-          _pump();
-        });
+    _show(
+      DiscoveryScreen(game: game, item: d.item, from: d.from, byTime: d.byTime),
+    );
+  }
+
+  /// Rütbe kutlaması. Gösterilmeden önce görülmüş sayılır: uygulama bu
+  /// sırada kapanırsa tekrar oynamaz, ama rütbe yine de alınmıştır.
+  void _promote() {
+    final r = game.rank;
+    if (r <= game.rankShown) return;
+    game.markRankShown(r);
+    game.sfx(Sfx.rank); // titreşimi ekran, mührün bastığı anda verir
+    _show(RankScreen(game: game, rank: r));
+  }
+
+  void _show(Widget screen) {
+    _showingDiscovery = true;
+    Navigator.of(context).push(celebrationRoute(screen)).then((_) {
+      _showingDiscovery = false;
+      _pump();
+    });
   }
 
   // ---------------- ipucu ----------------
@@ -349,12 +381,13 @@ class _CraftScreenState extends State<CraftScreen> {
 
   List<Item> _inventory() {
     var list = [for (final id in game.found) game.book.items[id]!];
-    if (_layers.isNotEmpty)
+    if (_layers.isNotEmpty) {
       list = list.where((i) => _layers.contains(i.layer)).toList();
+    }
     if (_query.isNotEmpty) {
-      final q = _query.toLowerCase();
+      final q = searchKey(_query);
       list = list
-          .where((i) => '${i.name} ${i.nameTr}'.toLowerCase().contains(q))
+          .where((i) => searchKey('${i.name} ${i.nameTr}').contains(q))
           .toList();
     }
     // 'found': keşif sırası; yeni öğeler sağa eklenir, soldakiler yerinde kalır.
@@ -420,10 +453,7 @@ class _CraftScreenState extends State<CraftScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Opacity(
-                  opacity: .7,
-                  child: Text('✨', style: TextStyle(fontSize: 44)),
-                ),
+                Opacity(opacity: .7, child: Text('✨', style: emojiStyle(44))),
                 const SizedBox(height: 6),
                 Text(
                   game.t('hint'),
@@ -531,20 +561,14 @@ class _CraftScreenState extends State<CraftScreen> {
             ),
           ),
           const SizedBox(width: 10),
-          SquareButton(
-            onTap: () {
-              game.tap();
-              Navigator.push(
-                context,
-                fadeRoute(EncyclopediaScreen(game: game)),
-              );
-            },
-            child: const Text('📖', style: TextStyle(fontSize: 20)),
-          ),
-          const SizedBox(width: 10),
-          SquareButton(
-            onTap: _onHint,
-            child: const Text('💡', style: TextStyle(fontSize: 20)),
+          _HintPulse(
+            active: game.hintNudge,
+            still: game.reduceMotion,
+            child: SquareButton(
+              key: const ValueKey('hint-button'),
+              onTap: _onHint,
+              child: Text('💡', style: emojiStyle(20)),
+            ),
           ),
           const SizedBox(width: 10),
           SquareButton(
@@ -555,7 +579,7 @@ class _CraftScreenState extends State<CraftScreen> {
                 _remove(p);
               }
             },
-            child: const Text('🧹', style: TextStyle(fontSize: 20)),
+            child: Text('🧹', style: emojiStyle(20)),
           ),
         ],
       ),
@@ -579,6 +603,7 @@ class _CraftScreenState extends State<CraftScreen> {
           emoji: it.emoji,
           icon: it.icon,
           label: game.label(it),
+          lang: game.lang,
           size: game.pieceSize,
           hot: identical(_hot, p),
           dragging: identical(_dragging, p),
@@ -735,9 +760,98 @@ class _CraftScreenState extends State<CraftScreen> {
             ],
           ),
           const SizedBox(height: 4),
-          MedallionLabel(game.label(it), fontSize: 10.5, color: AppColors.ink2),
+          MedallionLabel(
+            game.label(it),
+            lang: game.lang,
+            fontSize: 10.5,
+            color: AppColors.ink2,
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Oyuncu takılınca ipucu butonu nabız gibi atar ve altın renginde parlar.
+/// "Animasyonları azalt" açıkken yalnızca sabit bir parıltı kalır.
+class _HintPulse extends StatefulWidget {
+  const _HintPulse({
+    required this.active,
+    required this.still,
+    required this.child,
+  });
+  final bool active, still;
+  final Widget child;
+
+  @override
+  State<_HintPulse> createState() => _HintPulseState();
+}
+
+class _HintPulseState extends State<_HintPulse>
+    with SingleTickerProviderStateMixin {
+  late final _beat = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 850),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(_HintPulse old) {
+    super.didUpdateWidget(old);
+    if (old.active != widget.active || old.still != widget.still) _sync();
+  }
+
+  void _sync() {
+    if (widget.active && !widget.still) {
+      if (!_beat.isAnimating) _beat.repeat(reverse: true);
+    } else {
+      _beat
+        ..stop()
+        ..value = widget.active ? 1 : 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _beat.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.active) return widget.child;
+    return AnimatedBuilder(
+      key: const ValueKey('hint-nudge'),
+      animation: _beat,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_beat.value);
+        return Transform.scale(
+          scale: 1 + .1 * t,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: AppColors.gold.withValues(alpha: .5 + .5 * t),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.gold.withValues(alpha: .25 + .45 * t),
+                  blurRadius: 10 + 14 * t,
+                  spreadRadius: 1 + 2 * t,
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
     );
   }
 }

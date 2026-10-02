@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
+import 'ranks.dart';
 import 'sfx.dart';
 import 'strings.dart';
 
@@ -26,8 +27,8 @@ class GameState extends ChangeNotifier {
     this.book,
     this._prefs, {
     this.lore = const Lore.empty(),
-    SoundPlayer player = const SilentSoundPlayer(),
-  }) : _player = player {
+    this._player = const SilentSoundPlayer(),
+  }) {
     _restore();
   }
 
@@ -42,7 +43,17 @@ class GameState extends ChangeNotifier {
 
   /// Ana ekrandaki kürede açılışı oynatılmış Büyük Eser adımı (bkz. [opusLevel]).
   int opusShown = 0;
+
+  /// Kutlaması yapılmış en yüksek rütbe (bkz. [rank]).
+  int rankShown = 0;
   String? _activeHintKey; // gösterilmiş ama henüz çözülmemiş ipucu
+
+  /// Üst üste yeni öğe çıkarmayan birleştirme sayısı (tarifsiz çift ya da
+  /// zaten bilinen sonuç). Kaydedilmez; keşifte ve ipucunda sıfırlanır.
+  int misses = 0;
+
+  /// Bu kadar boş denemeden sonra ipucu butonu nabız gibi atıp parlar.
+  static const nudgeAfter = 5;
 
   bool sound = true;
   bool reduceMotion = false;
@@ -72,13 +83,39 @@ class GameState extends ChangeNotifier {
   /// 5 Felsefe Taşı. Evreler birbirinden yapıldığı için sırayla gelir.
   int get opusLevel => book.opus.where((i) => has(i.id)).length;
 
+  /// Şu anki rütbenin [ranks] içindeki sırası. Rütbeler atlanmaz.
+  int get rank {
+    var r = 0;
+    while (r + 1 < ranks.length && _reached(ranks[r + 1])) {
+      r++;
+    }
+    return r;
+  }
+
+  bool _reached(Rank k) => k.stone
+      ? has(book.opus.last.id)
+      : found.length >= (k.at < 0 ? book.total : k.at);
+
+  /// Sonraki rütbe için kalan keşif sayısı; Taş'la alınan rütbede ya da
+  /// son rütbede null.
+  int? get toNextRank {
+    final r = rank;
+    if (r + 1 >= ranks.length) return null;
+    final next = ranks[r + 1];
+    if (next.stone) return null;
+    return (next.at < 0 ? book.total : next.at) - found.length;
+  }
+
   // ---------------- oyun ----------------
 
-  /// Yeni bir öğe bulunduysa true döner.
+  /// Yeni bir öğe bulunduysa true döner. Hedef öğe (Taş) oyunu kazandırır.
   bool discover(String id) {
-    if (!book.items.containsKey(id) || has(id)) return false;
+    final item = book.items[id];
+    if (item == null || has(id)) return false;
     found.add(id);
     fresh.add(id);
+    if (item.goal) won = true;
+    misses = 0;
     _save();
     notifyListeners();
     return true;
@@ -89,12 +126,34 @@ class GameState extends ChangeNotifier {
       .where((i) => !has(i.id) && found.length >= i.autoUnlockAt!)
       .toList();
 
+  /// Eşiği geçilmiş öğeleri hemen keşfeder ve döner. Biri açılınca sayı
+  /// artar ve başka bir eşik de geçilebilir; hepsi bir arada açılır.
+  List<Item> unlockDue() {
+    final out = <Item>[];
+    for (var due = dueAutoUnlocks; due.isNotEmpty; due = dueAutoUnlocks) {
+      for (final i in due) {
+        if (discover(i.id)) out.add(i);
+      }
+    }
+    return out;
+  }
+
   void markSeen(String id) {
     if (fresh.remove(id)) {
       _save();
       notifyListeners();
     }
   }
+
+  /// Birleştirme yeni öğe vermedi. Eşik aşılınca ipucu butonu uyanır.
+  void recordMiss() {
+    misses++;
+    if (misses == nudgeAfter) notifyListeners();
+  }
+
+  /// İpucu butonu dikkat çekmeli mi: yeterince boş deneme oldu ve
+  /// önerilebilecek bir tarif var (yoksa oyuncu "öneri yok" görürdü).
+  bool get hintNudge => misses >= nudgeAfter && findHint() != null;
 
   /// Ana ekran bu adıma kadar açılışı gösterdi; tekrar oynatılmaz.
   void markOpusShown(int level) {
@@ -103,8 +162,10 @@ class GameState extends ChangeNotifier {
     _save();
   }
 
-  void markWon() {
-    won = true;
+  /// Bu rütbenin kutlaması yapıldı; tekrar gösterilmez.
+  void markRankShown(int r) {
+    if (rankShown == r) return;
+    rankShown = r;
     _save();
   }
 
@@ -113,6 +174,8 @@ class GameState extends ChangeNotifier {
     fresh = {};
     won = false;
     opusShown = 0;
+    rankShown = 0;
+    misses = 0;
     _activeHintKey = null;
     _save();
     notifyListeners();
@@ -148,6 +211,10 @@ class GameState extends ChangeNotifier {
   Hint? useHint() {
     final hint = findHint();
     _activeHintKey = hint?.key;
+    if (misses > 0) {
+      misses = 0;
+      notifyListeners();
+    }
     return hint;
   }
 
@@ -203,14 +270,19 @@ class GameState extends ChangeNotifier {
       final raw = _prefs.getString(_prefsKey);
       if (raw != null) {
         final d = jsonDecode(raw) as Map<String, dynamic>;
-        found = [
+        // Sırayı koruyarak tekrarları ve artık olmayan öğeleri at.
+        found = {
           for (final id in (d['found'] as List? ?? []))
             if (book.items.containsKey(id)) id as String,
-        ];
-        fresh = {for (final id in (d['fresh'] as List? ?? [])) id as String};
+        }.toList();
+        fresh = {
+          for (final id in (d['fresh'] as List? ?? []))
+            if (found.contains(id)) id as String,
+        };
         won = d['won'] == true;
         // Bu alandan önceki kayıtlar: bulunanlar zaten görülmüş sayılır.
         opusShown = d['opusShown'] as int? ?? opusLevel;
+        rankShown = d['rankShown'] as int? ?? -1; // aşağıda: şimdiki rütbe
         final s = (d['settings'] as Map?) ?? {};
         sound = s['sound'] as bool? ?? sound;
         reduceMotion = s['reduce'] as bool? ?? reduceMotion;
@@ -224,7 +296,11 @@ class GameState extends ChangeNotifier {
     } catch (e) {
       debugPrint('Kayıt okunamadı: $e');
     }
-    if (found.isEmpty) found = book.baseItems.map((i) => i.id).toList();
+    // Sonraki bir sürümde eklenen temel öğeler eski kayıtlara da gelir.
+    final missing = book.baseItems.where((i) => !has(i.id)).map((i) => i.id);
+    found = [...missing, ...found];
+    // Rütbelerden önceki kayıtlar: ulaşılmış rütbeler kutlanmış sayılır.
+    if (rankShown < 0) rankShown = rank;
   }
 
   void _save() {
@@ -235,6 +311,7 @@ class GameState extends ChangeNotifier {
         'fresh': fresh.toList(),
         'won': won,
         'opusShown': opusShown,
+        'rankShown': rankShown,
         'settings': {
           'sound': sound,
           'haptic': haptic,

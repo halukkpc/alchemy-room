@@ -28,6 +28,7 @@ class PieceView extends StatefulWidget {
     required this.emoji,
     this.icon,
     required this.label,
+    required this.lang,
     required this.size,
     required this.hot,
     required this.dragging,
@@ -36,7 +37,7 @@ class PieceView extends StatefulWidget {
   });
 
   final PieceData data;
-  final String emoji, label;
+  final String emoji, label, lang;
   final String? icon;
   final double size;
   final bool hot, dragging, removing, reduceMotion;
@@ -52,11 +53,23 @@ class _PieceViewState extends State<PieceView>
     duration: const Duration(milliseconds: 400),
   );
 
+  // PieceData yerinde değişir: old.data ile widget.data aynı nesnedir, bu
+  // yüzden son görülen sayaç burada tutulur.
+  late int _shakes;
+
+  @override
+  void initState() {
+    super.initState();
+    _shakes = widget.data.shake;
+  }
+
   @override
   void didUpdateWidget(PieceView old) {
     super.didUpdateWidget(old);
-    if (widget.data.shake != old.data.shake && !widget.reduceMotion)
-      _shake.forward(from: 0);
+    if (widget.data.shake != _shakes) {
+      _shakes = widget.data.shake;
+      if (!widget.reduceMotion) _shake.forward(from: 0);
+    }
   }
 
   @override
@@ -116,7 +129,11 @@ class _PieceViewState extends State<PieceView>
                     lifted: widget.dragging,
                   ),
                   const SizedBox(height: 2),
-                  MedallionLabel(widget.label, fontSize: s * .14),
+                  MedallionLabel(
+                    widget.label,
+                    lang: widget.lang,
+                    fontSize: s * .14,
+                  ),
                 ],
               ),
             ),

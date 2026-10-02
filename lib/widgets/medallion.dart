@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../strings.dart';
 import '../theme.dart';
 import 'emoji_text.dart';
 
@@ -73,16 +74,20 @@ class MedallionLabel extends StatelessWidget {
   const MedallionLabel(
     this.text, {
     super.key,
+    required this.lang,
     required this.fontSize,
     this.color,
   });
   final String text;
+
+  /// Büyük harfe çevirirken Türkçe i/ı kuralı için.
+  final String lang;
   final double fontSize;
   final Color? color;
 
   @override
   Widget build(BuildContext context) => Text(
-    text.toUpperCase(),
+    upper(lang, text),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
     textAlign: TextAlign.center,

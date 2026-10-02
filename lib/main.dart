@@ -8,10 +8,18 @@ import 'theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Yeni Android sürümleri uygulamayı kenardan kenara çizer ve gezinme
+  // çubuğu rengini yok sayar; 3 tuşlu gezinmede üstüne gri bir kontrast
+  // perdesi koyar. Çubuk saydam kalır, arkasında uygulamanın arka planı
+  // görünür; ekranlar alttaki boşluğu MediaQuery/SafeArea ile bırakır.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle.light.copyWith(
       statusBarColor: Colors.transparent,
-      systemNavigationBarColor: AppColors.bg0,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.light,
+      systemNavigationBarContrastEnforced: false,
     ),
   );
   runApp(AlchemyApp(game: await GameState.create()));
@@ -42,6 +50,16 @@ class AlchemyApp extends StatelessWidget {
     ),
   );
 }
+
+/// Keşif ve rütbe kutlamaları: alttaki ekranın üstünde saydam açılır.
+Route<void> celebrationRoute(Widget page) => PageRouteBuilder<void>(
+  opaque: false,
+  pageBuilder: (_, _, _) => page,
+  transitionDuration: const Duration(milliseconds: 350),
+  reverseTransitionDuration: const Duration(milliseconds: 200),
+  transitionsBuilder: (_, anim, _, child) =>
+      FadeTransition(opacity: anim, child: child),
+);
 
 /// Ekranlar arası yumuşak geçiş.
 Route<T> fadeRoute<T>(Widget page) => PageRouteBuilder<T>(
