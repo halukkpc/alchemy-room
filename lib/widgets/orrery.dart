@@ -798,7 +798,7 @@ class _OrreryPainter extends CustomPainter {
 
 // ───────────────────── Arkadaki ışıma ve semboller ─────────────────────
 
-/// (açı°, sembol): küreyi çevreleyen çemberdeki simya işaretleri.
+/// (açı°, sembol): küreyi çevreleyen simya işaretleri.
 const List<(double, Sigil)> _sigils = [
   (-90, fireSigil),
   (-135, sunSigil),
@@ -830,12 +830,6 @@ class _SigilPainter extends CustomPainter {
           const [0, .45, 1],
         ),
     );
-    final ring = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = const Color(0xFFCDB8FF).withValues(alpha: .12);
-    canvas.drawCircle(c, r * 1.85, ring);
-    canvas.drawCircle(c, r * 2.3, ring);
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = math.max(1.2, r * .016)

@@ -15,7 +15,6 @@ import '../widgets/medallion.dart';
 import '../widgets/piece_view.dart';
 import 'discovery_screen.dart';
 import 'encyclopedia_screen.dart';
-import 'rank_screen.dart';
 
 /// Ekranın sol/sağ kenarına bu kadar yaklaşan (piksel) sürükleme öğeyi siler.
 const _edgeZone = 26.0;
@@ -67,9 +66,6 @@ class _CraftScreenState extends State<CraftScreen> {
   // keşif ekranı kuyruğu
   final List<_Discovery> _queue = [];
   bool _showingDiscovery = false;
-
-  /// Zamanlayıcıda bekleyen kutlamalar; terfi bunlardan sonra gelir.
-  int _pending = 0;
 
   final _timers = <Timer>[];
 
@@ -265,9 +261,7 @@ class _CraftScreenState extends State<CraftScreen> {
     final isNew = game.discover(res);
     if (!isNew) game.recordMiss();
     game.buzz(Haptic.soft);
-    _pending++;
     _later(const Duration(milliseconds: 120), () {
-      _pending--;
       _spawn(res, _clamp(mid), fresh: isNew);
       if (isNew) {
         _celebrate(_Discovery(game.book.items[res]!, from: from));
@@ -283,9 +277,7 @@ class _CraftScreenState extends State<CraftScreen> {
   void _unlockDue() {
     final due = game.unlockDue();
     if (due.isEmpty) return;
-    _pending++;
     _later(const Duration(milliseconds: 720), () {
-      _pending--;
       for (final u in due) {
         _celebrate(_Discovery(u, byTime: true));
       }
@@ -298,30 +290,16 @@ class _CraftScreenState extends State<CraftScreen> {
   }
 
   /// Keşif ekranlarını sırayla gösterir. Büyük Eser öğeleri kendi
-  /// kutlamalarını (ve Taş oyunun finalini) bu ekranda alır. Hepsi bitince
-  /// yeni bir rütbe alındıysa onun kutlaması gelir.
+  /// kutlamalarını (ve Taş oyunun finalini) bu ekranda alır.
   void _pump() {
     if (_showingDiscovery || !mounted) return;
-    if (_queue.isEmpty) {
-      if (_pending == 0) _promote();
-      return;
-    }
+    if (_queue.isEmpty) return;
     final d = _queue.removeAt(0);
     game.sfx(d.item.opus ? Sfx.win : Sfx.discover);
     game.buzz(Haptic.hard);
     _show(
       DiscoveryScreen(game: game, item: d.item, from: d.from, byTime: d.byTime),
     );
-  }
-
-  /// Rütbe kutlaması. Gösterilmeden önce görülmüş sayılır: uygulama bu
-  /// sırada kapanırsa tekrar oynamaz, ama rütbe yine de alınmıştır.
-  void _promote() {
-    final r = game.rank;
-    if (r <= game.rankShown) return;
-    game.markRankShown(r);
-    game.sfx(Sfx.rank); // titreşimi ekran, mührün bastığı anda verir
-    _show(RankScreen(game: game, rank: r));
   }
 
   void _show(Widget screen) {

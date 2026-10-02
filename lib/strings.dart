@@ -67,31 +67,6 @@ const _tr = <String, String>{
   'opus.rubedo': 'Karşıtlar ateşte birleşir,\nmadde kıpkırmızı kesilir.',
   'opus.philosopher_stone':
       'Simya odasının efendisi sensin.\nKeşfe devam edebilirsin.',
-  'rankUp': 'YENİ RÜTBE',
-  'rankNext': 'Sonraki: {r} · {n} keşif',
-  'rankNextStone': 'Sonraki: {r} · Felsefe Taşı\'nı bul',
-  'rankMax': 'En yüksek rütbe',
-  'rank.apprentice': 'Çırak',
-  'rank.bellows': 'Körükçü',
-  'rank.journeyman': 'Kalfa',
-  'rank.artisan': 'Sanatkâr',
-  'rank.adept': 'Adept',
-  'rank.philosopher': 'Filozof',
-  'rank.master': 'Üstat',
-  'rank.heir': 'Hermes\'in Varisi',
-  'rankDesc.apprentice':
-      'Ocağın başında ilk adım.\nHer şey dört elementle başlar.',
-  'rankDesc.bellows':
-      'Ateşi körüklemeyi öğrendin.\nAteş artık sözünü dinliyor.',
-  'rankDesc.journeyman':
-      'Tarifleri ezbere biliyorsun.\nOcaktan ocağa yol alırsın.',
-  'rankDesc.artisan': 'Ellerin maddeyi tanıyor.\nSanat artık senin dilin.',
-  'rankDesc.adept': 'Felsefe Taşı ellerinde.\nAz kişinin eriştiği mertebe.',
-  'rankDesc.philosopher':
-      'Maddenin ötesini görüyorsun.\nHer şey her şeye dönüşür.',
-  'rankDesc.master':
-      'Simya odası sana açık bir kitap.\nÇıraklar senden öğrenir.',
-  'rankDesc.heir': 'Her şeyi keşfettin.\nHermes\'in mirası artık senin.',
   'about': 'Alchemy Room · tarif kitabı v{v}',
   'enc': 'Ansiklopedi',
   'encTitle': 'ANSİKLOPEDİ',
@@ -208,33 +183,6 @@ const _en = <String, String>{
       'The opposites unite in the fire\nand the matter turns crimson.',
   'opus.philosopher_stone':
       'You are master of the alchemy room.\nKeep exploring if you like.',
-  'rankUp': 'NEW RANK',
-  'rankNext': 'Next: {r} · {n} discoveries',
-  'rankNextStone': 'Next: {r} · find the Philosopher\'s Stone',
-  'rankMax': 'Highest rank',
-  'rank.apprentice': 'Apprentice',
-  'rank.bellows': 'Bellows-Blower',
-  'rank.journeyman': 'Journeyman',
-  'rank.artisan': 'Artisan',
-  'rank.adept': 'Adept',
-  'rank.philosopher': 'Philosopher',
-  'rank.master': 'Master',
-  'rank.heir': 'Heir of Hermes',
-  'rankDesc.apprentice':
-      'Your first step at the furnace.\nEverything begins with four elements.',
-  'rankDesc.bellows':
-      'You have learned to work the bellows.\nThe flame now heeds you.',
-  'rankDesc.journeyman':
-      'You know the recipes by heart.\nYou travel from furnace to furnace.',
-  'rankDesc.artisan': 'Your hands know matter.\nThe Art is now your language.',
-  'rankDesc.adept':
-      'The Philosopher\'s Stone is in your hands.\nFew ever reach this rank.',
-  'rankDesc.philosopher':
-      'You see beyond matter.\nAll things become all things.',
-  'rankDesc.master':
-      'The alchemy room is an open book to you.\nApprentices learn from you.',
-  'rankDesc.heir':
-      'You have discovered everything.\nThe legacy of Hermes is yours.',
   'about': 'Alchemy Room · recipe book v{v}',
   'enc': 'Encyclopedia',
   'encTitle': 'ENCYCLOPEDIA',

@@ -51,7 +51,7 @@ class AlchemyApp extends StatelessWidget {
   );
 }
 
-/// Keşif ve rütbe kutlamaları: alttaki ekranın üstünde saydam açılır.
+/// Keşif kutlamaları: alttaki ekranın üstünde saydam açılır.
 Route<void> celebrationRoute(Widget page) => PageRouteBuilder<void>(
   opaque: false,
   pageBuilder: (_, _, _) => page,

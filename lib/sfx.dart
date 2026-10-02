@@ -1,7 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
-enum Sfx { tap, pop, merge, fail, delete, discover, win, hint, rank }
+enum Sfx { tap, pop, merge, fail, delete, discover, win, hint }
 
 /// Ses çalma arayüzü; testlerde sessiz sürümü kullanılır.
 abstract class SoundPlayer {

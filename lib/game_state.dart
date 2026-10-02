@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models.dart';
-import 'ranks.dart';
 import 'sfx.dart';
 import 'strings.dart';
 
@@ -44,8 +43,6 @@ class GameState extends ChangeNotifier {
   /// Ana ekrandaki kürede açılışı oynatılmış Büyük Eser adımı (bkz. [opusLevel]).
   int opusShown = 0;
 
-  /// Kutlaması yapılmış en yüksek rütbe (bkz. [rank]).
-  int rankShown = 0;
   String? _activeHintKey; // gösterilmiş ama henüz çözülmemiş ipucu
 
   /// Üst üste yeni öğe çıkarmayan birleştirme sayısı (tarifsiz çift ya da
@@ -82,29 +79,6 @@ class GameState extends ChangeNotifier {
   /// Bulunan Büyük Eser öğesi sayısı: 1-4 evreler (küredeki halkalar),
   /// 5 Felsefe Taşı. Evreler birbirinden yapıldığı için sırayla gelir.
   int get opusLevel => book.opus.where((i) => has(i.id)).length;
-
-  /// Şu anki rütbenin [ranks] içindeki sırası. Rütbeler atlanmaz.
-  int get rank {
-    var r = 0;
-    while (r + 1 < ranks.length && _reached(ranks[r + 1])) {
-      r++;
-    }
-    return r;
-  }
-
-  bool _reached(Rank k) => k.stone
-      ? has(book.opus.last.id)
-      : found.length >= (k.at < 0 ? book.total : k.at);
-
-  /// Sonraki rütbe için kalan keşif sayısı; Taş'la alınan rütbede ya da
-  /// son rütbede null.
-  int? get toNextRank {
-    final r = rank;
-    if (r + 1 >= ranks.length) return null;
-    final next = ranks[r + 1];
-    if (next.stone) return null;
-    return (next.at < 0 ? book.total : next.at) - found.length;
-  }
 
   // ---------------- oyun ----------------
 
@@ -162,19 +136,11 @@ class GameState extends ChangeNotifier {
     _save();
   }
 
-  /// Bu rütbenin kutlaması yapıldı; tekrar gösterilmez.
-  void markRankShown(int r) {
-    if (rankShown == r) return;
-    rankShown = r;
-    _save();
-  }
-
   void reset() {
     found = book.baseItems.map((i) => i.id).toList();
     fresh = {};
     won = false;
     opusShown = 0;
-    rankShown = 0;
     misses = 0;
     _activeHintKey = null;
     _save();
@@ -282,7 +248,6 @@ class GameState extends ChangeNotifier {
         won = d['won'] == true;
         // Bu alandan önceki kayıtlar: bulunanlar zaten görülmüş sayılır.
         opusShown = d['opusShown'] as int? ?? opusLevel;
-        rankShown = d['rankShown'] as int? ?? -1; // aşağıda: şimdiki rütbe
         final s = (d['settings'] as Map?) ?? {};
         sound = s['sound'] as bool? ?? sound;
         reduceMotion = s['reduce'] as bool? ?? reduceMotion;
@@ -299,8 +264,6 @@ class GameState extends ChangeNotifier {
     // Sonraki bir sürümde eklenen temel öğeler eski kayıtlara da gelir.
     final missing = book.baseItems.where((i) => !has(i.id)).map((i) => i.id);
     found = [...missing, ...found];
-    // Rütbelerden önceki kayıtlar: ulaşılmış rütbeler kutlanmış sayılır.
-    if (rankShown < 0) rankShown = rank;
   }
 
   void _save() {
@@ -311,7 +274,6 @@ class GameState extends ChangeNotifier {
         'fresh': fresh.toList(),
         'won': won,
         'opusShown': opusShown,
-        'rankShown': rankShown,
         'settings': {
           'sound': sound,
           'haptic': haptic,

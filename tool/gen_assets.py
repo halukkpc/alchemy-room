@@ -60,14 +60,6 @@ synth([(0, .14, 700, 200)], f'{sfx}/delete.wav', 'tri', .4)
 synth([(i * .1, .5, f, f) for i, f in enumerate([523, 659, 784, 1047])], f'{sfx}/discover.wav', 'sine', .7)
 synth([(i * .13, .7, f, f) for i, f in enumerate([523, 659, 784, 1047, 1319, 1568])], f'{sfx}/win.wav', 'sine', .7)
 synth([(0, .25, 880, 880), (.1, .35, 1320, 1320)], f'{sfx}/hint.wav', 'sine', .55)
-# Rütbe "mührü": .45 sn'de tok darbe + toz hışırtısı, ardından çan ve
-# yüksek bir çan yankısı; çanlar uzun çınlar ve yavaşça söner. Darbe,
-# ekrandaki mühür basma anına denk gelir (rank_screen.dart: _impact × _slow).
-synth([(.45, .45, 140, 42, 'sine', 6, 1.4),
-       (.45, .09, 0, 0, 'noise', 12, .45),
-       (.48, 3.6, 523, 523, 'bell', 2.6, .7),
-       (1.17, 3.0, 784, 784, 'bell', 2.8, .35)], f'{sfx}/rank.wav', 'sine', .8,
-      release=1.4)
 
 if '--sfx' in sys.argv:
     print('ok')
