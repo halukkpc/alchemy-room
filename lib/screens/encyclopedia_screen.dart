@@ -429,6 +429,7 @@ class _TopBar extends StatelessWidget {
             game.tap();
             Navigator.pop(context);
           },
+          label: game.t('back'),
           child: const Icon(Icons.arrow_back_rounded, size: 22),
         ),
         Expanded(

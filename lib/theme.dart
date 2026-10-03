@@ -153,23 +153,37 @@ class GoldBar extends StatelessWidget {
 }
 
 class SquareButton extends StatelessWidget {
-  const SquareButton({super.key, required this.child, required this.onTap});
+  const SquareButton({
+    super.key,
+    required this.child,
+    required this.onTap,
+    required this.label,
+  });
   final Widget child;
   final VoidCallback onTap;
 
+  /// Ekran okuyucunun söyleyeceği ad; ikon ya da emoji okunmaz.
+  final String label;
+
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
     onTap: onTap,
-    child: Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: child,
       ),
-      child: child,
     ),
   );
 }

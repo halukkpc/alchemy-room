@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 const _tr = <String, String>{
   'title': 'ALCHEMY\nROOM',
   'tag': 'FELSEFE TAŞINI KEŞFET',
@@ -5,10 +7,11 @@ const _tr = <String, String>{
   'play': 'OYNA',
   'cont': 'DEVAM ET',
   'settings': 'Ayarlar',
+  'back': 'Geri',
+  'clear': 'Çalışma alanını temizle',
   'found': 'Keşif',
   'search': 'Öğe ara…',
   'hint': 'Öğelere dokun ya da aşağıdan sürükle.\nİki öğeyi üst üste bırakarak birleştir.\nAnsiklopedide okumak için öğeye uzun bas.',
-  'newFind': 'Yeni keşif',
   'none': 'Sonuç yok',
   'unlocked': 'Zamanla açıldı',
   'layer.0': 'Tümü',
@@ -38,7 +41,7 @@ const _tr = <String, String>{
   'discAuto': 'ZAMANLA AÇILDI',
   'hints': 'İpucu',
   'gView': 'Görünüm',
-  'lLang': 'Öğe dili',
+  'lLang': 'Dil',
   'lSize': 'Öğe boyutu',
   'dSize': 'Çalışma alanındaki kutular',
   'size.s': 'Küçük',
@@ -118,10 +121,11 @@ const _en = <String, String>{
   'play': 'PLAY',
   'cont': 'CONTINUE',
   'settings': 'Settings',
+  'back': 'Back',
+  'clear': 'Clear the workbench',
   'found': 'Found',
   'search': 'Search items…',
   'hint': 'Tap items or drag them from below.\nDrop one onto another to combine.\nLong-press an item to read about it.',
-  'newFind': 'New discovery',
   'none': 'No results',
   'unlocked': 'Unlocked by time',
   'layer.0': 'All',
@@ -152,7 +156,7 @@ const _en = <String, String>{
   'discAuto': 'UNLOCKED BY TIME',
   'hints': 'Hints',
   'gView': 'Display',
-  'lLang': 'Item language',
+  'lLang': 'Language',
   'lSize': 'Item size',
   'dSize': 'Tiles on the workbench',
   'size.s': 'Small',
@@ -227,7 +231,15 @@ const _en = <String, String>{
   'cat.magnum_opus': 'Great Work',
 };
 
-String tr(String lang, String key) => (lang == 'tr' ? _tr : _en)[key] ?? key;
+/// Desteklenen diller ve ayarlarda görünen adları.
+const languageNames = {'tr': 'Türkçe', 'en': 'English'};
+
+String tr(String lang, String key) => translations(lang)[key] ?? key;
+
+/// Bir dilin tüm metinleri; testler iki dilin aynı anahtarlara sahip
+/// olduğunu denetler (eksik anahtar ekranda adıyla görünürdü).
+@visibleForTesting
+Map<String, String> translations(String lang) => lang == 'tr' ? _tr : _en;
 
 /// Dile göre büyük harf. `toUpperCase` Türkçeyi bilmez ('his' → 'HIS');
 /// Türkçede i → İ, ı → I olur.
@@ -240,3 +252,31 @@ String upper(String lang, String s) => lang == 'tr'
 /// İngilizce isimler ("Iron") de bozulmaz.
 String searchKey(String s) =>
     s.replaceAll('İ', 'i').toLowerCase().replaceAll('ı', 'i');
+
+/// Türk alfabesinin sırası; İngilizce isimlerde fazladan q, w, x de var.
+const _trAlphabet = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz';
+
+/// Alfabetik sıralama. `compareTo` karakter koduna bakar ve Ç, Ğ, İ, Ö, Ş, Ü
+/// ile başlayanları Z'nin arkasına atar; burada her harf kendi yerinde durur.
+/// İngilizce isimler için de doğru sonuç verir.
+int compareText(String lang, String a, String b) {
+  int rank(int c) {
+    final ch = String.fromCharCode(c);
+    final i = _trAlphabet.indexOf(ch);
+    // Alfabe dışındakiler (rakam, boşluk, işaret) harflerden önce gelir.
+    return i < 0 ? c - 0x10000 : i;
+  }
+
+  final x = lowerText(lang, a).runes.toList();
+  final y = lowerText(lang, b).runes.toList();
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    final d = rank(x[i]) - rank(y[i]);
+    if (d != 0) return d;
+  }
+  return x.length - y.length;
+}
+
+/// Dile göre küçük harf: Türkçede I → ı, İ → i.
+String lowerText(String lang, String s) => lang == 'tr'
+    ? s.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase()
+    : s.toLowerCase();

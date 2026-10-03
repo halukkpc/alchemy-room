@@ -1,0 +1,116 @@
+// Tarif kitabı, ansiklopedi ve emoji fontu: oyun verisinin tutarlılığı.
+import 'dart:io';
+
+import 'package:alchemy_room/models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'helpers.dart';
+
+void main() {
+  test('tarif kitabı yüklenir, tarifler sıradan bağımsızdır', () {
+    expect(book.total, greaterThan(300));
+    expect(
+      book.baseItems.map((i) => i.id),
+      containsAll(['air', 'earth', 'fire', 'water']),
+    );
+    expect(book.combine('fire', 'water'), 'steam');
+    expect(book.combine('water', 'fire'), 'steam');
+    expect(book.combine('air', 'air'), 'wind');
+  });
+
+  test('tüm tarifler geçerli öğelere işaret eder', () {
+    for (final r in book.recipes.entries) {
+      for (final id in [...r.key.split('|'), r.value]) {
+        expect(
+          book.items.containsKey(id),
+          isTrue,
+          reason: '$id bulunamadı (${r.key})',
+        );
+      }
+    }
+  });
+
+  test('tarif dizinleri: bir öğeyi veren ve onun girdiği tarifler', () {
+    expect(book.recipesFor('steam'), contains(('fire', 'water')));
+    expect(book.usesOf('fire'), contains(('water', 'steam')));
+    expect(book.usesOf('water'), contains(('fire', 'steam')));
+    // Kendisiyle birleşen öğe kendi listesinde bir kez görünür
+    expect(book.usesOf('air').where((u) => u == ('air', 'wind')).length, 1);
+  });
+
+  test('Büyük Eser: beş öğe, sırayla ve Taş en sonda', () {
+    expect(book.opus.map((i) => i.id), [
+      'nigredo',
+      'albedo',
+      'citrinitas',
+      'rubedo',
+      'philosopher_stone',
+    ]);
+    expect(book.goal, book.opus.last);
+  });
+
+  test('emojiler benzersiz ve boş değil', () {
+    final seen = <String, String>{};
+    for (final i in book.itemList) {
+      expect(i.emoji.trim(), isNotEmpty, reason: i.id);
+      expect(
+        seen.containsKey(i.emoji),
+        isFalse,
+        reason: '${i.id} ile ${seen[i.emoji]} aynı emojiyi kullanıyor',
+      );
+      seen[i.emoji] = i.id;
+    }
+  });
+
+  test('emoji fontu tüm öğe emojilerini içerir', () {
+    // Font kullanılan emojilere indirildi (tool/subset_emoji.py). Yeni bir
+    // emoji eklenip betik çalıştırılmazsa o öğe boş halka olarak görünür.
+    final cmap = fontCodepoints(
+      File('assets/fonts/NotoColorEmoji-Regular.ttf').readAsBytesSync(),
+    );
+    expect(cmap, isNotEmpty);
+    const joiners = {0x200D, 0xFE0F, 0xFE0E};
+    final missing = [
+      for (final i in book.itemList)
+        for (final c in i.emoji.runes)
+          if (c > 0x7F && !joiners.contains(c) && !cmap.contains(c))
+            '${i.id} U+${c.toRadixString(16).toUpperCase()}',
+    ];
+    expect(missing, isEmpty, reason: 'python tool/subset_emoji.py çalıştır');
+  });
+
+  test('ansiklopedi kayıtları geçerli öğelere ait ve iki dilde dolu', () {
+    // Her öğenin bir sayfası olmalı
+    expect(
+      book.itemList
+          .where((i) => lore.text(i.id, 'tr') == null)
+          .map((i) => i.id),
+      isEmpty,
+    );
+    for (final id in lore.ids) {
+      expect(book.items.containsKey(id), isTrue, reason: '$id öğe değil');
+      for (final lang in ['tr', 'en']) {
+        expect(lore.text(id, lang)?.trim(), isNotEmpty, reason: '$id/$lang');
+      }
+    }
+  });
+
+  test('simya rehberi: iki dilde aynı başlık ve madde sayısı, boş değil', () {
+    final tr = lore.guide('tr'), en = lore.guide('en');
+    expect(tr, isNotEmpty);
+    expect(tr.length, en.length);
+    for (final (i, s) in tr.indexed) {
+      expect(s.title.trim(), isNotEmpty);
+      expect(s.items, isNotEmpty);
+      expect(s.items.length, en[i].items.length, reason: s.title);
+      expect(s.items.every((m) => m.trim().isNotEmpty), isTrue);
+    }
+  });
+
+  test('ansiklopedi uygulamanın yükleme yolundan (paket) okunur', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final loaded = await Lore.load();
+    expect(loaded.guide('tr').length, lore.guide('tr').length);
+    expect(loaded.text('air', 'tr'), isNotNull);
+  });
+}

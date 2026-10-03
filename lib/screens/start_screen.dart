@@ -9,6 +9,7 @@ import '../theme.dart';
 import '../widgets/emoji_text.dart';
 import '../widgets/orrery.dart';
 import 'craft_screen.dart';
+import 'discovery_screen.dart';
 import 'encyclopedia_screen.dart';
 import 'settings_screen.dart';
 
@@ -23,6 +24,7 @@ class StartScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const RepaintBoundary(child: CustomPaint(painter: _StarField())),
+          _PendingCelebrations(game: game),
           SafeArea(
             child: ListenableBuilder(
               listenable: game,
@@ -36,7 +38,7 @@ class StartScreen extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     final n = game.found.length, total = game.book.total;
-    final stone = game.book.opus.last;
+    final stone = game.book.goal!;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
@@ -148,6 +150,32 @@ class StartScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Birleştirme ekranından kutlaması gösterilmeden çıkıldıysa, ana ekran
+/// yeniden göründüğünde bekleyen kutlamaları oynatır.
+class _PendingCelebrations extends StatefulWidget {
+  const _PendingCelebrations({required this.game});
+  final GameState game;
+
+  @override
+  State<_PendingCelebrations> createState() => _PendingCelebrationsState();
+}
+
+class _PendingCelebrationsState extends State<_PendingCelebrations> {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Üstteki ekran kapanınca (rota yeniden en üste gelince) tetiklenir.
+    if (ModalRoute.isCurrentOf(context) != true) return;
+    if (!widget.game.hasCelebrations) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showCelebrations(context, widget.game);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 /// Altın gradyanlı serif başlık; her kelimenin ilk harfi daha büyük.

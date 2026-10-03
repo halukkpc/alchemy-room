@@ -44,9 +44,9 @@ class AudioSoundPlayer implements SoundPlayer {
     }
     for (final s in Sfx.values) {
       final voices = <AudioPlayer>[];
-      try {
-        for (var i = 0; i < _voices; i++) {
-          final p = AudioPlayer();
+      for (var i = 0; i < _voices; i++) {
+        final p = AudioPlayer();
+        try {
           try {
             // Android'de SoundPool: kısa efektler için gecikmesiz.
             await p.setPlayerMode(PlayerMode.lowLatency);
@@ -57,9 +57,12 @@ class AudioSoundPlayer implements SoundPlayer {
           await p.setVolume(_volume(s));
           await p.setSource(AssetSource('sfx/${s.name}.wav'));
           voices.add(p);
+        } catch (e) {
+          // Yüklenemeyen oynatıcı yerel kaynak tutmasın.
+          debugPrint('Ses yüklenemedi ($s): $e');
+          p.dispose();
+          break;
         }
-      } catch (e) {
-        debugPrint('Ses yüklenemedi ($s): $e');
       }
       // Bir efekt yüklenemezse yalnızca o susar, diğerleri çalar.
       if (voices.isNotEmpty) _players[s] = voices;

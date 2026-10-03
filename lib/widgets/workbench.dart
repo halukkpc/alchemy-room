@@ -1,0 +1,417 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../game_state.dart';
+import '../screens/discovery_screen.dart';
+import '../sfx.dart';
+import '../theme.dart';
+import 'piece_view.dart';
+
+/// Sürüklenen parçanın bulunduğu yer; ekran silme bölgelerini buna göre
+/// parlatır.
+enum DragZone {
+  /// Sürükleme yok.
+  none,
+
+  /// Çalışma alanında.
+  work,
+
+  /// Sol ya da sağ kenarda: bırakılırsa silinir.
+  edge,
+
+  /// Çekmecenin üstünde: bırakılırsa silinir.
+  bin;
+
+  bool get removing => this == edge || this == bin;
+}
+
+/// Ekranın sol/sağ kenarına bu kadar yaklaşan (piksel) sürükleme öğeyi siler.
+const _edgeZone = 26.0;
+
+/// Çalışma alanı: parçalar, sürükleme ve birleştirme.
+///
+/// Ekranın tamamını kaplar ve başlığın da çekmecenin de üstünde çizilir:
+/// parçalar çekmeceye sürüklenip silinebilir. Boş yerler dokunmayı alttakilere
+/// geçirir. Sürüklemenin her karesinde yalnızca bu katman yeniden kurulur.
+///
+/// Envanter ve başlık parçaları [WorkbenchState]'in açık metotlarıyla koyar.
+class Workbench extends StatefulWidget {
+  const Workbench({
+    super.key,
+    required this.game,
+    required this.top,
+    required this.bottom,
+    required this.zone,
+  });
+
+  final GameState game;
+
+  /// Başlığın altı ve çekmecenin üstü (bu alanın içinde); parçalar
+  /// aralarında durur.
+  final double top, bottom;
+
+  /// Sürüklenen parçanın yeri; ekran silme bölgelerini buradan çizer.
+  final ValueNotifier<DragZone> zone;
+
+  @override
+  State<Workbench> createState() => WorkbenchState();
+}
+
+class WorkbenchState extends State<Workbench> {
+  GameState get game => widget.game;
+
+  final List<PieceData> _pieces = [];
+  int _nextUid = 0;
+
+  PieceData? _dragging;
+
+  /// Sürüklemeyi başlatan hareket: parçanın kendisi ya da envanterden
+  /// gelen öğenin kimliği. Başka parmağın hareketi bu sürüklemeyi
+  /// oynatamaz; ikinci sürükleme yok sayılır.
+  Object? _dragOwner;
+  Offset _dragOffset = Offset.zero;
+  PieceData? _hot;
+
+  // yönerge yazısı: ekran açılınca görünür, ilk öğe konunca söner
+  bool _introDone = false;
+
+  final _timers = <Timer>[];
+
+  @override
+  void initState() {
+    super.initState();
+    // Önceki oturumda eşik geçilip açılış yarım kaldıysa şimdi açılır. İlk
+    // kareden sonra: keşif dinleyicileri uyarır, build sırasında olamaz.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _unlockDue();
+      showCelebrations(context, game);
+    });
+  }
+
+  @override
+  void didUpdateWidget(Workbench oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Alan daralınca (çekmece büyüdü, klavye açıldı) dışarıda kalan
+    // parçalar içeri alınır; sürüklenen parça çekmecede silinmeyi bekliyor
+    // olabilir.
+    if (oldWidget.top != widget.top || oldWidget.bottom != widget.bottom) {
+      for (final p in _pieces) {
+        if (!identical(p, _dragging)) p.pos = _clamp(p.pos);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final t in _timers) {
+      t.cancel();
+    }
+    super.dispose();
+  }
+
+  void _later(Duration d, VoidCallback f) {
+    late final Timer t;
+    t = Timer(d, () {
+      _timers.remove(t);
+      if (mounted) f();
+    });
+    _timers.add(t);
+  }
+
+  // ---------------- geometri ----------------
+
+  RenderBox get _box => context.findRenderObject() as RenderBox;
+  Offset _local(Offset global) => _box.globalToLocal(global);
+  double get _width => _box.size.width;
+  Offset get _middle => Offset(_width / 2, (widget.top + widget.bottom) / 2);
+
+  Offset _clamp(Offset p) {
+    final h = game.pieceSize / 2 + 6;
+    final top = widget.top + h;
+    return Offset(
+      p.dx.clamp(h, math.max(h, _width - h)),
+      p.dy.clamp(top, math.max(top, widget.bottom - h - 4)),
+    );
+  }
+
+  // ---------------- dışarıdan ----------------
+
+  /// Envanterde dokunulan öğe ortaya yakın, rastgele bir yere konur.
+  void spawnCenter(String id) {
+    game.markSeen(id);
+    game.sfx(Sfx.pop);
+    game.buzz(Haptic.tick);
+    final r = math.Random();
+    final jitter = Offset(r.nextDouble() - .5, r.nextDouble() - .5) * 150;
+    _spawn(id, _clamp(_middle + jitter));
+  }
+
+  /// İpucunun iki öğesini ortaya yan yana koyar.
+  void placePair(String a, String b) {
+    game.markSeen(a);
+    game.markSeen(b);
+    final gap = Offset(game.pieceSize * .8, 0);
+    _spawn(a, _clamp(_middle - gap));
+    _spawn(b, _clamp(_middle + gap));
+    game.sfx(Sfx.pop);
+  }
+
+  /// Tüm parçaları kaldırır.
+  void clear() {
+    game.sfx(Sfx.delete);
+    game.buzz(Haptic.soft);
+    for (final p in List.of(_pieces)) {
+      _remove(p);
+    }
+  }
+
+  /// Envanterden dikey sürüklenen öğe: parmağın biraz üstünde yeni parça.
+  void startFromInventory(String id, Offset global) {
+    if (_dragging != null) return;
+    game.markSeen(id);
+    game.sfx(Sfx.pop);
+    game.buzz(Haptic.soft);
+    _dragOffset = const Offset(0, -34);
+    _beginDrag(_spawn(id, _local(global) + _dragOffset), owner: id);
+  }
+
+  void dragTo(Object owner, Offset global) {
+    final p = _dragging;
+    if (p == null || owner != _dragOwner) return;
+    final l = _local(global);
+    final w = _width;
+    final target = l + _dragOffset;
+    final zone = l.dy > widget.bottom
+        ? DragZone.bin
+        : (l.dx < _edgeZone || l.dx > w - _edgeZone)
+        ? DragZone.edge
+        : DragZone.work;
+    if (zone.removing && !widget.zone.value.removing) game.buzz(Haptic.tick);
+    widget.zone.value = zone;
+    setState(() {
+      p.pos = Offset(
+        target.dx.clamp(8, w - 8),
+        math.max(widget.top, target.dy),
+      );
+      _hot = zone.removing ? null : _nearest(p);
+    });
+  }
+
+  void endDrag(Object owner, {bool cancelled = false}) {
+    final p = _dragging;
+    if (p == null || owner != _dragOwner) return;
+    // Sürüklenirken süpürgeyle silinen parça hiçbir şeyle birleşmez.
+    final live = !cancelled && !p.gone;
+    final removing = widget.zone.value.removing && live;
+    final target = live ? _nearest(p) : null;
+    widget.zone.value = DragZone.none;
+    setState(() {
+      _dragging = null;
+      _dragOwner = null;
+      _hot = null;
+    });
+    if (removing) {
+      game.sfx(Sfx.delete);
+      game.buzz(Haptic.tick);
+      return _remove(p);
+    }
+    if (target != null) return _combine(p, target);
+    if (p.gone) return;
+    game.buzz(Haptic.tick);
+    setState(() => p.pos = _clamp(p.pos));
+  }
+
+  // ---------------- parçalar ----------------
+
+  PieceData _spawn(String id, Offset pos, {bool fresh = false}) {
+    final p = PieceData(uid: _nextUid++, id: id, pos: pos, fresh: fresh);
+    setState(() {
+      _pieces.add(p);
+      _introDone = true; // ilk öğe konunca yönerge yavaşça söner
+    });
+    return p;
+  }
+
+  void _remove(PieceData p) {
+    setState(() => p.gone = true);
+    _later(
+      const Duration(milliseconds: 240),
+      () => setState(() => _pieces.remove(p)),
+    );
+  }
+
+  void _beginDrag(PieceData p, {required Object owner}) {
+    _dragging = p;
+    _dragOwner = owner;
+    widget.zone.value = DragZone.work;
+  }
+
+  void _startDragPiece(PieceData p, Offset global) {
+    if (_dragging != null || p.gone) return;
+    game.buzz(Haptic.tick);
+    _beginDrag(p, owner: p);
+    _dragOffset = p.pos - _local(global);
+    setState(() {
+      p.fresh = false; // yeni keşfin parıltısı ilk dokunuşta söner
+      _pieces.remove(p);
+      _pieces.add(p);
+    });
+  }
+
+  PieceData? _nearest(PieceData p) {
+    PieceData? best;
+    var bd = game.pieceSize * .75;
+    for (final o in _pieces) {
+      if (o == p || o.gone) continue;
+      final d = (o.pos - p.pos).distance;
+      if (d < bd) {
+        bd = d;
+        best = o;
+      }
+    }
+    return best;
+  }
+
+  void _duplicate(PieceData p) {
+    game.sfx(Sfx.pop);
+    game.buzz(Haptic.soft);
+    _spawn(p.id, _clamp(p.pos + const Offset(30, 30)));
+  }
+
+  // ---------------- birleştirme ----------------
+
+  void _combine(PieceData a, PieceData b) {
+    final res = game.book.combine(a.id, b.id);
+    if (res == null) {
+      game.recordMiss();
+      game.sfx(Sfx.fail);
+      game.buzz(Haptic.hard);
+      final dir = a.pos - b.pos;
+      final unit = dir.distance == 0
+          ? const Offset(1, 1) / math.sqrt2
+          : dir / dir.distance;
+      setState(() {
+        a.shake++;
+        b.shake++;
+        a.pos = _clamp(b.pos + unit * game.pieceSize * 1.05);
+      });
+      return;
+    }
+    final mid = (a.pos + b.pos) / 2;
+    final from = (game.book.items[a.id]!, game.book.items[b.id]!);
+    _remove(a);
+    _remove(b);
+    // Keşif hemen kaydedilir: parça ve kutlama gelmeden ekrandan çıkılsa
+    // bile kaybolmasın. Yalnızca görsel kısım gecikir.
+    final isNew = game.discover(res);
+    if (isNew) {
+      game.celebrate(Celebration(game.book.items[res]!, from: from));
+    } else {
+      game.recordMiss();
+    }
+    game.buzz(Haptic.soft);
+    _later(const Duration(milliseconds: 120), () {
+      _spawn(res, _clamp(mid), fresh: isNew);
+      if (isNew) {
+        showCelebrations(context, game);
+      } else {
+        game.sfx(Sfx.merge);
+      }
+    });
+    if (isNew) _unlockDue();
+  }
+
+  /// Eşiği geçilen öğeler (ör. Zaman) hemen kaydedilir ve kutlamaları
+  /// sıraya girer; ekran biraz sonra gelir.
+  void _unlockDue() {
+    final due = game.unlockDue();
+    if (due.isEmpty) return;
+    for (final u in due) {
+      game.celebrate(Celebration(u, byTime: true));
+    }
+    _later(
+      const Duration(milliseconds: 720),
+      () => showCelebrations(context, game),
+    );
+  }
+
+  // ---------------- arayüz ----------------
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    clipBehavior: Clip.none,
+    children: [_intro(), for (final p in List.of(_pieces)) _pieceWidget(p)],
+  );
+
+  /// Başlık ile çekmece arasındaki çalışma alanının tam ortasında durur.
+  Widget _intro() => Positioned(
+    top: widget.top,
+    height: math.max(0, widget.bottom - widget.top),
+    left: 0,
+    right: 0,
+    child: IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: _introDone ? 0 : 1,
+        duration: Duration(milliseconds: game.reduceMotion ? 1 : 1400),
+        curve: Curves.easeOut,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Opacity(opacity: .7, child: Text('✨', style: emojiStyle(44))),
+                const SizedBox(height: 6),
+                Text(
+                  game.t('hint'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.ink3,
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _pieceWidget(PieceData p) {
+    final it = game.book.items[p.id]!;
+    final dragged = identical(_dragging, p);
+    return Positioned(
+      key: ValueKey(p.uid),
+      left: p.pos.dx - game.pieceSize / 2,
+      top: p.pos.dy - game.pieceSize / 2,
+      // Birleşen ya da silinen parça kaybolurken dokunulamaz.
+      child: IgnorePointer(
+        ignoring: p.gone,
+        child: GestureDetector(
+          onPanStart: (d) => _startDragPiece(p, d.globalPosition),
+          onPanUpdate: (d) => dragTo(p, d.globalPosition),
+          onPanEnd: (_) => endDrag(p),
+          onPanCancel: () => endDrag(p, cancelled: true),
+          onDoubleTap: () => _duplicate(p),
+          child: PieceView(
+            data: p,
+            emoji: it.emoji,
+            icon: it.icon,
+            label: game.label(it),
+            lang: game.lang,
+            size: game.pieceSize,
+            hot: identical(_hot, p),
+            dragging: dragged,
+            removing: dragged && widget.zone.value.removing,
+            reduceMotion: game.reduceMotion,
+          ),
+        ),
+      ),
+    );
+  }
+}

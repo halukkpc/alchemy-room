@@ -3,12 +3,43 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../game_state.dart';
+import '../main.dart' show celebrationRoute;
 import '../models.dart';
+import '../sfx.dart';
 import '../theme.dart';
 import '../widgets/emoji_text.dart';
 import '../widgets/medallion.dart';
 import '../widgets/opus.dart';
 import 'encyclopedia_screen.dart';
+
+/// Sıradaki kutlamaları ([GameState.celebrate]) birer birer keşif ekranıyla
+/// gösterir.
+/// Büyük Eser öğeleri kendi kutlamalarını (ve Taş oyunun finalini) burada
+/// alır. Gösterim sürerken yapılan çağrı bir şey yapmaz; yeni gelenler aynı
+/// döngüde sıraya girer.
+Future<void> showCelebrations(BuildContext context, GameState game) async {
+  if (game.celebrating) return;
+  game.celebrating = true;
+  try {
+    while (context.mounted && game.hasCelebrations) {
+      final c = game.nextCelebration()!;
+      game.sfx(c.item.opus ? Sfx.win : Sfx.discover);
+      game.buzz(Haptic.hard);
+      await Navigator.of(context).push(
+        celebrationRoute(
+          DiscoveryScreen(
+            game: game,
+            item: c.item,
+            from: c.from,
+            byTime: c.byTime,
+          ),
+        ),
+      );
+    }
+  } finally {
+    game.celebrating = false;
+  }
+}
 
 /// Yeni öğe keşfedilince açılan tam ekran kutlama. Büyük Eser öğelerinde
 /// evrenin rengine bürünür, kıvılcım saçar ve beş durağı gösterir.

@@ -30,24 +30,23 @@ class AlchemyApp extends StatelessWidget {
   final GameState game;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: game,
-    builder: (context, _) => MaterialApp(
-      title: 'Alchemy Room',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      // Tüm ekranlar arkasında aynı arka planı paylaşır; geniş ekranlarda telefon genişliğine sıkıştırılır.
-      builder: (context, child) => ColoredBox(
-        color: const Color(0xFF05030D),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: AppBackground(child: child!),
-          ),
+  // Oyun durumunu dinlemez: her ekran kendi ihtiyacını dinler. Burada
+  // dinlemek her keşifte tüm uygulamayı ve temayı yeniden kurardı.
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Alchemy Room',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    // Tüm ekranlar arkasında aynı arka planı paylaşır; geniş ekranlarda telefon genişliğine sıkıştırılır.
+    builder: (context, child) => ColoredBox(
+      color: const Color(0xFF05030D),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: AppBackground(child: child!),
         ),
       ),
-      home: StartScreen(game: game),
     ),
+    home: StartScreen(game: game),
   );
 }
 

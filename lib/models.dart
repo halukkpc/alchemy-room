@@ -86,6 +86,9 @@ class RecipeBook {
 
   /// Büyük Eser öğeleri, dosyadaki sırayla: Nigredo → … → Felsefe Taşı.
   late final List<Item> opus = itemList.where((i) => i.opus).toList();
+
+  /// Oyunun hedefi (Felsefe Taşı); bulununca oyun kazanılır.
+  late final Item? goal = itemList.where((i) => i.goal).firstOrNull;
   int get total => itemList.length;
 
   /// Sıralı çift anahtarı: (a,b) ile (b,a) aynı tarife gider.

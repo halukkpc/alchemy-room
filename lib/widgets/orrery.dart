@@ -157,8 +157,15 @@ class _OrreryState extends State<Orrery> with TickerProviderStateMixin {
     _reveal.duration = Duration(milliseconds: (_plan.total * 1000).round());
     _reveal.forward(from: 0).whenComplete(() {
       if (!mounted) return;
-      setState(() => _plan = _Plan(_plan.to, _plan.to));
-      widget.onRevealed?.call(_plan.to);
+      final to = _plan.to;
+      setState(() => _plan = _Plan(to, to));
+      // Açılış sürerken ilerleme sıfırlandıysa eski adım görülmüş sayılmaz;
+      // çizim hemen yeni seviyeye iner.
+      if (widget.level < to) {
+        setState(_sync);
+      } else {
+        widget.onRevealed?.call(to);
+      }
     });
   }
 
@@ -166,7 +173,8 @@ class _OrreryState extends State<Orrery> with TickerProviderStateMixin {
     final sec = _reveal.value * _plan.total;
     while (_fired < _plan.to && sec >= _plan.start(_fired + 1)) {
       _fired++;
-      widget.onStep?.call(_fired);
+      // Açılış sürerken başka ekrana geçildiyse sesi o ekranda çalmasın.
+      if (_current) widget.onStep?.call(_fired);
     }
   }
 

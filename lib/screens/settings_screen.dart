@@ -25,6 +25,7 @@ class SettingsScreen extends StatelessWidget {
                       game.tap();
                       Navigator.pop(context);
                     },
+                    label: game.t('back'),
                     child: const Icon(Icons.arrow_back_rounded, size: 22),
                   ),
                   Expanded(
@@ -69,7 +70,7 @@ class SettingsScreen extends StatelessWidget {
               title: game.t('lVib'),
               subtitle: game.t('dVib'),
               options: {
-                for (final k in ['off', 'light', 'strong']) k: game.t('hap.$k'),
+                for (final k in HapticLevel.values) k: game.t('hap.${k.name}'),
               },
               value: game.haptic,
               onChanged: (v) {
@@ -86,7 +87,7 @@ class SettingsScreen extends StatelessWidget {
             _SegRow(
               icon: '🌐',
               title: game.t('lLang'),
-              options: const {'tr': 'Türkçe', 'en': 'English'},
+              options: languageNames,
               value: game.lang,
               onChanged: (v) => game.update(lang: v),
             ),
@@ -95,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
               title: game.t('lSize'),
               subtitle: game.t('dSize'),
               options: {
-                for (final k in ['s', 'm', 'l']) k: game.t('size.$k'),
+                for (final k in PieceSize.values) k: game.t('size.${k.key}'),
               },
               value: game.size,
               onChanged: (v) => game.update(size: v),
@@ -104,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
               icon: '↕️',
               title: game.t('lSort'),
               options: {
-                for (final k in ['found', 'az']) k: game.t('sort.$k'),
+                for (final k in SortOrder.values) k: game.t('sort.${k.name}'),
               },
               value: game.sort,
               onChanged: (v) => game.update(sort: v),
@@ -333,7 +334,8 @@ class _SwitchRow extends StatelessWidget {
   );
 }
 
-class _SegRow extends StatelessWidget {
+/// Birkaç seçenekten birini seçtiren satır; [T] ayarın türü.
+class _SegRow<T> extends StatelessWidget {
   const _SegRow({
     required this.icon,
     required this.title,
@@ -342,10 +344,11 @@ class _SegRow extends StatelessWidget {
     required this.value,
     required this.onChanged,
   });
-  final String icon, title, value;
+  final String icon, title;
+  final T value;
   final String? subtitle;
-  final Map<String, String> options;
-  final ValueChanged<String> onChanged;
+  final Map<T, String> options;
+  final ValueChanged<T> onChanged;
 
   @override
   Widget build(BuildContext context) => Padding(
