@@ -3184,6 +3184,7 @@
       "name": "Nigredo",
       "name_tr": "Nigredo (Kararma)",
       "emoji": "◼️",
+      "icon": "assets/items/nigredo.png",
       "category": "magnum_opus",
       "phase": "E4",
       "auto_unlock_at": 75
@@ -3193,6 +3194,7 @@
       "name": "Albedo",
       "name_tr": "Albedo (Ağarma)",
       "emoji": "◻️",
+      "icon": "assets/items/albedo.png",
       "category": "magnum_opus",
       "phase": "E4",
       "auto_unlock_at": 150
@@ -3202,6 +3204,7 @@
       "name": "Citrinitas",
       "name_tr": "Citrinitas (Sararma)",
       "emoji": "🟡",
+      "icon": "assets/items/citrinitas.png",
       "category": "magnum_opus",
       "phase": "E4",
       "auto_unlock_at": 190
@@ -3211,6 +3214,7 @@
       "name": "Rubedo",
       "name_tr": "Rubedo (Kızıllaşma)",
       "emoji": "🔴",
+      "icon": "assets/items/rubedo.png",
       "category": "magnum_opus",
       "phase": "E4",
       "auto_unlock_at": 225
