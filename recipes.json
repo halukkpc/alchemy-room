@@ -1236,7 +1236,7 @@
       "id": "barn",
       "name": "Barn",
       "name_tr": "Ahır",
-      "emoji": "🐄🏠",
+      "emoji": "🏠🐄",
       "category": "dwellings_infrastructure",
       "phase": "E3"
     },
@@ -2428,7 +2428,7 @@
       "id": "dam",
       "name": "Dam",
       "name_tr": "Baraj",
-      "emoji": "🌊🧱",
+      "emoji": "🧱🌊",
       "category": "dwellings_infrastructure",
       "phase": "E3"
     },
@@ -3072,7 +3072,7 @@
       "id": "aurora",
       "name": "Aurora",
       "name_tr": "Kutup Işıkları",
-      "emoji": "💚🌌",
+      "emoji": "🌌💚",
       "category": "atmosphere_weather",
       "phase": "E4"
     },
@@ -3230,7 +3230,7 @@
       "id": "alchemist",
       "name": "Alchemist",
       "name_tr": "Simyacı",
-      "emoji": "⚗️🧙",
+      "emoji": "🧙⚗️",
       "category": "professions_skills",
       "phase": "E4"
     },

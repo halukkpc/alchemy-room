@@ -73,6 +73,16 @@ class EmojiText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final parts = emoji.characters;
+    if (parts.length == 2) {
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth ?? size * 1.4),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: _BadgedEmoji(parts.first, parts.last, size: size),
+        ),
+      );
+    }
     final r = _EmojiRaster.of(
       emoji,
       size * MediaQuery.devicePixelRatioOf(context),
@@ -91,6 +101,43 @@ class EmojiText extends StatelessWidget {
       ),
     );
   }
+}
+
+/// İki emojili öğe (ör. "🧱🌊"): ilki büyük, ikincisi sağ altta küçük bir
+/// rozet. Yan yana dizilince ikisi de yarı boya küçülüp okunmuyordu.
+class _BadgedEmoji extends StatelessWidget {
+  const _BadgedEmoji(this.main, this.badge, {required this.size});
+  final String main, badge;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: size * 1.3,
+    height: size * 1.3,
+    child: Stack(
+      children: [
+        Align(
+          alignment: const Alignment(-.4, -.5),
+          child: EmojiText(main, size: size),
+        ),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: Container(
+            padding: EdgeInsets.all(size * .05),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF1A1140),
+              border: Border.all(
+                color: AppColors.gold.withValues(alpha: .5),
+                width: 1,
+              ),
+            ),
+            child: EmojiText(badge, size: size * .48),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Öğenin ikonu: özel görsel varsa onu, yoksa emojisini gösterir.
