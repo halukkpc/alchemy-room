@@ -1,4 +1,5 @@
 // Tarif kitabı, ansiklopedi ve emoji fontu: oyun verisinin tutarlılığı.
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:alchemy_room/models.dart';
@@ -28,6 +29,54 @@ void main() {
         );
       }
     }
+  });
+
+  test('aynı çift iki kez tanımlanmaz', () {
+    // Kitap yüklenirken sonraki tarif öncekini sessizce ezer; ham dosyaya bak.
+    final raw = jsonDecode(
+      File('recipes.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    final seen = <String>{};
+    final dups = [
+      for (final r in raw['recipes'] as List)
+        if (!seen.add(RecipeBook.pairKey(r['a'] as String, r['b'] as String)))
+          '${r['a']}+${r['b']}',
+    ];
+    expect(dups, isEmpty);
+  });
+
+  test('hiçbir tarif kendi girdisini vermez', () {
+    for (final r in book.recipes.entries) {
+      expect(r.key.split('|'), isNot(contains(r.value)), reason: r.key);
+    }
+  });
+
+  test('her öğeye başlangıç öğelerinden ulaşılır', () {
+    // Zamanla açılanlar eşik geçince kendiliğinden gelir.
+    final known = {
+      ...book.baseItems.map((i) => i.id),
+      ...book.autoUnlocks.map((i) => i.id),
+    };
+    for (var grew = true; grew;) {
+      grew = false;
+      for (final r in book.recipes.entries) {
+        if (r.key.split('|').every(known.contains) && known.add(r.value)) {
+          grew = true;
+        }
+      }
+    }
+    expect(book.items.keys.where((id) => !known.contains(id)), isEmpty);
+  });
+
+  test('başlangıç ve zamanla açılanlar dışında her öğenin iki tarifi var', () {
+    final thin = [
+      for (final i in book.itemList)
+        if (!i.base &&
+            i.autoUnlockAt == null &&
+            book.recipesFor(i.id).length < 2)
+          i.id,
+    ];
+    expect(thin, isEmpty);
   });
 
   test('tarif dizinleri: bir öğeyi veren ve onun girdiği tarifler', () {
