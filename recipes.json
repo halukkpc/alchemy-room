@@ -179,7 +179,6 @@
       "name": "Earth",
       "name_tr": "Toprak",
       "emoji": "🟫🌱",
-      "icon": "assets/items/earth.png",
       "category": "primordial",
       "phase": "E1",
       "base": true
