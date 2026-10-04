@@ -11923,6 +11923,111 @@
       "a": "elixir",
       "b": "human",
       "result": "demigod"
+    },
+    {
+      "a": "dream",
+      "b": "idea",
+      "result": "story"
+    },
+    {
+      "a": "library",
+      "b": "scientist",
+      "result": "science"
+    },
+    {
+      "a": "robot",
+      "b": "robot",
+      "result": "factory"
+    },
+    {
+      "a": "angel",
+      "b": "sin",
+      "result": "demon"
+    },
+    {
+      "a": "soul",
+      "b": "virtue",
+      "result": "angel"
+    },
+    {
+      "a": "demon",
+      "b": "priest",
+      "result": "good"
+    },
+    {
+      "a": "ghost",
+      "b": "light",
+      "result": "soul"
+    },
+    {
+      "a": "explosion",
+      "b": "nuclear",
+      "result": "radiation"
+    },
+    {
+      "a": "black_hole",
+      "b": "time",
+      "result": "void"
+    },
+    {
+      "a": "constellation",
+      "b": "telescope",
+      "result": "galaxy"
+    },
+    {
+      "a": "homunculus",
+      "b": "soul",
+      "result": "human"
+    },
+    {
+      "a": "computer",
+      "b": "satellite",
+      "result": "internet"
+    },
+    {
+      "a": "demigod",
+      "b": "story",
+      "result": "religion"
+    },
+    {
+      "a": "mermaid",
+      "b": "sailor",
+      "result": "story"
+    },
+    {
+      "a": "fern",
+      "b": "time",
+      "result": "coal"
+    },
+    {
+      "a": "moss",
+      "b": "tree",
+      "result": "forest"
+    },
+    {
+      "a": "coffee",
+      "b": "scientist",
+      "result": "idea"
+    },
+    {
+      "a": "harbor",
+      "b": "ship",
+      "result": "trade"
+    },
+    {
+      "a": "hacker",
+      "b": "internet",
+      "result": "chaos"
+    },
+    {
+      "a": "electrician",
+      "b": "house",
+      "result": "light_bulb"
+    },
+    {
+      "a": "wand",
+      "b": "wizard",
+      "result": "spell"
     }
   ]
 }
