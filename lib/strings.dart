@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 const _tr = <String, String>{
   'title': 'ALCHEMY\nROOM',
-  'tag': 'FELSEFE TAŞINI KEŞFET',
+  'tag': "FELSEFE TAŞI'NI KEŞFET",
   'disc': 'Keşfedilen',
   'play': 'OYNA',
   'cont': 'DEVAM ET',
