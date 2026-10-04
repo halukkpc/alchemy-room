@@ -54,6 +54,32 @@ void main() {
     expect(find.byType(PieceView), findsNothing);
   });
 
+  testWidgets('dokunulan öğeler üst üste konmaz', (tester) async {
+    final game = await newGame();
+    await openCraft(tester, game);
+    const ids = ['air', 'fire', 'water', 'earth'];
+    for (final id in [...ids, ...ids]) {
+      await tester.tap(find.byKey(ValueKey('chip-$id')));
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    final s = game.pieceSize;
+    final centers = [
+      for (final e in tester.widgetList<PieceView>(find.byType(PieceView)))
+        tester.getCenter(find.byWidget(e)),
+    ];
+    expect(centers, hasLength(8));
+    for (final (i, a) in centers.indexed) {
+      for (final b in centers.skip(i + 1)) {
+        final d = a - b;
+        expect(
+          d.dx.abs() > s * 1.4 || d.dy.abs() > s * 1.6,
+          isTrue,
+          reason: '$a ile $b çakışıyor',
+        );
+      }
+    }
+  });
+
   testWidgets('ikinci parmak başka parçayı oynatamaz', (tester) async {
     final game = await newGame();
     await openCraft(tester, game);

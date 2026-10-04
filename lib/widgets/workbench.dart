@@ -139,14 +139,43 @@ class WorkbenchState extends State<Workbench> {
 
   // ---------------- dışarıdan ----------------
 
-  /// Envanterde dokunulan öğe ortaya yakın, rastgele bir yere konur.
+  /// Envanterde dokunulan öğe ortaya en yakın boş yere konur.
   void spawnCenter(String id) {
     game.markSeen(id);
     game.sfx(Sfx.pop);
     game.buzz(Haptic.tick);
+    _spawn(id, _freeSpot(_middle));
+  }
+
+  /// [near]'a en yakın, başka bir parçaya ve adına binmeyen yer. Halkalar
+  /// halinde dışa doğru aranır; tezgâh doluysa yakına rastgele konur.
+  Offset _freeSpot(Offset near) {
     final r = math.Random();
+    final step = game.pieceSize * .6;
+    // Başlangıç açısı rastgele: art arda konanlar hep aynı yöne dizilmesin.
+    final turn = r.nextDouble() * 2 * math.pi;
+    for (var ring = 0; ring < 10; ring++) {
+      final n = ring == 0 ? 1 : ring * 6;
+      for (var k = 0; k < n; k++) {
+        final a = turn + k * 2 * math.pi / n;
+        final p = _clamp(
+          near + Offset(math.cos(a), math.sin(a)) * (ring * step),
+        );
+        if (_isFree(p)) return p;
+      }
+    }
     final jitter = Offset(r.nextDouble() - .5, r.nextDouble() - .5) * 150;
-    _spawn(id, _clamp(_middle + jitter));
+    return _clamp(near + jitter);
+  }
+
+  /// Parçanın adı altında durur ve genişçe taşar; dikeyde daha çok pay gerekir.
+  bool _isFree(Offset p) {
+    final s = game.pieceSize;
+    return _pieces.every((q) {
+      if (q.gone) return true;
+      final d = q.pos - p;
+      return d.dx.abs() > s * 1.4 || d.dy.abs() > s * 1.6;
+    });
   }
 
   /// İpucunun iki öğesini ortaya yan yana koyar.
@@ -278,7 +307,7 @@ class WorkbenchState extends State<Workbench> {
   void _duplicate(PieceData p) {
     game.sfx(Sfx.pop);
     game.buzz(Haptic.soft);
-    _spawn(p.id, _clamp(p.pos + const Offset(30, 30)));
+    _spawn(p.id, _freeSpot(p.pos + const Offset(30, 30)));
   }
 
   // ---------------- birleştirme ----------------
