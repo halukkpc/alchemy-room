@@ -2025,6 +2025,14 @@
       "phase": "E3"
     },
     {
+      "id": "granite",
+      "name": "Granite",
+      "name_tr": "Granit",
+      "emoji": "🪨⚪",
+      "category": "rocks_minerals",
+      "phase": "E1"
+    },
+    {
       "id": "camel",
       "name": "Camel",
       "name_tr": "Deve",
@@ -2533,6 +2541,22 @@
       "name": "Doner",
       "name_tr": "Döner",
       "emoji": "🌯",
+      "category": "food_gastronomy",
+      "phase": "E3"
+    },
+    {
+      "id": "vodka",
+      "name": "Vodka",
+      "name_tr": "Votka",
+      "emoji": "🍸",
+      "category": "food_gastronomy",
+      "phase": "E3"
+    },
+    {
+      "id": "tequila",
+      "name": "Tequila",
+      "name_tr": "Tekila",
+      "emoji": "🥃",
       "category": "food_gastronomy",
       "phase": "E3"
     },
@@ -3209,6 +3233,14 @@
       "emoji": "⚗️🧙",
       "category": "professions_skills",
       "phase": "E4"
+    },
+    {
+      "id": "assassin",
+      "name": "Assassin",
+      "name_tr": "Suikastçı",
+      "emoji": "🥷",
+      "category": "professions_skills",
+      "phase": "E3"
     },
     {
       "id": "quicksilver",
@@ -5168,7 +5200,7 @@
     {
       "a": "tree",
       "b": "water",
-      "result": "paper"
+      "result": "forest"
     },
     {
       "a": "needle",
@@ -5593,7 +5625,7 @@
     {
       "a": "needle",
       "b": "thread",
-      "result": "tailor"
+      "result": "clothing"
     },
     {
       "a": "bacteria",
@@ -5663,7 +5695,7 @@
     {
       "a": "ore",
       "b": "tool",
-      "result": "miner"
+      "result": "metal"
     },
     {
       "a": "jungle",
@@ -6358,7 +6390,7 @@
     {
       "a": "stone",
       "b": "volcano",
-      "result": "marble"
+      "result": "granite"
     },
     {
       "a": "shell",
@@ -6783,7 +6815,7 @@
     {
       "a": "pen",
       "b": "rainbow",
-      "result": "painter"
+      "result": "painting"
     },
     {
       "a": "book",
@@ -8230,7 +8262,7 @@
     {
       "a": "human",
       "b": "sea",
-      "result": "mermaid"
+      "result": "sailor"
     },
     {
       "a": "fish",
@@ -9310,7 +9342,7 @@
     {
       "a": "bow",
       "b": "forest",
-      "result": "hunter"
+      "result": "meat"
     },
     {
       "a": "light_bulb",
@@ -9425,7 +9457,7 @@
     {
       "a": "sand",
       "b": "stone",
-      "result": "pyramid"
+      "result": "desert"
     },
     {
       "a": "atom",
@@ -9585,12 +9617,12 @@
     {
       "a": "fire",
       "b": "metal",
-      "result": "blacksmith"
+      "result": "steel"
     },
     {
       "a": "brick",
       "b": "tool",
-      "result": "builder"
+      "result": "wall"
     },
     {
       "a": "rainbow",
@@ -10060,7 +10092,7 @@
     {
       "a": "dust",
       "b": "explosion",
-      "result": "gunpowder"
+      "result": "smoke"
     },
     {
       "a": "human",
@@ -10375,20 +10407,17 @@
     {
       "a": "stone",
       "b": "wall",
-      "result": "tower",
-      "review": true
+      "result": "tower"
     },
     {
       "a": "darkness",
       "b": "water",
-      "result": "ink",
-      "review": true
+      "result": "ink"
     },
     {
       "a": "fertilizer",
       "b": "life",
-      "result": "worm",
-      "review": true
+      "result": "worm"
     },
     {
       "a": "fire",
@@ -10399,56 +10428,42 @@
     {
       "a": "hourglass",
       "b": "water",
-      "result": "clock",
-      "review": true
+      "result": "clock"
     },
     {
       "a": "earth",
       "b": "miner",
-      "result": "ore",
-      "review": true
+      "result": "ore"
     },
     {
       "a": "air",
       "b": "waterfall",
-      "result": "mist",
-      "review": true
+      "result": "mist"
     },
     {
       "a": "air",
       "b": "boat",
-      "result": "sail",
-      "review": true
+      "result": "sail"
     },
     {
       "a": "brick",
       "b": "heat",
-      "result": "oven",
-      "review": true
+      "result": "oven"
     },
     {
       "a": "heat",
       "b": "vegetable",
-      "result": "soup",
-      "review": true
+      "result": "soup"
     },
     {
       "a": "candle",
       "b": "heat",
-      "result": "wax",
-      "review": true
-    },
-    {
-      "a": "heat",
-      "b": "ice_cream",
-      "result": "milk",
-      "review": true
+      "result": "wax"
     },
     {
       "a": "cold",
       "b": "storm",
-      "result": "snow",
-      "review": true
+      "result": "snow"
     },
     {
       "a": "blood",
@@ -10459,152 +10474,127 @@
     {
       "a": "cold",
       "b": "yogurt",
-      "result": "ice_cream",
-      "review": true
+      "result": "ice_cream"
     },
     {
       "a": "cold",
       "b": "virus",
-      "result": "disease",
-      "review": true
+      "result": "disease"
     },
     {
       "a": "lake",
       "b": "time",
-      "result": "swamp",
-      "review": true
+      "result": "swamp"
     },
     {
       "a": "fish",
       "b": "time",
-      "result": "frog",
-      "review": true
+      "result": "frog"
     },
     {
       "a": "star",
       "b": "time",
-      "result": "black_hole",
-      "review": true
+      "result": "black_hole"
     },
     {
       "a": "nigredo",
       "b": "time",
-      "result": "albedo",
-      "review": true
+      "result": "albedo"
     },
     {
       "a": "albedo",
       "b": "time",
-      "result": "citrinitas",
-      "review": true
+      "result": "citrinitas"
     },
     {
       "a": "citrinitas",
       "b": "time",
-      "result": "rubedo",
-      "review": true
+      "result": "rubedo"
     },
     {
       "a": "dust",
       "b": "magic",
-      "result": "fairy",
-      "review": true
+      "result": "fairy"
     },
     {
       "a": "magic",
       "b": "smoke",
-      "result": "ghost",
-      "review": true
+      "result": "ghost"
     },
     {
       "a": "magic",
       "b": "mushroom",
-      "result": "potion",
-      "review": true
+      "result": "potion"
     },
     {
       "a": "magic",
       "b": "tower",
-      "result": "wizard",
-      "review": true
+      "result": "wizard"
     },
     {
       "a": "magic",
       "b": "pyramid",
-      "result": "mummy",
-      "review": true
+      "result": "mummy"
     },
     {
       "a": "disease",
       "b": "magic",
-      "result": "curse",
-      "review": true
+      "result": "curse"
     },
     {
       "a": "magic",
       "b": "school",
-      "result": "wizard",
-      "review": true
+      "result": "wizard"
     },
     {
       "a": "love",
       "b": "magic",
-      "result": "potion",
-      "review": true
+      "result": "potion"
     },
     {
       "a": "grave",
       "b": "magic",
-      "result": "zombie",
-      "review": true
+      "result": "zombie"
     },
     {
       "a": "angel",
       "b": "darkness",
-      "result": "demon",
-      "review": true
+      "result": "demon"
     },
     {
       "a": "death",
       "b": "king",
-      "result": "pyramid",
-      "review": true
+      "result": "pyramid"
     },
     {
       "a": "factory",
       "b": "gunpowder",
-      "result": "firearm",
-      "review": true
+      "result": "firearm"
     },
     {
       "a": "moon",
       "b": "rocket",
-      "result": "astronaut",
-      "review": true
+      "result": "astronaut"
     },
     {
       "a": "pottery",
       "b": "seed",
-      "result": "plant",
-      "review": true
+      "result": "plant"
     },
     {
       "a": "mill",
       "b": "wind",
-      "result": "electricity",
-      "review": true
+      "result": "electricity"
     },
     {
       "a": "lightning",
       "b": "tree",
-      "result": "ash",
-      "review": true
+      "result": "ash"
     },
     {
       "a": "corpse",
       "b": "lightning",
-      "result": "zombie",
-      "review": true
+      "result": "zombie"
     },
     {
       "a": "monkey",
@@ -10615,26 +10605,22 @@
     {
       "a": "fish",
       "b": "net",
-      "result": "fisherman",
-      "review": true
+      "result": "fisherman"
     },
     {
       "a": "compass",
       "b": "ship",
-      "result": "sailor",
-      "review": true
+      "result": "sailor"
     },
     {
       "a": "metal",
       "b": "metal",
-      "result": "steel",
-      "review": true
+      "result": "steel"
     },
     {
       "a": "gold",
       "b": "gold",
-      "result": "money",
-      "review": true
+      "result": "money"
     },
     {
       "a": "family",
@@ -10645,26 +10631,22 @@
     {
       "a": "chicken",
       "b": "farmer",
-      "result": "egg",
-      "review": true
+      "result": "egg"
     },
     {
       "a": "camel",
       "b": "merchant",
-      "result": "trade",
-      "review": true
+      "result": "trade"
     },
     {
       "a": "painter",
       "b": "wall",
-      "result": "painting",
-      "review": true
+      "result": "painting"
     },
     {
       "a": "dust",
       "b": "wind",
-      "result": "sandstorm",
-      "review": true
+      "result": "sandstorm"
     },
     {
       "a": "life",
@@ -10825,8 +10807,7 @@
     {
       "a": "metal",
       "b": "wheel",
-      "result": "car",
-      "src": "la2"
+      "result": "bicycle"
     },
     {
       "a": "house",
@@ -10873,8 +10854,7 @@
     {
       "a": "plant",
       "b": "thread",
-      "result": "cotton",
-      "src": "la2"
+      "result": "rope"
     },
     {
       "a": "glass",
@@ -11053,8 +11033,7 @@
     {
       "a": "beast",
       "b": "water",
-      "result": "fish",
-      "src": "la2"
+      "result": "frog"
     },
     {
       "a": "fish",
@@ -11533,8 +11512,7 @@
     {
       "a": "beast",
       "b": "lake",
-      "result": "fish",
-      "src": "la2"
+      "result": "frog"
     },
     {
       "a": "fishing_rod",
@@ -11623,8 +11601,7 @@
     {
       "a": "beast",
       "b": "heat",
-      "result": "lizard",
-      "src": "la2"
+      "result": "camel"
     },
     {
       "a": "axe",
@@ -11781,6 +11758,171 @@
       "b": "wall",
       "result": "mouse",
       "src": "la2"
+    },
+    {
+      "a": "lava",
+      "b": "stone",
+      "result": "granite"
+    },
+    {
+      "a": "continent",
+      "b": "lava",
+      "result": "granite"
+    },
+    {
+      "a": "granite",
+      "b": "tool",
+      "result": "statue"
+    },
+    {
+      "a": "granite",
+      "b": "time",
+      "result": "sand"
+    },
+    {
+      "a": "granite",
+      "b": "wall",
+      "result": "castle"
+    },
+    {
+      "a": "shadow",
+      "b": "warrior",
+      "result": "assassin"
+    },
+    {
+      "a": "knife",
+      "b": "shadow",
+      "result": "assassin"
+    },
+    {
+      "a": "money",
+      "b": "warrior",
+      "result": "assassin"
+    },
+    {
+      "a": "assassin",
+      "b": "king",
+      "result": "war"
+    },
+    {
+      "a": "assassin",
+      "b": "human",
+      "result": "corpse"
+    },
+    {
+      "a": "assassin",
+      "b": "computer",
+      "result": "hacker"
+    },
+    {
+      "a": "alcohol",
+      "b": "ice",
+      "result": "vodka"
+    },
+    {
+      "a": "alcohol",
+      "b": "snow",
+      "result": "vodka"
+    },
+    {
+      "a": "ice",
+      "b": "wheat",
+      "result": "vodka"
+    },
+    {
+      "a": "fire",
+      "b": "vodka",
+      "result": "explosion"
+    },
+    {
+      "a": "doctor",
+      "b": "vodka",
+      "result": "medicine"
+    },
+    {
+      "a": "fabric",
+      "b": "vodka",
+      "result": "torch"
+    },
+    {
+      "a": "alcohol",
+      "b": "cactus",
+      "result": "tequila"
+    },
+    {
+      "a": "alcohol",
+      "b": "desert",
+      "result": "tequila"
+    },
+    {
+      "a": "cactus",
+      "b": "fire",
+      "result": "tequila"
+    },
+    {
+      "a": "music",
+      "b": "tequila",
+      "result": "dance"
+    },
+    {
+      "a": "night",
+      "b": "tequila",
+      "result": "dream"
+    },
+    {
+      "a": "fire",
+      "b": "tequila",
+      "result": "explosion"
+    },
+    {
+      "a": "magic",
+      "b": "ocean",
+      "result": "mermaid"
+    },
+    {
+      "a": "human",
+      "b": "mountain",
+      "result": "miner"
+    },
+    {
+      "a": "human",
+      "b": "forest",
+      "result": "hunter"
+    },
+    {
+      "a": "heat",
+      "b": "shell",
+      "result": "marble"
+    },
+    {
+      "a": "mountain",
+      "b": "shell",
+      "result": "marble"
+    },
+    {
+      "a": "land",
+      "b": "lava",
+      "result": "granite"
+    },
+    {
+      "a": "cloud",
+      "b": "field",
+      "result": "cotton"
+    },
+    {
+      "a": "quicksilver",
+      "b": "salt",
+      "result": "albedo"
+    },
+    {
+      "a": "gold",
+      "b": "quicksilver",
+      "result": "transmutation"
+    },
+    {
+      "a": "elixir",
+      "b": "human",
+      "result": "demigod"
     }
   ]
 }

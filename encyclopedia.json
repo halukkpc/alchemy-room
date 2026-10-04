@@ -1515,6 +1515,22 @@
     "quicksilver": {
       "tr": "Oda sıcaklığında sıvı olan tek metal; bugünkü adıyla cıva. Simyacılar onu bütün metallerin ortak ruhu sayardı: kükürtle doğru oranda evlendirilirse altın doğacaktı. Buharı zehirlidir; pek çok simyacı bunu çok geç öğrendi.",
       "en": "The only metal that is liquid at room temperature, known today as mercury. Alchemists held it to be the common spirit of all metals: wed it to sulphur in the right proportion and gold would be born. Its vapour is poisonous, a lesson many alchemists learned too late."
+    },
+    "granite": {
+      "tr": "Magmanın yer kabuğunun derinlerinde, binlerce yıl boyunca yavaşça soğuyup kristalleşmesiyle oluşan iri taneli kayaç; kuvars, feldispat ve mikadan örülüdür. Kıtaların iskeletidir; simyacı onda ateşin sabırla taşa dönüştüğü anı görür.",
+      "en": "A coarse-grained rock born when magma cools slowly, over thousands of years, deep within the crust; it is woven from quartz, feldspar and mica. It is the skeleton of the continents; the alchemist sees in it the moment fire patiently becomes stone."
+    },
+    "assassin": {
+      "tr": "Bir kişiyi, çoğu zaman siyasi ya da parasal bir amaçla, gizlice öldürmek için tutulan kimse. Adı, Orta Çağ'da Alamut Kalesi'ne dayanan Haşhaşîler'den gelir; tarih boyunca tek bir hançer darbesi krallıkları savaşa sürüklemiştir.",
+      "en": "One hired to kill in secret, most often for political or monetary ends. The word descends from the medieval Hashashin of Alamut Castle; throughout history a single dagger stroke has dragged kingdoms into war."
+    },
+    "vodka": {
+      "tr": "Tahıl ya da patatesten damıtılıp suyla inceltilen, renksiz ve kokusuz sert içki. Adı Slav dillerinde \"küçük su\" anlamına gelir; Doğu Avrupa'nın uzun kışlarında hem ısınmak hem de yaraları temizlemek için kullanılmıştır.",
+      "en": "A clear, almost odourless spirit distilled from grain or potatoes and cut with water. Its name means \"little water\" in the Slavic tongues; through the long winters of Eastern Europe it served both to warm the body and to clean wounds."
+    },
+    "tequila": {
+      "tr": "Meksika'nın kurak yaylalarında yetişen mavi agavenin fırınlanmış kalbinden mayalanıp damıtılan içki. Adını Jalisco'daki Tequila kasabasından alır; geleneksel olarak tuz ve limonla, bir yudumda içilir.",
+      "en": "A spirit fermented and distilled from the roasted heart of the blue agave, which grows on the dry highlands of Mexico. It takes its name from the town of Tequila in Jalisco and is traditionally drunk in one swallow with salt and lime."
     }
   },
   "guide": {
