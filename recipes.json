@@ -1099,7 +1099,7 @@
       "id": "ash",
       "name": "Ash",
       "name_tr": "Kül",
-      "emoji": "🔥🌫️",
+      "emoji": "⚱️",
       "category": "rocks_minerals",
       "phase": "E3"
     },
@@ -1252,7 +1252,7 @@
       "id": "campfire",
       "name": "Campfire",
       "name_tr": "Kamp Ateşi",
-      "emoji": "🪵🔥",
+      "emoji": "🏕️",
       "category": "dwellings_infrastructure",
       "phase": "E3"
     },
@@ -2773,7 +2773,7 @@
       "id": "phoenix",
       "name": "Phoenix",
       "name_tr": "Anka Kuşu",
-      "emoji": "🦅🔥",
+      "emoji": "🐦‍🔥",
       "category": "supernatural_magic",
       "phase": "E4"
     },
