@@ -171,6 +171,9 @@ void main() {
         }),
       };
       expect((await open('ja', saved)).lang, 'tr');
+      // Okunamayan kayıt ilk açılış gibi davranır.
+      expect((await open('de', {'flutter.simya.v1': '{bozuk'})).lang, 'de');
+      expect((await open('de', {'flutter.simya.v1': '[1]'})).lang, 'de');
     });
 
     test('tekrarlar ve eski öğeler atılır, eksik temel öğe eklenir', () async {

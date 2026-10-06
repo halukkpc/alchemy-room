@@ -26,7 +26,11 @@ def used_text():
             chars.update(item['emoji'])
     # Koddaki her ASCII dışı karakter: emojiler ve birleştiricileri (ZWJ,
     # FE0F). Türkçe harfler de gelir ama fontta yoklar, yok sayılır.
+    # lib/l10n/ atlanır: yalnızca çeviri metni var, emoji yok; binlerce
+    # Japonca/Yunanca/Kiril harf "fontta olmayan" uyarısını boğardı.
     for path in glob.glob(os.path.join(ROOT, 'lib', '**', '*.dart'), recursive=True):
+        if os.path.join('lib', 'l10n') in path:
+            continue
         with open(path, encoding='utf-8') as f:
             chars.update(c for c in f.read() if ord(c) > 0x7F)
     chars.update('‍️')

@@ -291,18 +291,23 @@ class GameState extends ChangeNotifier {
 
   // ---------------- kalıcılık ----------------
 
-  /// [deviceLanguage] yalnızca kayıt yokken (ilk açılış) dili belirler;
-  /// sonra oyuncunun seçimi kayıtta kalır.
+  /// [deviceLanguage] yalnızca kayıt yokken ya da okunamadığında dili
+  /// belirler; sonra oyuncunun seçimi kayıtta kalır.
   void _restore(String? deviceLanguage) {
+    Map? d;
     try {
       final raw = _prefs.getString(_prefsKey);
-      if (raw == null && deviceLanguage != null) {
-        lang = startLanguage(deviceLanguage);
-      }
-      if (raw != null) {
+      if (raw != null) d = _pick<Map>(jsonDecode(raw));
+    } catch (e) {
+      debugPrint('Kayıt okunamadı: $e');
+    }
+    if (d == null && deviceLanguage != null) {
+      lang = startLanguage(deviceLanguage);
+    }
+    try {
+      if (d != null) {
         // Her alan ayrı denetlenir: bozuk ya da tanınmayan bir değer yalnızca
         // kendi varsayılanına döner, kaydın geri kalanını götürmez.
-        final d = _pick<Map>(jsonDecode(raw)) ?? const {};
         // Sırayı koruyarak tekrarları ve artık olmayan öğeleri at.
         found = {
           for (final id in _pick<List>(d['found']) ?? const [])
