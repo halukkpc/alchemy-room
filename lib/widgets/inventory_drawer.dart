@@ -83,14 +83,18 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
       final q = searchKey(_query);
       list = list
           .where(
-            (i) =>
-                searchKey('${i.name} ${i.nameTr} ${game.label(i)}').contains(q),
+            (i) => searchKey(
+              '${i.name} ${i.nameTr} ${game.label(i)} ${i.sortKey(game.lang)}',
+            ).contains(q),
           )
           .toList();
     }
     // 'found': keşif sırası; yeni öğeler sağa eklenir, soldakiler yerinde kalır.
     if (game.sort == SortOrder.az) {
-      list.sort((a, b) => compareText(game.lang, game.label(a), game.label(b)));
+      list.sort(
+        (a, b) =>
+            compareText(game.lang, a.sortKey(game.lang), b.sortKey(game.lang)),
+      );
     }
     return list;
   }

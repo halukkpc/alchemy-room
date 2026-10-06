@@ -96,8 +96,9 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
           : [
               for (final i in all)
                 if (game.has(i.id) &&
-                    searchKey('${i.name} ${i.nameTr} ${game.label(i)}')
-                        .contains(_query))
+                    searchKey(
+                      '${i.name} ${i.nameTr} ${game.label(i)} ${i.sortKey(game.lang)}',
+                    ).contains(_query))
                   i,
             ];
       if (shown.isEmpty) continue;

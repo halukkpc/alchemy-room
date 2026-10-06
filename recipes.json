@@ -177,6 +177,7 @@
       "name_fr": "Air",
       "name_pt": "Ar",
       "name_ja": "空気",
+      "sort_ja": "くうき",
       "emoji": "💨",
       "category": "primordial",
       "phase": "E1",
@@ -194,6 +195,7 @@
       "name_fr": "Terre",
       "name_pt": "Terra",
       "name_ja": "土",
+      "sort_ja": "つち",
       "emoji": "🟫🌱",
       "category": "primordial",
       "phase": "E1",
@@ -211,6 +213,7 @@
       "name_fr": "Feu",
       "name_pt": "Fogo",
       "name_ja": "火",
+      "sort_ja": "ひ",
       "emoji": "🔥",
       "category": "primordial",
       "phase": "E1",
@@ -228,6 +231,7 @@
       "name_fr": "Eau",
       "name_pt": "Água",
       "name_ja": "水",
+      "sort_ja": "みず",
       "emoji": "💧",
       "category": "primordial",
       "phase": "E1",
@@ -245,6 +249,7 @@
       "name_fr": "Vent",
       "name_pt": "Vento",
       "name_ja": "風",
+      "sort_ja": "かぜ",
       "emoji": "🌬️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -261,6 +266,7 @@
       "name_fr": "Poussière",
       "name_pt": "Poeira",
       "name_ja": "ほこり",
+      "sort_ja": "ほこり",
       "emoji": "🟤💨",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -277,6 +283,7 @@
       "name_fr": "Fumée",
       "name_pt": "Fumaça",
       "name_ja": "煙",
+      "sort_ja": "けむり",
       "emoji": "🌫️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -293,6 +300,7 @@
       "name_fr": "Brume",
       "name_pt": "Névoa",
       "name_ja": "霧",
+      "sort_ja": "きり",
       "emoji": "🌁",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -309,6 +317,7 @@
       "name_fr": "Vapeur",
       "name_pt": "Vapor",
       "name_ja": "蒸気",
+      "sort_ja": "じょうき",
       "emoji": "♨️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -325,6 +334,7 @@
       "name_fr": "Nuage",
       "name_pt": "Nuvem",
       "name_ja": "雲",
+      "sort_ja": "くも",
       "emoji": "☁️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -341,6 +351,7 @@
       "name_fr": "Pluie",
       "name_pt": "Chuva",
       "name_ja": "雨",
+      "sort_ja": "あめ",
       "emoji": "🌧️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -357,6 +368,7 @@
       "name_fr": "Tempête",
       "name_pt": "Tempestade",
       "name_ja": "嵐",
+      "sort_ja": "あらし",
       "emoji": "⛈️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -373,6 +385,7 @@
       "name_fr": "Éclair",
       "name_pt": "Relâmpago",
       "name_ja": "稲妻",
+      "sort_ja": "いなずま",
       "emoji": "🌩️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -389,6 +402,7 @@
       "name_fr": "Neige",
       "name_pt": "Neve",
       "name_ja": "雪",
+      "sort_ja": "ゆき",
       "emoji": "❄️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -405,6 +419,7 @@
       "name_fr": "Glace",
       "name_pt": "Gelo",
       "name_ja": "氷",
+      "sort_ja": "こおり",
       "emoji": "🧊",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -421,6 +436,7 @@
       "name_fr": "Arc-en-ciel",
       "name_pt": "Arco-íris",
       "name_ja": "虹",
+      "sort_ja": "にじ",
       "emoji": "🌈",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -437,6 +453,7 @@
       "name_fr": "Ciel",
       "name_pt": "Céu",
       "name_ja": "空",
+      "sort_ja": "そら",
       "emoji": "🌤️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -453,6 +470,7 @@
       "name_fr": "Tempête de sable",
       "name_pt": "Tempestade de areia",
       "name_ja": "砂嵐",
+      "sort_ja": "すなあらし",
       "emoji": "🏜️💨",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -469,6 +487,7 @@
       "name_fr": "Tornade",
       "name_pt": "Tornado",
       "name_ja": "竜巻",
+      "sort_ja": "たつまき",
       "emoji": "🌪️",
       "category": "atmosphere_weather",
       "phase": "E1"
@@ -485,6 +504,7 @@
       "name_fr": "Terre ferme",
       "name_pt": "Terra firme",
       "name_ja": "陸地",
+      "sort_ja": "りくち",
       "emoji": "🌄",
       "category": "landforms_geography",
       "phase": "E1"
@@ -501,6 +521,7 @@
       "name_fr": "Montagne",
       "name_pt": "Montanha",
       "name_ja": "山",
+      "sort_ja": "やま",
       "emoji": "⛰️",
       "category": "landforms_geography",
       "phase": "E1"
@@ -517,6 +538,7 @@
       "name_fr": "Volcan",
       "name_pt": "Vulcão",
       "name_ja": "火山",
+      "sort_ja": "かざん",
       "emoji": "🌋",
       "category": "landforms_geography",
       "phase": "E1"
@@ -533,6 +555,7 @@
       "name_fr": "Île",
       "name_pt": "Ilha",
       "name_ja": "島",
+      "sort_ja": "しま",
       "emoji": "🏝️",
       "category": "landforms_geography",
       "phase": "E1"
@@ -549,6 +572,7 @@
       "name_fr": "Désert",
       "name_pt": "Deserto",
       "name_ja": "砂漠",
+      "sort_ja": "さばく",
       "emoji": "🏜️",
       "category": "landforms_geography",
       "phase": "E1"
@@ -565,6 +589,7 @@
       "name_fr": "Plage",
       "name_pt": "Praia",
       "name_ja": "砂浜",
+      "sort_ja": "すなはま",
       "emoji": "🏖️",
       "category": "landforms_geography",
       "phase": "E1"
@@ -581,6 +606,7 @@
       "name_fr": "Continent",
       "name_pt": "Continente",
       "name_ja": "大陸",
+      "sort_ja": "たいりく",
       "emoji": "🌏",
       "category": "landforms_geography",
       "phase": "E1"
@@ -597,6 +623,7 @@
       "name_fr": "Forêt",
       "name_pt": "Floresta",
       "name_ja": "森",
+      "sort_ja": "もり",
       "emoji": "🌲",
       "category": "landforms_geography",
       "phase": "E2"
@@ -613,6 +640,7 @@
       "name_fr": "Lave",
       "name_pt": "Lava",
       "name_ja": "溶岩",
+      "sort_ja": "ようがん",
       "emoji": "🟠",
       "category": "rocks_minerals",
       "phase": "E1"
@@ -629,6 +657,7 @@
       "name_fr": "Boue",
       "name_pt": "Lama",
       "name_ja": "泥",
+      "sort_ja": "どろ",
       "emoji": "🟫💧",
       "category": "rocks_minerals",
       "phase": "E1"
@@ -645,6 +674,7 @@
       "name_fr": "Pierre",
       "name_pt": "Pedra",
       "name_ja": "石",
+      "sort_ja": "いし",
       "emoji": "🪨",
       "category": "rocks_minerals",
       "phase": "E1"
@@ -661,6 +691,7 @@
       "name_fr": "Sable",
       "name_pt": "Areia",
       "name_ja": "砂",
+      "sort_ja": "すな",
       "emoji": "🟨",
       "category": "rocks_minerals",
       "phase": "E1"
@@ -677,6 +708,7 @@
       "name_fr": "Argile",
       "name_pt": "Argila",
       "name_ja": "粘土",
+      "sort_ja": "ねんど",
       "emoji": "🟤",
       "category": "rocks_minerals",
       "phase": "E1"
@@ -693,6 +725,7 @@
       "name_fr": "Obsidienne",
       "name_pt": "Obsidiana",
       "name_ja": "黒曜石",
+      "sort_ja": "こくようせき",
       "emoji": "⬛",
       "category": "rocks_minerals",
       "phase": "E1"
@@ -709,6 +742,7 @@
       "name_fr": "Lac",
       "name_pt": "Lago",
       "name_ja": "湖",
+      "sort_ja": "みずうみ",
       "emoji": "⛰️💧",
       "category": "waters_liquids",
       "phase": "E1"
@@ -725,6 +759,7 @@
       "name_fr": "Mer",
       "name_pt": "Mar",
       "name_ja": "海",
+      "sort_ja": "うみ",
       "emoji": "🌊",
       "category": "waters_liquids",
       "phase": "E1"
@@ -741,6 +776,7 @@
       "name_fr": "Océan",
       "name_pt": "Oceano",
       "name_ja": "大洋",
+      "sort_ja": "たいよう",
       "emoji": "🔵🌊",
       "category": "waters_liquids",
       "phase": "E1"
@@ -757,6 +793,7 @@
       "name_fr": "Rivière",
       "name_pt": "Rio",
       "name_ja": "川",
+      "sort_ja": "かわ",
       "emoji": "🏞️",
       "category": "waters_liquids",
       "phase": "E1"
@@ -773,6 +810,7 @@
       "name_fr": "Cascade",
       "name_pt": "Cachoeira",
       "name_ja": "滝",
+      "sort_ja": "たき",
       "emoji": "💦",
       "category": "waters_liquids",
       "phase": "E1"
@@ -789,6 +827,7 @@
       "name_fr": "Marais",
       "name_pt": "Pântano",
       "name_ja": "沼地",
+      "sort_ja": "ぬまち",
       "emoji": "🐊",
       "category": "waters_liquids",
       "phase": "E1"
@@ -805,6 +844,7 @@
       "name_fr": "Énergie",
       "name_pt": "Energia",
       "name_ja": "エネルギー",
+      "sort_ja": "えねるぎい",
       "emoji": "⚡",
       "category": "science_physics",
       "phase": "E1",
@@ -822,6 +862,7 @@
       "name_fr": "Soleil",
       "name_pt": "Sol",
       "name_ja": "太陽",
+      "sort_ja": "たいよう",
       "emoji": "☀️",
       "category": "cosmos_space",
       "phase": "E1"
@@ -838,6 +879,7 @@
       "name_fr": "Métal",
       "name_pt": "Metal",
       "name_ja": "金属",
+      "sort_ja": "きんぞく",
       "emoji": "🔩",
       "category": "materials_building",
       "phase": "E2"
@@ -854,6 +896,7 @@
       "name_fr": "Verre",
       "name_pt": "Vidro",
       "name_ja": "ガラス",
+      "sort_ja": "がらす",
       "emoji": "🪟",
       "category": "materials_building",
       "phase": "E2"
@@ -870,6 +913,7 @@
       "name_fr": "Brique",
       "name_pt": "Tijolo",
       "name_ja": "レンガ",
+      "sort_ja": "れんが",
       "emoji": "🟥",
       "category": "materials_building",
       "phase": "E2"
@@ -886,6 +930,7 @@
       "name_fr": "Électricité",
       "name_pt": "Eletricidade",
       "name_ja": "電気",
+      "sort_ja": "でんき",
       "emoji": "🔌",
       "category": "electronics_digital",
       "phase": "E3"
@@ -902,6 +947,7 @@
       "name_fr": "Vie",
       "name_pt": "Vida",
       "name_ja": "生命",
+      "sort_ja": "せいめい",
       "emoji": "🧬",
       "category": "micro_organisms",
       "phase": "E2",
@@ -919,6 +965,7 @@
       "name_fr": "Bactéries",
       "name_pt": "Bactérias",
       "name_ja": "細菌",
+      "sort_ja": "さいきん",
       "emoji": "🦠",
       "category": "micro_organisms",
       "phase": "E2"
@@ -935,6 +982,7 @@
       "name_fr": "Plancton",
       "name_pt": "Plâncton",
       "name_ja": "プランクトン",
+      "sort_ja": "ぷらんくとん",
       "emoji": "🦐",
       "category": "micro_organisms",
       "phase": "E2"
@@ -951,6 +999,7 @@
       "name_fr": "Ver",
       "name_pt": "Minhoca",
       "name_ja": "ミミズ",
+      "sort_ja": "みみず",
       "emoji": "🪱",
       "category": "micro_organisms",
       "phase": "E2"
@@ -967,6 +1016,7 @@
       "name_fr": "Algue",
       "name_pt": "Alga",
       "name_ja": "藻",
+      "sort_ja": "も",
       "emoji": "🟢",
       "category": "botany_plants",
       "phase": "E2"
@@ -983,6 +1033,7 @@
       "name_fr": "Plante",
       "name_pt": "Planta",
       "name_ja": "植物",
+      "sort_ja": "しょくぶつ",
       "emoji": "🌱",
       "category": "botany_plants",
       "phase": "E2"
@@ -999,6 +1050,7 @@
       "name_fr": "Herbe",
       "name_pt": "Grama",
       "name_ja": "草",
+      "sort_ja": "くさ",
       "emoji": "🌿",
       "category": "botany_plants",
       "phase": "E2"
@@ -1015,6 +1067,7 @@
       "name_fr": "Arbre",
       "name_pt": "Árvore",
       "name_ja": "木",
+      "sort_ja": "き",
       "emoji": "🌳",
       "category": "botany_plants",
       "phase": "E2"
@@ -1031,6 +1084,7 @@
       "name_fr": "Fleur",
       "name_pt": "Flor",
       "name_ja": "花",
+      "sort_ja": "はな",
       "emoji": "🌸",
       "category": "botany_plants",
       "phase": "E2"
@@ -1047,6 +1101,7 @@
       "name_fr": "Mousse",
       "name_pt": "Musgo",
       "name_ja": "コケ",
+      "sort_ja": "こけ",
       "emoji": "🟩",
       "category": "botany_plants",
       "phase": "E2"
@@ -1063,6 +1118,7 @@
       "name_fr": "Cactus",
       "name_pt": "Cacto",
       "name_ja": "サボテン",
+      "sort_ja": "さぼてん",
       "emoji": "🌵",
       "category": "botany_plants",
       "phase": "E2"
@@ -1079,6 +1135,7 @@
       "name_fr": "Poisson",
       "name_pt": "Peixe",
       "name_ja": "魚",
+      "sort_ja": "さかな",
       "emoji": "🐟",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1095,6 +1152,7 @@
       "name_fr": "Froid",
       "name_pt": "Frio",
       "name_ja": "寒さ",
+      "sort_ja": "さむさ",
       "emoji": "🥶",
       "category": "science_physics",
       "phase": "E1"
@@ -1111,6 +1169,7 @@
       "name_fr": "Temps",
       "name_pt": "Tempo",
       "name_ja": "時間",
+      "sort_ja": "じかん",
       "emoji": "🕰️",
       "category": "science_physics",
       "phase": "E2",
@@ -1129,6 +1188,7 @@
       "name_fr": "Fossile",
       "name_pt": "Fóssil",
       "name_ja": "化石",
+      "sort_ja": "かせき",
       "emoji": "🦕",
       "category": "rocks_minerals",
       "phase": "E2"
@@ -1145,6 +1205,7 @@
       "name_fr": "Charbon",
       "name_pt": "Carvão",
       "name_ja": "石炭",
+      "sort_ja": "せきたん",
       "emoji": "⚫",
       "category": "rocks_minerals",
       "phase": "E2"
@@ -1161,6 +1222,7 @@
       "name_fr": "Pétrole",
       "name_pt": "Petróleo",
       "name_ja": "石油",
+      "sort_ja": "せきゆ",
       "emoji": "🛢️",
       "category": "waters_liquids",
       "phase": "E2"
@@ -1177,6 +1239,7 @@
       "name_fr": "Amibe",
       "name_pt": "Ameba",
       "name_ja": "アメーバ",
+      "sort_ja": "あめえば",
       "emoji": "🧫",
       "category": "micro_organisms",
       "phase": "E2"
@@ -1193,6 +1256,7 @@
       "name_fr": "Graine",
       "name_pt": "Semente",
       "name_ja": "種",
+      "sort_ja": "たね",
       "emoji": "🌰",
       "category": "botany_plants",
       "phase": "E2"
@@ -1209,6 +1273,7 @@
       "name_fr": "Fougère",
       "name_pt": "Samambaia",
       "name_ja": "シダ",
+      "sort_ja": "しだ",
       "emoji": "🍃",
       "category": "botany_plants",
       "phase": "E2"
@@ -1225,6 +1290,7 @@
       "name_fr": "Roseau",
       "name_pt": "Junco",
       "name_ja": "葦",
+      "sort_ja": "あし",
       "emoji": "🎋",
       "category": "botany_plants",
       "phase": "E2"
@@ -1241,6 +1307,7 @@
       "name_fr": "Palmier",
       "name_pt": "Palmeira",
       "name_ja": "ヤシ",
+      "sort_ja": "やし",
       "emoji": "🌴",
       "category": "botany_plants",
       "phase": "E2"
@@ -1257,6 +1324,7 @@
       "name_fr": "Champignon",
       "name_pt": "Cogumelo",
       "name_ja": "キノコ",
+      "sort_ja": "きのこ",
       "emoji": "🍄",
       "category": "botany_plants",
       "phase": "E2"
@@ -1273,6 +1341,7 @@
       "name_fr": "Lierre",
       "name_pt": "Hera",
       "name_ja": "ツタ",
+      "sort_ja": "つた",
       "emoji": "🪴",
       "category": "botany_plants",
       "phase": "E2"
@@ -1289,6 +1358,7 @@
       "name_fr": "Fruit",
       "name_pt": "Fruta",
       "name_ja": "果実",
+      "sort_ja": "かじつ",
       "emoji": "🍎",
       "category": "botany_plants",
       "phase": "E2"
@@ -1305,6 +1375,7 @@
       "name_fr": "Blé",
       "name_pt": "Trigo",
       "name_ja": "小麦",
+      "sort_ja": "こむぎ",
       "emoji": "🌾",
       "category": "botany_plants",
       "phase": "E2"
@@ -1321,6 +1392,7 @@
       "name_fr": "Coton",
       "name_pt": "Algodão",
       "name_ja": "綿",
+      "sort_ja": "わた",
       "emoji": "🌼",
       "category": "botany_plants",
       "phase": "E2"
@@ -1337,6 +1409,7 @@
       "name_fr": "Légume",
       "name_pt": "Legume",
       "name_ja": "野菜",
+      "sort_ja": "やさい",
       "emoji": "🥕",
       "category": "botany_plants",
       "phase": "E2"
@@ -1353,6 +1426,7 @@
       "name_fr": "Jungle",
       "name_pt": "Selva",
       "name_ja": "ジャングル",
+      "sort_ja": "じゃんぐる",
       "emoji": "🦜",
       "category": "landforms_geography",
       "phase": "E2"
@@ -1369,6 +1443,7 @@
       "name_fr": "Insecte",
       "name_pt": "Inseto",
       "name_ja": "昆虫",
+      "sort_ja": "こんちゅう",
       "emoji": "🐞",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1385,6 +1460,7 @@
       "name_fr": "Abeille",
       "name_pt": "Abelha",
       "name_ja": "ミツバチ",
+      "sort_ja": "みつばち",
       "emoji": "🐝",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1401,6 +1477,7 @@
       "name_fr": "Papillon",
       "name_pt": "Borboleta",
       "name_ja": "チョウ",
+      "sort_ja": "ちょう",
       "emoji": "🦋",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1417,6 +1494,7 @@
       "name_fr": "Araignée",
       "name_pt": "Aranha",
       "name_ja": "クモ",
+      "sort_ja": "くも",
       "emoji": "🕷️",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1433,6 +1511,7 @@
       "name_fr": "Serpent",
       "name_pt": "Cobra",
       "name_ja": "ヘビ",
+      "sort_ja": "へび",
       "emoji": "🐍",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1449,6 +1528,7 @@
       "name_fr": "Lézard",
       "name_pt": "Lagarto",
       "name_ja": "トカゲ",
+      "sort_ja": "とかげ",
       "emoji": "🦎",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1465,6 +1545,7 @@
       "name_fr": "Tortue",
       "name_pt": "Tartaruga",
       "name_ja": "カメ",
+      "sort_ja": "かめ",
       "emoji": "🐢",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1481,6 +1562,7 @@
       "name_fr": "Grenouille",
       "name_pt": "Sapo",
       "name_ja": "カエル",
+      "sort_ja": "かえる",
       "emoji": "🐸",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1497,6 +1579,7 @@
       "name_fr": "Oiseau",
       "name_pt": "Pássaro",
       "name_ja": "鳥",
+      "sort_ja": "とり",
       "emoji": "🐦",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1513,6 +1596,7 @@
       "name_fr": "Bête sauvage",
       "name_pt": "Fera",
       "name_ja": "野獣",
+      "sort_ja": "やじゅう",
       "emoji": "🐾",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1529,6 +1613,7 @@
       "name_fr": "Singe",
       "name_pt": "Macaco",
       "name_ja": "サル",
+      "sort_ja": "さる",
       "emoji": "🐒",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1545,6 +1630,7 @@
       "name_fr": "Dinosaure",
       "name_pt": "Dinossauro",
       "name_ja": "恐竜",
+      "sort_ja": "きょうりゅう",
       "emoji": "🦖",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1561,6 +1647,7 @@
       "name_fr": "Baleine",
       "name_pt": "Baleia",
       "name_ja": "クジラ",
+      "sort_ja": "くじら",
       "emoji": "🐋",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1577,6 +1664,7 @@
       "name_fr": "Requin",
       "name_pt": "Tubarão",
       "name_ja": "サメ",
+      "sort_ja": "さめ",
       "emoji": "🦈",
       "category": "zoology_animals",
       "phase": "E2"
@@ -1593,6 +1681,7 @@
       "name_fr": "Animal domestique",
       "name_pt": "Animal doméstico",
       "name_ja": "家畜",
+      "sort_ja": "かちく",
       "emoji": "🐐",
       "category": "zoology_animals",
       "phase": "E3"
@@ -1609,6 +1698,7 @@
       "name_fr": "Œuf",
       "name_pt": "Ovo",
       "name_ja": "卵",
+      "sort_ja": "たまご",
       "emoji": "🥚",
       "category": "organic_materials",
       "phase": "E2"
@@ -1625,6 +1715,7 @@
       "name_fr": "Coquillage",
       "name_pt": "Concha",
       "name_ja": "貝殻",
+      "sort_ja": "かいがら",
       "emoji": "🐚",
       "category": "organic_materials",
       "phase": "E2"
@@ -1641,6 +1732,7 @@
       "name_fr": "Sang",
       "name_pt": "Sangue",
       "name_ja": "血",
+      "sort_ja": "ち",
       "emoji": "🩸",
       "category": "organic_materials",
       "phase": "E2"
@@ -1657,6 +1749,7 @@
       "name_fr": "Lait",
       "name_pt": "Leite",
       "name_ja": "牛乳",
+      "sort_ja": "ぎゅうにゅう",
       "emoji": "🥛",
       "category": "organic_materials",
       "phase": "E3"
@@ -1673,6 +1766,7 @@
       "name_fr": "Os",
       "name_pt": "Osso",
       "name_ja": "骨",
+      "sort_ja": "ほね",
       "emoji": "🦴",
       "category": "organic_materials",
       "phase": "E2"
@@ -1689,6 +1783,7 @@
       "name_fr": "Plume",
       "name_pt": "Pena",
       "name_ja": "羽根",
+      "sort_ja": "はね",
       "emoji": "🪶",
       "category": "organic_materials",
       "phase": "E2"
@@ -1705,6 +1800,7 @@
       "name_fr": "Miel",
       "name_pt": "Mel",
       "name_ja": "はちみつ",
+      "sort_ja": "はちみつ",
       "emoji": "🍯",
       "category": "organic_materials",
       "phase": "E2"
@@ -1721,6 +1817,7 @@
       "name_fr": "Perle",
       "name_pt": "Pérola",
       "name_ja": "真珠",
+      "sort_ja": "しんじゅ",
       "emoji": "🦪",
       "category": "organic_materials",
       "phase": "E2"
@@ -1737,6 +1834,7 @@
       "name_fr": "Engrais",
       "name_pt": "Adubo",
       "name_ja": "肥料",
+      "sort_ja": "ひりょう",
       "emoji": "💩",
       "category": "organic_materials",
       "phase": "E2"
@@ -1753,6 +1851,7 @@
       "name_fr": "Humain",
       "name_pt": "Humano",
       "name_ja": "人間",
+      "sort_ja": "にんげん",
       "emoji": "🧍",
       "category": "humanity_base",
       "phase": "E2",
@@ -1770,6 +1869,7 @@
       "name_fr": "Famille",
       "name_pt": "Família",
       "name_ja": "家族",
+      "sort_ja": "かぞく",
       "emoji": "👨‍👩‍👧",
       "category": "humanity_base",
       "phase": "E3"
@@ -1786,6 +1886,7 @@
       "name_fr": "Enfant",
       "name_pt": "Criança",
       "name_ja": "子ども",
+      "sort_ja": "こども",
       "emoji": "🧒",
       "category": "humanity_base",
       "phase": "E3"
@@ -1802,6 +1903,7 @@
       "name_fr": "Golem",
       "name_pt": "Golem",
       "name_ja": "ゴーレム",
+      "sort_ja": "ごうれむ",
       "emoji": "🗿",
       "category": "supernatural_magic",
       "phase": "E2"
@@ -1818,6 +1920,7 @@
       "name_fr": "Vin",
       "name_pt": "Vinho",
       "name_ja": "ワイン",
+      "sort_ja": "わいん",
       "emoji": "🍷",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -1834,6 +1937,7 @@
       "name_fr": "Fromage",
       "name_pt": "Queijo",
       "name_ja": "チーズ",
+      "sort_ja": "ちいず",
       "emoji": "🧀",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -1850,6 +1954,7 @@
       "name_fr": "Bois",
       "name_pt": "Madeira",
       "name_ja": "木材",
+      "sort_ja": "もくざい",
       "emoji": "🪵",
       "category": "materials_building",
       "phase": "E3"
@@ -1866,6 +1971,7 @@
       "name_fr": "Papier",
       "name_pt": "Papel",
       "name_ja": "紙",
+      "sort_ja": "かみ",
       "emoji": "📜",
       "category": "materials_building",
       "phase": "E3"
@@ -1882,6 +1988,7 @@
       "name_fr": "Fil",
       "name_pt": "Linha",
       "name_ja": "糸",
+      "sort_ja": "いと",
       "emoji": "🧵",
       "category": "materials_building",
       "phase": "E3"
@@ -1898,6 +2005,7 @@
       "name_fr": "Tissu",
       "name_pt": "Tecido",
       "name_ja": "布",
+      "sort_ja": "ぬの",
       "emoji": "🧣",
       "category": "materials_building",
       "phase": "E3"
@@ -1914,6 +2022,7 @@
       "name_fr": "Corde",
       "name_pt": "Corda",
       "name_ja": "ロープ",
+      "sort_ja": "ろうぷ",
       "emoji": "🪢",
       "category": "materials_building",
       "phase": "E3"
@@ -1930,6 +2039,7 @@
       "name_fr": "Ciment",
       "name_pt": "Cimento",
       "name_ja": "セメント",
+      "sort_ja": "せめんと",
       "emoji": "🪣",
       "category": "materials_building",
       "phase": "E3"
@@ -1946,6 +2056,7 @@
       "name_fr": "Béton",
       "name_pt": "Concreto",
       "name_ja": "コンクリート",
+      "sort_ja": "こんくりいと",
       "emoji": "🏗️",
       "category": "materials_building",
       "phase": "E3"
@@ -1962,6 +2073,7 @@
       "name_fr": "Poterie",
       "name_pt": "Cerâmica",
       "name_ja": "陶器",
+      "sort_ja": "とうき",
       "emoji": "🏺",
       "category": "materials_building",
       "phase": "E3"
@@ -1978,6 +2090,7 @@
       "name_fr": "Minerai",
       "name_pt": "Minério",
       "name_ja": "鉱石",
+      "sort_ja": "こうせき",
       "emoji": "🪨✨",
       "category": "rocks_minerals",
       "phase": "E3"
@@ -1994,6 +2107,7 @@
       "name_fr": "Or",
       "name_pt": "Ouro",
       "name_ja": "金",
+      "sort_ja": "きん",
       "emoji": "🪙",
       "category": "rocks_minerals",
       "phase": "E3"
@@ -2010,6 +2124,7 @@
       "name_fr": "Sel",
       "name_pt": "Sal",
       "name_ja": "塩",
+      "sort_ja": "しお",
       "emoji": "🧂",
       "category": "rocks_minerals",
       "phase": "E3"
@@ -2026,6 +2141,7 @@
       "name_fr": "Cendre",
       "name_pt": "Cinza",
       "name_ja": "灰",
+      "sort_ja": "はい",
       "emoji": "⚱️",
       "category": "rocks_minerals",
       "phase": "E3"
@@ -2042,6 +2158,7 @@
       "name_fr": "Outil",
       "name_pt": "Ferramenta",
       "name_ja": "道具",
+      "sort_ja": "どうぐ",
       "emoji": "🛠️",
       "category": "tools_machines",
       "phase": "E3",
@@ -2059,6 +2176,7 @@
       "name_fr": "Marteau",
       "name_pt": "Martelo",
       "name_ja": "ハンマー",
+      "sort_ja": "はんまあ",
       "emoji": "🔨",
       "category": "tools_machines",
       "phase": "E3"
@@ -2075,6 +2193,7 @@
       "name_fr": "Hache",
       "name_pt": "Machado",
       "name_ja": "斧",
+      "sort_ja": "おの",
       "emoji": "🪓",
       "category": "tools_machines",
       "phase": "E3"
@@ -2091,6 +2210,7 @@
       "name_fr": "Couteau",
       "name_pt": "Faca",
       "name_ja": "ナイフ",
+      "sort_ja": "ないふ",
       "emoji": "🔪",
       "category": "tools_machines",
       "phase": "E3"
@@ -2107,6 +2227,7 @@
       "name_fr": "Lance",
       "name_pt": "Lança",
       "name_ja": "槍",
+      "sort_ja": "やり",
       "emoji": "🔱",
       "category": "tools_machines",
       "phase": "E3"
@@ -2123,6 +2244,7 @@
       "name_fr": "Arc",
       "name_pt": "Arco",
       "name_ja": "弓",
+      "sort_ja": "ゆみ",
       "emoji": "🏹",
       "category": "tools_machines",
       "phase": "E3"
@@ -2139,6 +2261,7 @@
       "name_fr": "Charrue",
       "name_pt": "Arado",
       "name_ja": "鋤",
+      "sort_ja": "すき",
       "emoji": "🐂",
       "category": "tools_machines",
       "phase": "E3"
@@ -2155,6 +2278,7 @@
       "name_fr": "Aiguille",
       "name_pt": "Agulha",
       "name_ja": "針",
+      "sort_ja": "はり",
       "emoji": "🪡",
       "category": "tools_machines",
       "phase": "E3"
@@ -2171,6 +2295,7 @@
       "name_fr": "Canne à pêche",
       "name_pt": "Vara de pescar",
       "name_ja": "釣り竿",
+      "sort_ja": "つりざお",
       "emoji": "🎣",
       "category": "tools_machines",
       "phase": "E3"
@@ -2187,6 +2312,7 @@
       "name_fr": "Torche",
       "name_pt": "Tocha",
       "name_ja": "たいまつ",
+      "sort_ja": "たいまつ",
       "emoji": "🔦",
       "category": "tools_machines",
       "phase": "E3"
@@ -2203,6 +2329,7 @@
       "name_fr": "Four",
       "name_pt": "Forno",
       "name_ja": "かまど",
+      "sort_ja": "かまど",
       "emoji": "🍞🔥",
       "category": "tools_machines",
       "phase": "E3"
@@ -2219,6 +2346,7 @@
       "name_fr": "Hutte",
       "name_pt": "Cabana",
       "name_ja": "小屋",
+      "sort_ja": "こや",
       "emoji": "🛖",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2235,6 +2363,7 @@
       "name_fr": "Maison",
       "name_pt": "Casa",
       "name_ja": "家",
+      "sort_ja": "いえ",
       "emoji": "🏠",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2251,6 +2380,7 @@
       "name_fr": "Muraille",
       "name_pt": "Muralha",
       "name_ja": "城壁",
+      "sort_ja": "じょうへき",
       "emoji": "🧱",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2267,6 +2397,7 @@
       "name_fr": "Champ",
       "name_pt": "Campo",
       "name_ja": "畑",
+      "sort_ja": "はたけ",
       "emoji": "🌻",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2283,6 +2414,7 @@
       "name_fr": "Ferme",
       "name_pt": "Fazenda",
       "name_ja": "農場",
+      "sort_ja": "のうじょう",
       "emoji": "🏡",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2299,6 +2431,7 @@
       "name_fr": "Étable",
       "name_pt": "Celeiro",
       "name_ja": "家畜小屋",
+      "sort_ja": "かちくごや",
       "emoji": "🏠🐄",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2315,6 +2448,7 @@
       "name_fr": "Puits",
       "name_pt": "Poço",
       "name_ja": "井戸",
+      "sort_ja": "いど",
       "emoji": "🪣💧",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2331,6 +2465,7 @@
       "name_fr": "Feu de camp",
       "name_pt": "Fogueira",
       "name_ja": "たき火",
+      "sort_ja": "たきび",
       "emoji": "🏕️",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2347,6 +2482,7 @@
       "name_fr": "Pont",
       "name_pt": "Ponte",
       "name_ja": "橋",
+      "sort_ja": "はし",
       "emoji": "🌉",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2363,6 +2499,7 @@
       "name_fr": "Clôture",
       "name_pt": "Cerca",
       "name_ja": "柵",
+      "sort_ja": "さく",
       "emoji": "🚧",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2379,6 +2516,7 @@
       "name_fr": "Grotte",
       "name_pt": "Caverna",
       "name_ja": "洞窟",
+      "sort_ja": "どうくつ",
       "emoji": "🕳️",
       "category": "landforms_geography",
       "phase": "E3"
@@ -2395,6 +2533,7 @@
       "name_fr": "Loup",
       "name_pt": "Lobo",
       "name_ja": "オオカミ",
+      "sort_ja": "おおかみ",
       "emoji": "🐺",
       "category": "zoology_animals",
       "phase": "E3"
@@ -2411,6 +2550,7 @@
       "name_fr": "Chien",
       "name_pt": "Cachorro",
       "name_ja": "イヌ",
+      "sort_ja": "いぬ",
       "emoji": "🐕",
       "category": "zoology_animals",
       "phase": "E3"
@@ -2427,6 +2567,7 @@
       "name_fr": "Vache",
       "name_pt": "Vaca",
       "name_ja": "ウシ",
+      "sort_ja": "うし",
       "emoji": "🐄",
       "category": "zoology_animals",
       "phase": "E3"
@@ -2443,6 +2584,7 @@
       "name_fr": "Mouton",
       "name_pt": "Ovelha",
       "name_ja": "ヒツジ",
+      "sort_ja": "ひつじ",
       "emoji": "🐑",
       "category": "zoology_animals",
       "phase": "E3"
@@ -2459,6 +2601,7 @@
       "name_fr": "Cheval",
       "name_pt": "Cavalo",
       "name_ja": "ウマ",
+      "sort_ja": "うま",
       "emoji": "🐎",
       "category": "zoology_animals",
       "phase": "E3"
@@ -2475,6 +2618,7 @@
       "name_fr": "Poule",
       "name_pt": "Galinha",
       "name_ja": "ニワトリ",
+      "sort_ja": "にわとり",
       "emoji": "🐔",
       "category": "zoology_animals",
       "phase": "E3"
@@ -2491,6 +2635,7 @@
       "name_fr": "Cochon",
       "name_pt": "Porco",
       "name_ja": "ブタ",
+      "sort_ja": "ぶた",
       "emoji": "🐖",
       "category": "zoology_animals",
       "phase": "E3"
@@ -2507,6 +2652,7 @@
       "name_fr": "Viande",
       "name_pt": "Carne",
       "name_ja": "肉",
+      "sort_ja": "にく",
       "emoji": "🥩",
       "category": "organic_materials",
       "phase": "E3"
@@ -2523,6 +2669,7 @@
       "name_fr": "Laine",
       "name_pt": "Lã",
       "name_ja": "羊毛",
+      "sort_ja": "ようもう",
       "emoji": "🧶",
       "category": "organic_materials",
       "phase": "E3"
@@ -2539,6 +2686,7 @@
       "name_fr": "Cuir",
       "name_pt": "Couro",
       "name_ja": "革",
+      "sort_ja": "かわ",
       "emoji": "🥾",
       "category": "organic_materials",
       "phase": "E3"
@@ -2555,6 +2703,7 @@
       "name_fr": "Cire",
       "name_pt": "Cera",
       "name_ja": "ろう",
+      "sort_ja": "ろう",
       "emoji": "🐝🕯️",
       "category": "organic_materials",
       "phase": "E3"
@@ -2571,6 +2720,7 @@
       "name_fr": "Paysan",
       "name_pt": "Agricultor",
       "name_ja": "農民",
+      "sort_ja": "のうみん",
       "emoji": "🧑‍🌾",
       "category": "professions_skills",
       "phase": "E3"
@@ -2587,6 +2737,7 @@
       "name_fr": "Chasseur",
       "name_pt": "Caçador",
       "name_ja": "狩人",
+      "sort_ja": "かりゅうど",
       "emoji": "🦌",
       "category": "professions_skills",
       "phase": "E3"
@@ -2603,6 +2754,7 @@
       "name_fr": "Pêcheur",
       "name_pt": "Pescador",
       "name_ja": "漁師",
+      "sort_ja": "りょうし",
       "emoji": "🚣",
       "category": "professions_skills",
       "phase": "E3"
@@ -2619,6 +2771,7 @@
       "name_fr": "Forgeron",
       "name_pt": "Ferreiro",
       "name_ja": "鍛冶屋",
+      "sort_ja": "かじや",
       "emoji": "⚒️",
       "category": "professions_skills",
       "phase": "E3"
@@ -2635,6 +2788,7 @@
       "name_fr": "Charpentier",
       "name_pt": "Carpinteiro",
       "name_ja": "大工",
+      "sort_ja": "だいく",
       "emoji": "🪚",
       "category": "professions_skills",
       "phase": "E3"
@@ -2651,6 +2805,7 @@
       "name_fr": "Berger",
       "name_pt": "Pastor",
       "name_ja": "羊飼い",
+      "sort_ja": "ひつじかい",
       "emoji": "🐏",
       "category": "professions_skills",
       "phase": "E3"
@@ -2667,6 +2822,7 @@
       "name_fr": "Mineur",
       "name_pt": "Mineiro",
       "name_ja": "鉱夫",
+      "sort_ja": "こうふ",
       "emoji": "⛏️",
       "category": "professions_skills",
       "phase": "E3"
@@ -2683,6 +2839,7 @@
       "name_fr": "Maçon",
       "name_pt": "Pedreiro",
       "name_ja": "石工",
+      "sort_ja": "いしく",
       "emoji": "👷",
       "category": "professions_skills",
       "phase": "E3"
@@ -2699,6 +2856,7 @@
       "name_fr": "Tailleur",
       "name_pt": "Alfaiate",
       "name_ja": "仕立て屋",
+      "sort_ja": "したてや",
       "emoji": "✂️",
       "category": "professions_skills",
       "phase": "E3"
@@ -2715,6 +2873,7 @@
       "name_fr": "Farine",
       "name_pt": "Farinha",
       "name_ja": "小麦粉",
+      "sort_ja": "こむぎこ",
       "emoji": "🫙",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -2731,6 +2890,7 @@
       "name_fr": "Pâte",
       "name_pt": "Massa",
       "name_ja": "生地",
+      "sort_ja": "きじ",
       "emoji": "🥟",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -2747,6 +2907,7 @@
       "name_fr": "Pain",
       "name_pt": "Pão",
       "name_ja": "パン",
+      "sort_ja": "ぱん",
       "emoji": "🍞",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -2763,6 +2924,7 @@
       "name_fr": "Kebab",
       "name_pt": "Kebab",
       "name_ja": "ケバブ",
+      "sort_ja": "けばぶ",
       "emoji": "🍢",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -2779,6 +2941,7 @@
       "name_fr": "Soupe",
       "name_pt": "Sopa",
       "name_ja": "スープ",
+      "sort_ja": "すうぷ",
       "emoji": "🥣",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -2795,6 +2958,7 @@
       "name_fr": "Yaourt",
       "name_pt": "Iogurte",
       "name_ja": "ヨーグルト",
+      "sort_ja": "よおぐると",
       "emoji": "🥄",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -2811,6 +2975,7 @@
       "name_fr": "Village",
       "name_pt": "Aldeia",
       "name_ja": "村",
+      "sort_ja": "むら",
       "emoji": "🏘️",
       "category": "society_history",
       "phase": "E3"
@@ -2827,6 +2992,7 @@
       "name_fr": "Vêtements",
       "name_pt": "Roupa",
       "name_ja": "衣服",
+      "sort_ja": "いふく",
       "emoji": "👕",
       "category": "arts_leisure",
       "phase": "E3"
@@ -2843,6 +3009,7 @@
       "name_fr": "Roue",
       "name_pt": "Roda",
       "name_ja": "車輪",
+      "sort_ja": "しゃりん",
       "emoji": "🛞",
       "category": "transportation",
       "phase": "E3"
@@ -2859,6 +3026,7 @@
       "name_fr": "Charrette",
       "name_pt": "Carroça",
       "name_ja": "荷車",
+      "sort_ja": "にぐるま",
       "emoji": "🐎🛞",
       "category": "transportation",
       "phase": "E3"
@@ -2875,6 +3043,7 @@
       "name_fr": "Radeau",
       "name_pt": "Jangada",
       "name_ja": "いかだ",
+      "sort_ja": "いかだ",
       "emoji": "🪵🌊",
       "category": "transportation",
       "phase": "E3"
@@ -2891,6 +3060,7 @@
       "name_fr": "Barque",
       "name_pt": "Barco",
       "name_ja": "小舟",
+      "sort_ja": "こぶね",
       "emoji": "🛶",
       "category": "transportation",
       "phase": "E3"
@@ -2907,6 +3077,7 @@
       "name_fr": "Navire",
       "name_pt": "Navio",
       "name_ja": "船",
+      "sort_ja": "ふね",
       "emoji": "🚢",
       "category": "transportation",
       "phase": "E3"
@@ -2923,6 +3094,7 @@
       "name_fr": "Traîneau",
       "name_pt": "Trenó",
       "name_ja": "そり",
+      "sort_ja": "そり",
       "emoji": "🛷",
       "category": "transportation",
       "phase": "E3"
@@ -2939,6 +3111,7 @@
       "name_fr": "Route",
       "name_pt": "Estrada",
       "name_ja": "道",
+      "sort_ja": "みち",
       "emoji": "🛣️",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2955,6 +3128,7 @@
       "name_fr": "Ville",
       "name_pt": "Cidade",
       "name_ja": "都市",
+      "sort_ja": "とし",
       "emoji": "🏙️",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2971,6 +3145,7 @@
       "name_fr": "Château fort",
       "name_pt": "Castelo",
       "name_ja": "城",
+      "sort_ja": "しろ",
       "emoji": "🏰",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -2987,6 +3162,7 @@
       "name_fr": "Tour",
       "name_pt": "Torre",
       "name_ja": "塔",
+      "sort_ja": "とう",
       "emoji": "🗼",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -3003,6 +3179,7 @@
       "name_fr": "Temple",
       "name_pt": "Templo",
       "name_ja": "神殿",
+      "sort_ja": "しんでん",
       "emoji": "🛕",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -3019,6 +3196,7 @@
       "name_fr": "Marché",
       "name_pt": "Mercado",
       "name_ja": "市場",
+      "sort_ja": "いちば",
       "emoji": "🛒",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -3035,6 +3213,7 @@
       "name_fr": "Port",
       "name_pt": "Porto",
       "name_ja": "港",
+      "sort_ja": "みなと",
       "emoji": "⚓",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -3051,6 +3230,7 @@
       "name_fr": "Moulin",
       "name_pt": "Moinho",
       "name_ja": "風車小屋",
+      "sort_ja": "ふうしゃごや",
       "emoji": "⚙️🌾",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -3067,6 +3247,7 @@
       "name_fr": "Tente",
       "name_pt": "Barraca",
       "name_ja": "テント",
+      "sort_ja": "てんと",
       "emoji": "⛺",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -3083,6 +3264,7 @@
       "name_fr": "Écriture",
       "name_pt": "Escrita",
       "name_ja": "文字",
+      "sort_ja": "もじ",
       "emoji": "✍️",
       "category": "society_history",
       "phase": "E3"
@@ -3099,6 +3281,7 @@
       "name_fr": "Loi",
       "name_pt": "Lei",
       "name_ja": "法",
+      "sort_ja": "ほう",
       "emoji": "⚖️",
       "category": "society_history",
       "phase": "E3"
@@ -3115,6 +3298,7 @@
       "name_fr": "Argent",
       "name_pt": "Dinheiro",
       "name_ja": "お金",
+      "sort_ja": "おかね",
       "emoji": "💰",
       "category": "society_history",
       "phase": "E3"
@@ -3131,6 +3315,7 @@
       "name_fr": "Commerce",
       "name_pt": "Comércio",
       "name_ja": "交易",
+      "sort_ja": "こうえき",
       "emoji": "🤝",
       "category": "society_history",
       "phase": "E3"
@@ -3147,6 +3332,7 @@
       "name_fr": "Religion",
       "name_pt": "Religião",
       "name_ja": "宗教",
+      "sort_ja": "しゅうきょう",
       "emoji": "🙏",
       "category": "society_history",
       "phase": "E3"
@@ -3163,6 +3349,7 @@
       "name_fr": "Royaume",
       "name_pt": "Reino",
       "name_ja": "王国",
+      "sort_ja": "おうこく",
       "emoji": "🏯",
       "category": "society_history",
       "phase": "E3"
@@ -3179,6 +3366,7 @@
       "name_fr": "Guerre",
       "name_pt": "Guerra",
       "name_ja": "戦争",
+      "sort_ja": "せんそう",
       "emoji": "⚔️",
       "category": "society_history",
       "phase": "E3"
@@ -3195,6 +3383,7 @@
       "name_fr": "Armée",
       "name_pt": "Exército",
       "name_ja": "軍隊",
+      "sort_ja": "ぐんたい",
       "emoji": "🎖️",
       "category": "society_history",
       "phase": "E3"
@@ -3211,6 +3400,7 @@
       "name_fr": "Pyramide",
       "name_pt": "Pirâmide",
       "name_ja": "ピラミッド",
+      "sort_ja": "ぴらみっど",
       "emoji": "🔺🏜️",
       "category": "society_history",
       "phase": "E3"
@@ -3227,6 +3417,7 @@
       "name_fr": "Musique",
       "name_pt": "Música",
       "name_ja": "音楽",
+      "sort_ja": "おんがく",
       "emoji": "🎵",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3243,6 +3434,7 @@
       "name_fr": "Tambour",
       "name_pt": "Tambor",
       "name_ja": "太鼓",
+      "sort_ja": "たいこ",
       "emoji": "🥁",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3259,6 +3451,7 @@
       "name_fr": "Ney",
       "name_pt": "Ney",
       "name_ja": "ネイ",
+      "sort_ja": "ねい",
       "emoji": "🪈",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3275,6 +3468,7 @@
       "name_fr": "Livre",
       "name_pt": "Livro",
       "name_ja": "本",
+      "sort_ja": "ほん",
       "emoji": "📖",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3291,6 +3485,7 @@
       "name_fr": "Peinture",
       "name_pt": "Pintura",
       "name_ja": "絵画",
+      "sort_ja": "かいが",
       "emoji": "🖼️",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3307,6 +3502,7 @@
       "name_fr": "Conte",
       "name_pt": "Conto",
       "name_ja": "物語",
+      "sort_ja": "ものがたり",
       "emoji": "🗣️",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3323,6 +3519,7 @@
       "name_fr": "Danse",
       "name_pt": "Dança",
       "name_ja": "踊り",
+      "sort_ja": "おどり",
       "emoji": "💃",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3339,6 +3536,7 @@
       "name_fr": "Sport",
       "name_pt": "Esporte",
       "name_ja": "スポーツ",
+      "sort_ja": "すぽおつ",
       "emoji": "⚽",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3355,6 +3553,7 @@
       "name_fr": "Théâtre",
       "name_pt": "Teatro",
       "name_ja": "演劇",
+      "sort_ja": "えんげき",
       "emoji": "🎭",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3371,6 +3570,7 @@
       "name_fr": "Statue",
       "name_pt": "Estátua",
       "name_ja": "彫像",
+      "sort_ja": "ちょうぞう",
       "emoji": "🗽",
       "category": "arts_leisure",
       "phase": "E3"
@@ -3387,6 +3587,7 @@
       "name_fr": "Guerrier",
       "name_pt": "Guerreiro",
       "name_ja": "戦士",
+      "sort_ja": "せんし",
       "emoji": "🤺",
       "category": "professions_skills",
       "phase": "E3"
@@ -3403,6 +3604,7 @@
       "name_fr": "Soldat",
       "name_pt": "Soldado",
       "name_ja": "兵士",
+      "sort_ja": "へいし",
       "emoji": "💂",
       "category": "professions_skills",
       "phase": "E3"
@@ -3419,6 +3621,7 @@
       "name_fr": "Roi",
       "name_pt": "Rei",
       "name_ja": "王",
+      "sort_ja": "おう",
       "emoji": "👑",
       "category": "professions_skills",
       "phase": "E3"
@@ -3435,6 +3638,7 @@
       "name_fr": "Prêtre",
       "name_pt": "Sacerdote",
       "name_ja": "神官",
+      "sort_ja": "しんかん",
       "emoji": "📿",
       "category": "professions_skills",
       "phase": "E3"
@@ -3451,6 +3655,7 @@
       "name_fr": "Marchand",
       "name_pt": "Mercador",
       "name_ja": "商人",
+      "sort_ja": "しょうにん",
       "emoji": "🧑‍💼",
       "category": "professions_skills",
       "phase": "E3"
@@ -3467,6 +3672,7 @@
       "name_fr": "Marin",
       "name_pt": "Marinheiro",
       "name_ja": "船乗り",
+      "sort_ja": "ふなのり",
       "emoji": "🧑‍✈️",
       "category": "professions_skills",
       "phase": "E3"
@@ -3483,6 +3689,7 @@
       "name_fr": "Boulanger",
       "name_pt": "Padeiro",
       "name_ja": "パン職人",
+      "sort_ja": "ぱんしょくにん",
       "emoji": "🥐",
       "category": "professions_skills",
       "phase": "E3"
@@ -3499,6 +3706,7 @@
       "name_fr": "Cuisinier",
       "name_pt": "Cozinheiro",
       "name_ja": "料理人",
+      "sort_ja": "りょうりにん",
       "emoji": "🧑‍🍳",
       "category": "professions_skills",
       "phase": "E3"
@@ -3515,6 +3723,7 @@
       "name_fr": "Musicien",
       "name_pt": "Músico",
       "name_ja": "音楽家",
+      "sort_ja": "おんがくか",
       "emoji": "🧑‍🎤",
       "category": "professions_skills",
       "phase": "E3"
@@ -3531,6 +3740,7 @@
       "name_fr": "Peintre",
       "name_pt": "Pintor",
       "name_ja": "画家",
+      "sort_ja": "がか",
       "emoji": "🧑‍🎨",
       "category": "professions_skills",
       "phase": "E3"
@@ -3547,6 +3757,7 @@
       "name_fr": "Écrivain",
       "name_pt": "Escritor",
       "name_ja": "作家",
+      "sort_ja": "さっか",
       "emoji": "✒️",
       "category": "professions_skills",
       "phase": "E3"
@@ -3563,6 +3774,7 @@
       "name_fr": "Cadavre",
       "name_pt": "Cadáver",
       "name_ja": "亡骸",
+      "sort_ja": "なきがら",
       "emoji": "💀",
       "category": "humanity_base",
       "phase": "E3"
@@ -3579,6 +3791,7 @@
       "name_fr": "Alcool",
       "name_pt": "Álcool",
       "name_ja": "アルコール",
+      "sort_ja": "あるこおる",
       "emoji": "🍾",
       "category": "waters_liquids",
       "phase": "E3"
@@ -3595,6 +3808,7 @@
       "name_fr": "Bière",
       "name_pt": "Cerveja",
       "name_ja": "ビール",
+      "sort_ja": "びいる",
       "emoji": "🍺",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3611,6 +3825,7 @@
       "name_fr": "Beurre",
       "name_pt": "Manteiga",
       "name_ja": "バター",
+      "sort_ja": "ばたあ",
       "emoji": "🧈",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3627,6 +3842,7 @@
       "name_fr": "Gâteau",
       "name_pt": "Bolo",
       "name_ja": "ケーキ",
+      "sort_ja": "けえき",
       "emoji": "🎂",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3643,6 +3859,7 @@
       "name_fr": "Salade",
       "name_pt": "Salada",
       "name_ja": "サラダ",
+      "sort_ja": "さらだ",
       "emoji": "🥗",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3659,6 +3876,7 @@
       "name_fr": "Baklava",
       "name_pt": "Baklava",
       "name_ja": "バクラヴァ",
+      "sort_ja": "ばくらば",
       "emoji": "🥮",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3675,6 +3893,7 @@
       "name_fr": "Thé",
       "name_pt": "Chá",
       "name_ja": "お茶",
+      "sort_ja": "おちゃ",
       "emoji": "🍵",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3691,6 +3910,7 @@
       "name_fr": "Café",
       "name_pt": "Café",
       "name_ja": "コーヒー",
+      "sort_ja": "こおひい",
       "emoji": "☕",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3707,6 +3927,7 @@
       "name_fr": "Pilaf",
       "name_pt": "Pilaf",
       "name_ja": "ピラフ",
+      "sort_ja": "ぴらふ",
       "emoji": "🍚",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -3723,6 +3944,7 @@
       "name_fr": "Épée",
       "name_pt": "Espada",
       "name_ja": "剣",
+      "sort_ja": "けん",
       "emoji": "🗡️",
       "category": "tools_machines",
       "phase": "E3"
@@ -3739,6 +3961,7 @@
       "name_fr": "Bouclier",
       "name_pt": "Escudo",
       "name_ja": "盾",
+      "sort_ja": "たて",
       "emoji": "🛡️",
       "category": "tools_machines",
       "phase": "E3"
@@ -3755,6 +3978,7 @@
       "name_fr": "Armure",
       "name_pt": "Armadura",
       "name_ja": "鎧",
+      "sort_ja": "よろい",
       "emoji": "🪖",
       "category": "tools_machines",
       "phase": "E3"
@@ -3771,6 +3995,7 @@
       "name_fr": "Bougie",
       "name_pt": "Vela",
       "name_ja": "ろうそく",
+      "sort_ja": "ろうそく",
       "emoji": "🕯️",
       "category": "tools_machines",
       "phase": "E3"
@@ -3787,6 +4012,7 @@
       "name_fr": "Sablier",
       "name_pt": "Ampulheta",
       "name_ja": "砂時計",
+      "sort_ja": "すなどけい",
       "emoji": "⌛",
       "category": "tools_machines",
       "phase": "E3"
@@ -3803,6 +4029,7 @@
       "name_fr": "Plume d’écriture",
       "name_pt": "Pena de escrever",
       "name_ja": "ペン",
+      "sort_ja": "ぺん",
       "emoji": "🖊️",
       "category": "tools_machines",
       "phase": "E3"
@@ -3819,6 +4046,7 @@
       "name_fr": "Filet",
       "name_pt": "Rede",
       "name_ja": "網",
+      "sort_ja": "あみ",
       "emoji": "🕸️",
       "category": "tools_machines",
       "phase": "E3"
@@ -3835,6 +4063,7 @@
       "name_fr": "Encre",
       "name_pt": "Tinta",
       "name_ja": "インク",
+      "sort_ja": "いんく",
       "emoji": "🦑",
       "category": "materials_building",
       "phase": "E3"
@@ -3851,6 +4080,7 @@
       "name_fr": "Voile",
       "name_pt": "Vela de barco",
       "name_ja": "帆",
+      "sort_ja": "ほ",
       "emoji": "⛵",
       "category": "materials_building",
       "phase": "E3"
@@ -3867,6 +4097,7 @@
       "name_fr": "Marbre",
       "name_pt": "Mármore",
       "name_ja": "大理石",
+      "sort_ja": "だいりせき",
       "emoji": "🏛️",
       "category": "rocks_minerals",
       "phase": "E3"
@@ -3883,6 +4114,7 @@
       "name_fr": "Granit",
       "name_pt": "Granito",
       "name_ja": "花崗岩",
+      "sort_ja": "かこうがん",
       "emoji": "🪨⚪",
       "category": "rocks_minerals",
       "phase": "E1"
@@ -3899,6 +4131,7 @@
       "name_fr": "Chameau",
       "name_pt": "Camelo",
       "name_ja": "ラクダ",
+      "sort_ja": "らくだ",
       "emoji": "🐪",
       "category": "zoology_animals",
       "phase": "E3"
@@ -3915,6 +4148,7 @@
       "name_fr": "Chat",
       "name_pt": "Gato",
       "name_ja": "ネコ",
+      "sort_ja": "ねこ",
       "emoji": "🐈",
       "category": "zoology_animals",
       "phase": "E3"
@@ -3931,6 +4165,7 @@
       "name_fr": "Souris",
       "name_pt": "Rato",
       "name_ja": "ネズミ",
+      "sort_ja": "ねずみ",
       "emoji": "🐭",
       "category": "zoology_animals",
       "phase": "E3"
@@ -3947,6 +4182,7 @@
       "name_fr": "Raisin",
       "name_pt": "Uva",
       "name_ja": "ブドウ",
+      "sort_ja": "ぶどう",
       "emoji": "🍇",
       "category": "botany_plants",
       "phase": "E3"
@@ -3963,6 +4199,7 @@
       "name_fr": "Riz",
       "name_pt": "Arroz",
       "name_ja": "米",
+      "sort_ja": "こめ",
       "emoji": "🍙",
       "category": "botany_plants",
       "phase": "E3"
@@ -3979,6 +4216,7 @@
       "name_fr": "Acier",
       "name_pt": "Aço",
       "name_ja": "鋼",
+      "sort_ja": "はがね",
       "emoji": "⛓️",
       "category": "materials_building",
       "phase": "E3"
@@ -3995,6 +4233,7 @@
       "name_fr": "Plastique",
       "name_pt": "Plástico",
       "name_ja": "プラスチック",
+      "sort_ja": "ぷらすちっく",
       "emoji": "🧴",
       "category": "materials_building",
       "phase": "E3"
@@ -4011,6 +4250,7 @@
       "name_fr": "Caoutchouc",
       "name_pt": "Borracha",
       "name_ja": "ゴム",
+      "sort_ja": "ごむ",
       "emoji": "🧤",
       "category": "materials_building",
       "phase": "E3"
@@ -4027,6 +4267,7 @@
       "name_fr": "Fil métallique",
       "name_pt": "Fio",
       "name_ja": "針金",
+      "sort_ja": "はりがね",
       "emoji": "➰",
       "category": "materials_building",
       "phase": "E3"
@@ -4043,6 +4284,7 @@
       "name_fr": "Poudre à canon",
       "name_pt": "Pólvora",
       "name_ja": "火薬",
+      "sort_ja": "かやく",
       "emoji": "🧨",
       "category": "materials_building",
       "phase": "E3"
@@ -4059,6 +4301,7 @@
       "name_fr": "Explosion",
       "name_pt": "Explosão",
       "name_ja": "爆発",
+      "sort_ja": "ばくはつ",
       "emoji": "💥",
       "category": "science_physics",
       "phase": "E3"
@@ -4075,6 +4318,7 @@
       "name_fr": "Médicament",
       "name_pt": "Remédio",
       "name_ja": "薬",
+      "sort_ja": "くすり",
       "emoji": "💊",
       "category": "science_physics",
       "phase": "E3"
@@ -4091,6 +4335,7 @@
       "name_fr": "Virus",
       "name_pt": "Vírus",
       "name_ja": "ウイルス",
+      "sort_ja": "ういるす",
       "emoji": "☣️",
       "category": "micro_organisms",
       "phase": "E3"
@@ -4107,6 +4352,7 @@
       "name_fr": "Maladie",
       "name_pt": "Doença",
       "name_ja": "病気",
+      "sort_ja": "びょうき",
       "emoji": "🤒",
       "category": "humanity_base",
       "phase": "E3"
@@ -4123,6 +4369,7 @@
       "name_fr": "Moteur",
       "name_pt": "Motor",
       "name_ja": "エンジン",
+      "sort_ja": "えんじん",
       "emoji": "⚙️",
       "category": "tools_machines",
       "phase": "E3"
@@ -4139,6 +4386,7 @@
       "name_fr": "Machine à vapeur",
       "name_pt": "Máquina a vapor",
       "name_ja": "蒸気機関",
+      "sort_ja": "じょうききかん",
       "emoji": "♨️⚙️",
       "category": "tools_machines",
       "phase": "E3"
@@ -4155,6 +4403,7 @@
       "name_fr": "Chaudière",
       "name_pt": "Caldeira",
       "name_ja": "ボイラー",
+      "sort_ja": "ぼいらあ",
       "emoji": "🍲",
       "category": "tools_machines",
       "phase": "E3"
@@ -4171,6 +4420,7 @@
       "name_fr": "Horloge",
       "name_pt": "Relógio",
       "name_ja": "時計",
+      "sort_ja": "とけい",
       "emoji": "⏰",
       "category": "tools_machines",
       "phase": "E3"
@@ -4187,6 +4437,7 @@
       "name_fr": "Arme à feu",
       "name_pt": "Arma de fogo",
       "name_ja": "銃",
+      "sort_ja": "じゅう",
       "emoji": "🔫",
       "category": "tools_machines",
       "phase": "E3"
@@ -4203,6 +4454,7 @@
       "name_fr": "Canon",
       "name_pt": "Canhão",
       "name_ja": "大砲",
+      "sort_ja": "たいほう",
       "emoji": "💣",
       "category": "tools_machines",
       "phase": "E3"
@@ -4219,6 +4471,7 @@
       "name_fr": "Lentille",
       "name_pt": "Lente",
       "name_ja": "レンズ",
+      "sort_ja": "れんず",
       "emoji": "🔍",
       "category": "tools_machines",
       "phase": "E3"
@@ -4235,6 +4488,7 @@
       "name_fr": "Presse d’imprimerie",
       "name_pt": "Prensa",
       "name_ja": "印刷機",
+      "sort_ja": "いんさつき",
       "emoji": "🖨️",
       "category": "tools_machines",
       "phase": "E3"
@@ -4251,6 +4505,7 @@
       "name_fr": "Boussole",
       "name_pt": "Bússola",
       "name_ja": "羅針盤",
+      "sort_ja": "らしんばん",
       "emoji": "🧭",
       "category": "tools_machines",
       "phase": "E3"
@@ -4267,6 +4522,7 @@
       "name_fr": "Ampoule",
       "name_pt": "Lâmpada",
       "name_ja": "電球",
+      "sort_ja": "でんきゅう",
       "emoji": "💡",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4283,6 +4539,7 @@
       "name_fr": "Pile",
       "name_pt": "Pilha",
       "name_ja": "電池",
+      "sort_ja": "でんち",
       "emoji": "🔋",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4299,6 +4556,7 @@
       "name_fr": "Onde radio",
       "name_pt": "Onda de rádio",
       "name_ja": "電波",
+      "sort_ja": "でんぱ",
       "emoji": "📶",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4315,6 +4573,7 @@
       "name_fr": "Radio",
       "name_pt": "Rádio",
       "name_ja": "ラジオ",
+      "sort_ja": "らじお",
       "emoji": "📻",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4331,6 +4590,7 @@
       "name_fr": "Téléphone",
       "name_pt": "Telefone",
       "name_ja": "電話",
+      "sort_ja": "でんわ",
       "emoji": "☎️",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4347,6 +4607,7 @@
       "name_fr": "Télévision",
       "name_pt": "Televisão",
       "name_ja": "テレビ",
+      "sort_ja": "てれび",
       "emoji": "📺",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4363,6 +4624,7 @@
       "name_fr": "Ordinateur",
       "name_pt": "Computador",
       "name_ja": "コンピューター",
+      "sort_ja": "こんぴゅうたあ",
       "emoji": "💻",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4379,6 +4641,7 @@
       "name_fr": "Téléphone portable",
       "name_pt": "Celular",
       "name_ja": "携帯電話",
+      "sort_ja": "けいたいでんわ",
       "emoji": "📱",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4395,6 +4658,7 @@
       "name_fr": "Internet",
       "name_pt": "Internet",
       "name_ja": "インターネット",
+      "sort_ja": "いんたあねっと",
       "emoji": "🌐",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4411,6 +4675,7 @@
       "name_fr": "Robot",
       "name_pt": "Robô",
       "name_ja": "ロボット",
+      "sort_ja": "ろぼっと",
       "emoji": "🤖",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4427,6 +4692,7 @@
       "name_fr": "Appareil photo",
       "name_pt": "Câmera",
       "name_ja": "カメラ",
+      "sort_ja": "かめら",
       "emoji": "📷",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4443,6 +4709,7 @@
       "name_fr": "Jeu vidéo",
       "name_pt": "Videogame",
       "name_ja": "ビデオゲーム",
+      "sort_ja": "びでおげえむ",
       "emoji": "🎮",
       "category": "electronics_digital",
       "phase": "E3"
@@ -4459,6 +4726,7 @@
       "name_fr": "Locomotive",
       "name_pt": "Locomotiva",
       "name_ja": "機関車",
+      "sort_ja": "きかんしゃ",
       "emoji": "🚂",
       "category": "transportation",
       "phase": "E3"
@@ -4475,6 +4743,7 @@
       "name_fr": "Voiture",
       "name_pt": "Carro",
       "name_ja": "自動車",
+      "sort_ja": "じどうしゃ",
       "emoji": "🚗",
       "category": "transportation",
       "phase": "E3"
@@ -4491,6 +4760,7 @@
       "name_fr": "Vélo",
       "name_pt": "Bicicleta",
       "name_ja": "自転車",
+      "sort_ja": "じてんしゃ",
       "emoji": "🚲",
       "category": "transportation",
       "phase": "E3"
@@ -4507,6 +4777,7 @@
       "name_fr": "Avion",
       "name_pt": "Avião",
       "name_ja": "飛行機",
+      "sort_ja": "ひこうき",
       "emoji": "✈️",
       "category": "transportation",
       "phase": "E3"
@@ -4523,6 +4794,7 @@
       "name_fr": "Sous-marin",
       "name_pt": "Submarino",
       "name_ja": "潜水艦",
+      "sort_ja": "せんすいかん",
       "emoji": "🤿",
       "category": "transportation",
       "phase": "E3"
@@ -4539,6 +4811,7 @@
       "name_fr": "Tracteur",
       "name_pt": "Trator",
       "name_ja": "トラクター",
+      "sort_ja": "とらくたあ",
       "emoji": "🚜",
       "category": "transportation",
       "phase": "E3"
@@ -4555,6 +4828,7 @@
       "name_fr": "Montgolfière",
       "name_pt": "Balão",
       "name_ja": "気球",
+      "sort_ja": "ききゅう",
       "emoji": "🎈",
       "category": "transportation",
       "phase": "E3"
@@ -4571,6 +4845,7 @@
       "name_fr": "Chemin de fer",
       "name_pt": "Ferrovia",
       "name_ja": "鉄道",
+      "sort_ja": "てつどう",
       "emoji": "🛤️",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4587,6 +4862,7 @@
       "name_fr": "Usine",
       "name_pt": "Fábrica",
       "name_ja": "工場",
+      "sort_ja": "こうじょう",
       "emoji": "🏭",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4603,6 +4879,7 @@
       "name_fr": "Gratte-ciel",
       "name_pt": "Arranha-céu",
       "name_ja": "高層ビル",
+      "sort_ja": "こうそうびる",
       "emoji": "🏢",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4619,6 +4896,7 @@
       "name_fr": "Banque",
       "name_pt": "Banco",
       "name_ja": "銀行",
+      "sort_ja": "ぎんこう",
       "emoji": "🏦",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4635,6 +4913,7 @@
       "name_fr": "Hôpital",
       "name_pt": "Hospital",
       "name_ja": "病院",
+      "sort_ja": "びょういん",
       "emoji": "🏥",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4651,6 +4930,7 @@
       "name_fr": "École",
       "name_pt": "Escola",
       "name_ja": "学校",
+      "sort_ja": "がっこう",
       "emoji": "🏫",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4667,6 +4947,7 @@
       "name_fr": "Bibliothèque",
       "name_pt": "Biblioteca",
       "name_ja": "図書館",
+      "sort_ja": "としょかん",
       "emoji": "📚",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4683,6 +4964,7 @@
       "name_fr": "Barrage",
       "name_pt": "Represa",
       "name_ja": "ダム",
+      "sort_ja": "だむ",
       "emoji": "🧱🌊",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4699,6 +4981,7 @@
       "name_fr": "Phare",
       "name_pt": "Farol",
       "name_ja": "灯台",
+      "sort_ja": "とうだい",
       "emoji": "🔦🌊",
       "category": "dwellings_infrastructure",
       "phase": "E3"
@@ -4715,6 +4998,7 @@
       "name_fr": "Médecin",
       "name_pt": "Médico",
       "name_ja": "医者",
+      "sort_ja": "いしゃ",
       "emoji": "🧑‍⚕️",
       "category": "professions_skills",
       "phase": "E3"
@@ -4731,6 +5015,7 @@
       "name_fr": "Ingénieur",
       "name_pt": "Engenheiro",
       "name_ja": "技術者",
+      "sort_ja": "ぎじゅつしゃ",
       "emoji": "🧑‍🔧",
       "category": "professions_skills",
       "phase": "E3"
@@ -4747,6 +5032,7 @@
       "name_fr": "Scientifique",
       "name_pt": "Cientista",
       "name_ja": "科学者",
+      "sort_ja": "かがくしゃ",
       "emoji": "🧑‍🔬",
       "category": "professions_skills",
       "phase": "E3"
@@ -4763,6 +5049,7 @@
       "name_fr": "Pilote",
       "name_pt": "Piloto",
       "name_ja": "パイロット",
+      "sort_ja": "ぱいろっと",
       "emoji": "🛩️",
       "category": "professions_skills",
       "phase": "E3"
@@ -4779,6 +5066,7 @@
       "name_fr": "Enseignant",
       "name_pt": "Professor",
       "name_ja": "先生",
+      "sort_ja": "せんせい",
       "emoji": "🧑‍🏫",
       "category": "professions_skills",
       "phase": "E3"
@@ -4795,6 +5083,7 @@
       "name_fr": "Électricien",
       "name_pt": "Eletricista",
       "name_ja": "電気技師",
+      "sort_ja": "でんきぎし",
       "emoji": "🧑‍🏭",
       "category": "professions_skills",
       "phase": "E3"
@@ -4811,6 +5100,7 @@
       "name_fr": "Hacker",
       "name_pt": "Hacker",
       "name_ja": "ハッカー",
+      "sort_ja": "はっかあ",
       "emoji": "🧑‍💻",
       "category": "professions_skills",
       "phase": "E3"
@@ -4827,6 +5117,7 @@
       "name_fr": "Sucre",
       "name_pt": "Açúcar",
       "name_ja": "砂糖",
+      "sort_ja": "さとう",
       "emoji": "🍬",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4843,6 +5134,7 @@
       "name_fr": "Glace à la crème",
       "name_pt": "Sorvete",
       "name_ja": "アイスクリーム",
+      "sort_ja": "あいすくりいむ",
       "emoji": "🍦",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4859,6 +5151,7 @@
       "name_fr": "Pizza",
       "name_pt": "Pizza",
       "name_ja": "ピザ",
+      "sort_ja": "ぴざ",
       "emoji": "🍕",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4875,6 +5168,7 @@
       "name_fr": "Sandwich",
       "name_pt": "Sanduíche",
       "name_ja": "サンドイッチ",
+      "sort_ja": "さんどいっち",
       "emoji": "🥪",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4891,6 +5185,7 @@
       "name_fr": "Confiture",
       "name_pt": "Geleia",
       "name_ja": "ジャム",
+      "sort_ja": "じゃむ",
       "emoji": "🍓",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4907,6 +5202,7 @@
       "name_fr": "Döner",
       "name_pt": "Döner",
       "name_ja": "ドネルケバブ",
+      "sort_ja": "どねるけばぶ",
       "emoji": "🌯",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4923,6 +5219,7 @@
       "name_fr": "Vodka",
       "name_pt": "Vodca",
       "name_ja": "ウォッカ",
+      "sort_ja": "うぉっか",
       "emoji": "🍸",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4939,6 +5236,7 @@
       "name_fr": "Tequila",
       "name_pt": "Tequila",
       "name_ja": "テキーラ",
+      "sort_ja": "てきいら",
       "emoji": "🥃",
       "category": "food_gastronomy",
       "phase": "E3"
@@ -4955,6 +5253,7 @@
       "name_fr": "Photo",
       "name_pt": "Foto",
       "name_ja": "写真",
+      "sort_ja": "しゃしん",
       "emoji": "📸",
       "category": "arts_leisure",
       "phase": "E3"
@@ -4971,6 +5270,7 @@
       "name_fr": "Film",
       "name_pt": "Filme",
       "name_ja": "映画",
+      "sort_ja": "えいが",
       "emoji": "🎬",
       "category": "arts_leisure",
       "phase": "E3"
@@ -4987,6 +5287,7 @@
       "name_fr": "Journal",
       "name_pt": "Jornal",
       "name_ja": "新聞",
+      "sort_ja": "しんぶん",
       "emoji": "📰",
       "category": "arts_leisure",
       "phase": "E3"
@@ -5003,6 +5304,7 @@
       "name_fr": "Chaleur",
       "name_pt": "Calor",
       "name_ja": "熱",
+      "sort_ja": "ねつ",
       "emoji": "🌡️",
       "category": "science_physics",
       "phase": "E4"
@@ -5019,6 +5321,7 @@
       "name_fr": "Plasma",
       "name_pt": "Plasma",
       "name_ja": "プラズマ",
+      "sort_ja": "ぷらずま",
       "emoji": "🟣⚡",
       "category": "science_physics",
       "phase": "E4"
@@ -5035,6 +5338,7 @@
       "name_fr": "Rayonnement",
       "name_pt": "Radiação",
       "name_ja": "放射線",
+      "sort_ja": "ほうしゃせん",
       "emoji": "☢️",
       "category": "science_physics",
       "phase": "E4"
@@ -5051,6 +5355,7 @@
       "name_fr": "Gravité",
       "name_pt": "Gravidade",
       "name_ja": "重力",
+      "sort_ja": "じゅうりょく",
       "emoji": "🌍⬇️",
       "category": "science_physics",
       "phase": "E4"
@@ -5067,6 +5372,7 @@
       "name_fr": "Science",
       "name_pt": "Ciência",
       "name_ja": "科学",
+      "sort_ja": "かがく",
       "emoji": "📐",
       "category": "science_physics",
       "phase": "E4",
@@ -5084,6 +5390,7 @@
       "name_fr": "Aimant",
       "name_pt": "Ímã",
       "name_ja": "磁石",
+      "sort_ja": "じしゃく",
       "emoji": "🧲",
       "category": "science_physics",
       "phase": "E4"
@@ -5100,6 +5407,7 @@
       "name_fr": "Atome",
       "name_pt": "Átomo",
       "name_ja": "原子",
+      "sort_ja": "げんし",
       "emoji": "⚛️",
       "category": "science_physics",
       "phase": "E4"
@@ -5116,6 +5424,7 @@
       "name_fr": "Énergie nucléaire",
       "name_pt": "Energia nuclear",
       "name_ja": "原子力",
+      "sort_ja": "げんしりょく",
       "emoji": "🏭☢️",
       "category": "science_physics",
       "phase": "E4"
@@ -5132,6 +5441,7 @@
       "name_fr": "Son",
       "name_pt": "Som",
       "name_ja": "音",
+      "sort_ja": "おと",
       "emoji": "🔊",
       "category": "science_physics",
       "phase": "E4"
@@ -5148,6 +5458,7 @@
       "name_fr": "Magie",
       "name_pt": "Magia",
       "name_ja": "魔法",
+      "sort_ja": "まほう",
       "emoji": "✨",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5164,6 +5475,7 @@
       "name_fr": "Sortilège",
       "name_pt": "Feitiço",
       "name_ja": "呪文",
+      "sort_ja": "じゅもん",
       "emoji": "💫",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5180,6 +5492,7 @@
       "name_fr": "Potion",
       "name_pt": "Poção",
       "name_ja": "魔法薬",
+      "sort_ja": "まほうやく",
       "emoji": "🧪",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5196,6 +5509,7 @@
       "name_fr": "Baguette magique",
       "name_pt": "Varinha",
       "name_ja": "魔法の杖",
+      "sort_ja": "まほうのつえ",
       "emoji": "🪄",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5212,6 +5526,7 @@
       "name_fr": "Boule de cristal",
       "name_pt": "Bola de cristal",
       "name_ja": "水晶玉",
+      "sort_ja": "すいしょうだま",
       "emoji": "🔮",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5228,6 +5543,7 @@
       "name_fr": "Malédiction",
       "name_pt": "Maldição",
       "name_ja": "呪い",
+      "sort_ja": "のろい",
       "emoji": "🧿",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5244,6 +5560,7 @@
       "name_fr": "Fantôme",
       "name_pt": "Fantasma",
       "name_ja": "幽霊",
+      "sort_ja": "ゆうれい",
       "emoji": "👻",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5260,6 +5577,7 @@
       "name_fr": "Magicien",
       "name_pt": "Mago",
       "name_ja": "魔法使い",
+      "sort_ja": "まほうつかい",
       "emoji": "🧙",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5276,6 +5594,7 @@
       "name_fr": "Sorcière",
       "name_pt": "Bruxa",
       "name_ja": "魔女",
+      "sort_ja": "まじょ",
       "emoji": "🧙‍♀️",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5292,6 +5611,7 @@
       "name_fr": "Zombie",
       "name_pt": "Zumbi",
       "name_ja": "ゾンビ",
+      "sort_ja": "ぞんび",
       "emoji": "🧟",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5308,6 +5628,7 @@
       "name_fr": "Momie",
       "name_pt": "Múmia",
       "name_ja": "ミイラ",
+      "sort_ja": "みいら",
       "emoji": "⚰️",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5324,6 +5645,7 @@
       "name_fr": "Vampire",
       "name_pt": "Vampiro",
       "name_ja": "吸血鬼",
+      "sort_ja": "きゅうけつき",
       "emoji": "🧛",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5340,6 +5662,7 @@
       "name_fr": "Loup-garou",
       "name_pt": "Lobisomem",
       "name_ja": "狼男",
+      "sort_ja": "おおかみおとこ",
       "emoji": "🐺🌕",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5356,6 +5679,7 @@
       "name_fr": "Dragon",
       "name_pt": "Dragão",
       "name_ja": "ドラゴン",
+      "sort_ja": "どらごん",
       "emoji": "🐉",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5372,6 +5696,7 @@
       "name_fr": "Phénix",
       "name_pt": "Fênix",
       "name_ja": "不死鳥",
+      "sort_ja": "ふしちょう",
       "emoji": "🐦‍🔥",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5388,6 +5713,7 @@
       "name_fr": "Licorne",
       "name_pt": "Unicórnio",
       "name_ja": "ユニコーン",
+      "sort_ja": "ゆにこおん",
       "emoji": "🦄",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5404,6 +5730,7 @@
       "name_fr": "Sirène",
       "name_pt": "Sereia",
       "name_ja": "人魚",
+      "sort_ja": "にんぎょ",
       "emoji": "🧜",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5420,6 +5747,7 @@
       "name_fr": "Fée",
       "name_pt": "Fada",
       "name_ja": "妖精",
+      "sort_ja": "ようせい",
       "emoji": "🧚",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5436,6 +5764,7 @@
       "name_fr": "Ange",
       "name_pt": "Anjo",
       "name_ja": "天使",
+      "sort_ja": "てんし",
       "emoji": "👼",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5452,6 +5781,7 @@
       "name_fr": "Démon",
       "name_pt": "Demônio",
       "name_ja": "悪魔",
+      "sort_ja": "あくま",
       "emoji": "😈",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5468,6 +5798,7 @@
       "name_fr": "Demi-dieu",
       "name_pt": "Semideus",
       "name_ja": "半神",
+      "sort_ja": "はんしん",
       "emoji": "🦸",
       "category": "supernatural_magic",
       "phase": "E4"
@@ -5484,6 +5815,7 @@
       "name_fr": "Idée",
       "name_pt": "Ideia",
       "name_ja": "アイデア",
+      "sort_ja": "あいであ",
       "emoji": "💭",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5500,6 +5832,7 @@
       "name_fr": "Philosophie",
       "name_pt": "Filosofia",
       "name_ja": "哲学",
+      "sort_ja": "てつがく",
       "emoji": "🤔",
       "category": "morality_philosophy",
       "phase": "E4",
@@ -5517,6 +5850,7 @@
       "name_fr": "Bien",
       "name_pt": "Bem",
       "name_ja": "善",
+      "sort_ja": "ぜん",
       "emoji": "🤍",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5533,6 +5867,7 @@
       "name_fr": "Mal",
       "name_pt": "Mal",
       "name_ja": "悪",
+      "sort_ja": "あく",
       "emoji": "🖤",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5549,6 +5884,7 @@
       "name_fr": "Ordre",
       "name_pt": "Ordem",
       "name_ja": "秩序",
+      "sort_ja": "ちつじょ",
       "emoji": "🔷",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5565,6 +5901,7 @@
       "name_fr": "Chaos",
       "name_pt": "Caos",
       "name_ja": "混沌",
+      "sort_ja": "こんとん",
       "emoji": "🎲",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5581,6 +5918,7 @@
       "name_fr": "Lumière",
       "name_pt": "Luz",
       "name_ja": "光",
+      "sort_ja": "ひかり",
       "emoji": "🌟",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5597,6 +5935,7 @@
       "name_fr": "Ténèbres",
       "name_pt": "Escuridão",
       "name_ja": "闇",
+      "sort_ja": "やみ",
       "emoji": "🌚",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5613,6 +5952,7 @@
       "name_fr": "Ombre",
       "name_pt": "Sombra",
       "name_ja": "影",
+      "sort_ja": "かげ",
       "emoji": "👤",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5629,6 +5969,7 @@
       "name_fr": "Vertu",
       "name_pt": "Virtude",
       "name_ja": "美徳",
+      "sort_ja": "びとく",
       "emoji": "🕊️",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5645,6 +5986,7 @@
       "name_fr": "Péché",
       "name_pt": "Pecado",
       "name_ja": "罪",
+      "sort_ja": "つみ",
       "emoji": "🥀",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5661,6 +6003,7 @@
       "name_fr": "Amour",
       "name_pt": "Amor",
       "name_ja": "愛",
+      "sort_ja": "あい",
       "emoji": "❤️",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5677,6 +6020,7 @@
       "name_fr": "Rêve",
       "name_pt": "Sonho",
       "name_ja": "夢",
+      "sort_ja": "ゆめ",
       "emoji": "💤",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5693,6 +6037,7 @@
       "name_fr": "Âme",
       "name_pt": "Alma",
       "name_ja": "魂",
+      "sort_ja": "たましい",
       "emoji": "💠",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5709,6 +6054,7 @@
       "name_fr": "Mort",
       "name_pt": "Morte",
       "name_ja": "死",
+      "sort_ja": "し",
       "emoji": "☠️",
       "category": "morality_philosophy",
       "phase": "E4"
@@ -5725,6 +6071,7 @@
       "name_fr": "Vide",
       "name_pt": "Vazio",
       "name_ja": "虚無",
+      "sort_ja": "きょむ",
       "emoji": "⭕",
       "category": "cosmos_space",
       "phase": "E4",
@@ -5742,6 +6089,7 @@
       "name_fr": "Espace",
       "name_pt": "Espaço",
       "name_ja": "宇宙",
+      "sort_ja": "うちゅう",
       "emoji": "🌌",
       "category": "cosmos_space",
       "phase": "E4",
@@ -5759,6 +6107,7 @@
       "name_fr": "Étoile",
       "name_pt": "Estrela",
       "name_ja": "星",
+      "sort_ja": "ほし",
       "emoji": "⭐",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5775,6 +6124,7 @@
       "name_fr": "Planète",
       "name_pt": "Planeta",
       "name_ja": "惑星",
+      "sort_ja": "わくせい",
       "emoji": "🪐",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5791,6 +6141,7 @@
       "name_fr": "Lune",
       "name_pt": "Lua",
       "name_ja": "月",
+      "sort_ja": "つき",
       "emoji": "🌙",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5807,6 +6158,7 @@
       "name_fr": "Satellite",
       "name_pt": "Satélite",
       "name_ja": "人工衛星",
+      "sort_ja": "じんこうえいせい",
       "emoji": "🛰️",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5823,6 +6175,7 @@
       "name_fr": "Galaxie",
       "name_pt": "Galáxia",
       "name_ja": "銀河",
+      "sort_ja": "ぎんが",
       "emoji": "🌀",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5839,6 +6192,7 @@
       "name_fr": "Trou noir",
       "name_pt": "Buraco negro",
       "name_ja": "ブラックホール",
+      "sort_ja": "ぶらっくほおる",
       "emoji": "🌌🕳️",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5855,6 +6209,7 @@
       "name_fr": "Météore",
       "name_pt": "Meteoro",
       "name_ja": "流星",
+      "sort_ja": "りゅうせい",
       "emoji": "☄️",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5871,6 +6226,7 @@
       "name_fr": "Système solaire",
       "name_pt": "Sistema solar",
       "name_ja": "太陽系",
+      "sort_ja": "たいようけい",
       "emoji": "☀️🪐",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5887,6 +6243,7 @@
       "name_fr": "Éclipse",
       "name_pt": "Eclipse",
       "name_ja": "食",
+      "sort_ja": "しょく",
       "emoji": "🌘",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5903,6 +6260,7 @@
       "name_fr": "Nuit",
       "name_pt": "Noite",
       "name_ja": "夜",
+      "sort_ja": "よる",
       "emoji": "🌃",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5919,6 +6277,7 @@
       "name_fr": "Jour",
       "name_pt": "Dia",
       "name_ja": "昼",
+      "sort_ja": "ひる",
       "emoji": "🌅",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5935,6 +6294,7 @@
       "name_fr": "Extraterrestre",
       "name_pt": "Alienígena",
       "name_ja": "宇宙人",
+      "sort_ja": "うちゅうじん",
       "emoji": "👽",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5951,6 +6311,7 @@
       "name_fr": "Constellation",
       "name_pt": "Constelação",
       "name_ja": "星座",
+      "sort_ja": "せいざ",
       "emoji": "✨⭐",
       "category": "cosmos_space",
       "phase": "E4"
@@ -5967,6 +6328,7 @@
       "name_fr": "Aurore polaire",
       "name_pt": "Aurora polar",
       "name_ja": "オーロラ",
+      "sort_ja": "おおろら",
       "emoji": "🌌💚",
       "category": "atmosphere_weather",
       "phase": "E4"
@@ -5983,6 +6345,7 @@
       "name_fr": "Fusée",
       "name_pt": "Foguete",
       "name_ja": "ロケット",
+      "sort_ja": "ろけっと",
       "emoji": "🚀",
       "category": "transportation",
       "phase": "E4"
@@ -5999,6 +6362,7 @@
       "name_fr": "Astronaute",
       "name_pt": "Astronauta",
       "name_ja": "宇宙飛行士",
+      "sort_ja": "うちゅうひこうし",
       "emoji": "🧑‍🚀",
       "category": "professions_skills",
       "phase": "E4"
@@ -6015,6 +6379,7 @@
       "name_fr": "Télescope",
       "name_pt": "Telescópio",
       "name_ja": "望遠鏡",
+      "sort_ja": "ぼうえんきょう",
       "emoji": "🔭",
       "category": "tools_machines",
       "phase": "E4"
@@ -6031,6 +6396,7 @@
       "name_fr": "Microscope",
       "name_pt": "Microscópio",
       "name_ja": "顕微鏡",
+      "sort_ja": "けんびきょう",
       "emoji": "🔬",
       "category": "tools_machines",
       "phase": "E4"
@@ -6047,6 +6413,7 @@
       "name_fr": "Tombe",
       "name_pt": "Túmulo",
       "name_ja": "墓",
+      "sort_ja": "はか",
       "emoji": "🪦",
       "category": "dwellings_infrastructure",
       "phase": "E4"
@@ -6063,6 +6430,7 @@
       "name_fr": "Creuset",
       "name_pt": "Cadinho",
       "name_ja": "るつぼ",
+      "sort_ja": "るつぼ",
       "emoji": "🫕",
       "category": "alchemical_apparatus",
       "phase": "E4"
@@ -6079,6 +6447,7 @@
       "name_fr": "Alambic",
       "name_pt": "Alambique",
       "name_ja": "アランビック",
+      "sort_ja": "あらんびっく",
       "emoji": "⚗️",
       "category": "alchemical_apparatus",
       "phase": "E4"
@@ -6095,6 +6464,7 @@
       "name_fr": "Cornue",
       "name_pt": "Retorta",
       "name_ja": "レトルト",
+      "sort_ja": "れとると",
       "emoji": "🍶",
       "category": "alchemical_apparatus",
       "phase": "E4"
@@ -6111,6 +6481,7 @@
       "name_fr": "Athanor",
       "name_pt": "Atanor",
       "name_ja": "アタノール",
+      "sort_ja": "あたのおる",
       "emoji": "🧱🔥",
       "category": "alchemical_apparatus",
       "phase": "E4"
@@ -6127,6 +6498,7 @@
       "name_fr": "Éther",
       "name_pt": "Éter",
       "name_ja": "エーテル",
+      "sort_ja": "ええてる",
       "emoji": "🌬️✨",
       "category": "alchemical_principles",
       "phase": "E4"
@@ -6143,6 +6515,7 @@
       "name_fr": "Transmutation",
       "name_pt": "Transmutação",
       "name_ja": "変成",
+      "sort_ja": "へんせい",
       "emoji": "🔄",
       "category": "alchemical_principles",
       "phase": "E4"
@@ -6159,6 +6532,7 @@
       "name_fr": "Élixir de longue vie",
       "name_pt": "Elixir da vida",
       "name_ja": "生命のエリクサー",
+      "sort_ja": "せいめいのえりくさあ",
       "emoji": "🧪✨",
       "category": "alchemical_principles",
       "phase": "E4"
@@ -6175,6 +6549,7 @@
       "name_fr": "Homoncule",
       "name_pt": "Homúnculo",
       "name_ja": "ホムンクルス",
+      "sort_ja": "ほむんくるす",
       "emoji": "👶",
       "category": "alchemical_principles",
       "phase": "E4"
@@ -6191,6 +6566,7 @@
       "name_fr": "Nigredo",
       "name_pt": "Nigredo",
       "name_ja": "ニグレド（黒化）",
+      "sort_ja": "にぐれど",
       "emoji": "◼️",
       "icon": "assets/items/nigredo.png",
       "category": "magnum_opus",
@@ -6209,6 +6585,7 @@
       "name_fr": "Albedo",
       "name_pt": "Albedo",
       "name_ja": "アルベド（白化）",
+      "sort_ja": "あるべど",
       "emoji": "◻️",
       "icon": "assets/items/albedo.png",
       "category": "magnum_opus",
@@ -6227,6 +6604,7 @@
       "name_fr": "Citrinitas",
       "name_pt": "Citrinitas",
       "name_ja": "キトリニタス（黄化）",
+      "sort_ja": "きとりにたす",
       "emoji": "🟡",
       "icon": "assets/items/citrinitas.png",
       "category": "magnum_opus",
@@ -6245,6 +6623,7 @@
       "name_fr": "Rubedo",
       "name_pt": "Rubedo",
       "name_ja": "ルベド（赤化）",
+      "sort_ja": "るべど",
       "emoji": "🔴",
       "icon": "assets/items/rubedo.png",
       "category": "magnum_opus",
@@ -6263,6 +6642,7 @@
       "name_fr": "Pierre philosophale",
       "name_pt": "Pedra filosofal",
       "name_ja": "賢者の石",
+      "sort_ja": "けんじゃのいし",
       "emoji": "💎",
       "icon": "assets/items/philosopher_stone.png",
       "category": "magnum_opus",
@@ -6281,6 +6661,7 @@
       "name_fr": "Alchimiste",
       "name_pt": "Alquimista",
       "name_ja": "錬金術師",
+      "sort_ja": "れんきんじゅつし",
       "emoji": "🧙⚗️",
       "category": "professions_skills",
       "phase": "E4"
@@ -6297,6 +6678,7 @@
       "name_fr": "Assassin",
       "name_pt": "Assassino",
       "name_ja": "暗殺者",
+      "sort_ja": "あんさつしゃ",
       "emoji": "🥷",
       "category": "professions_skills",
       "phase": "E3"
@@ -6313,6 +6695,7 @@
       "name_fr": "Vif-argent",
       "name_pt": "Azougue",
       "name_ja": "水銀",
+      "sort_ja": "すいぎん",
       "emoji": "🥈",
       "category": "waters_liquids",
       "phase": "E4"

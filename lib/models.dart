@@ -8,6 +8,7 @@ class Item {
     required this.name,
     required this.nameTr,
     this.names = const {},
+    this.sortKeys = const {},
     required this.emoji,
     this.icon,
     required this.category,
@@ -24,6 +25,10 @@ class Item {
 
   /// Türkçe ve İngilizce dışındaki dillerde adı (`name_de` → `de`).
   final Map<String, String> names;
+
+  /// Adın harf sırası işe yaramayan dillerde sıralama anahtarı
+  /// (`sort_ja` → `ja`: hiragana okunuş).
+  final Map<String, String> sortKeys;
   final String emoji;
 
   /// Varsa emoji yerine bu görsel (asset yolu) gösterilir.
@@ -41,6 +46,9 @@ class Item {
     'en' => name,
     _ => names[lang] ?? name,
   };
+
+  /// A–Z sıralamasında kullanılan anahtar; yoksa dildeki adı.
+  String sortKey(String lang) => sortKeys[lang] ?? label(lang);
 
   /// Büyük Eser'in bir evresi ya da Felsefe Taşı'nın kendisi.
   bool get opus => category == 'magnum_opus';
@@ -126,6 +134,11 @@ class RecipeBook {
             for (final e in (raw as Map).entries)
               if (e.key case final String k
                   when k.startsWith('name_') && k != 'name_tr')
+                k.substring(5): e.value as String,
+          },
+          sortKeys: {
+            for (final e in raw.entries)
+              if (e.key case final String k when k.startsWith('sort_'))
                 k.substring(5): e.value as String,
           },
           emoji: raw['emoji'] as String,

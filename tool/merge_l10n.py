@@ -4,8 +4,11 @@ Kaynak klasörde şu dosyalar olmalı:
     names.json   öğe kimliği -> ad          ({"air": "Luft", ...})
     lore*.json   öğe kimliği -> ansiklopedi metni (birden çok parça olabilir)
     guide.json   Simya sekmesi: [{"title": ..., "items": [...]}, ...]
+    sort.json    (isteğe bağlı) öğe kimliği -> sıralama anahtarı; adın harf
+                 sırası işe yaramayan dillerde, ör. Japoncada hiragana okunuş
 
-Öğe adları recipes.json'da `name_<dil>` alanına, metinler encyclopedia.json'da
+Öğe adları recipes.json'da `name_<dil>` alanına (sıralama anahtarı
+`sort_<dil>` alanına), metinler encyclopedia.json'da
 her kaydın `<dil>` anahtarına, rehber `guide.<dil>` altına yazılır. Eksik ya
 da fazla öğe varsa, rehberin bölüm/madde sayısı İngilizceyle tutmuyorsa hiçbir
 şey yazmadan durur. Aynı dili yeniden çalıştırmak eskisinin üzerine yazar.
@@ -49,6 +52,8 @@ def main(lang, src):
             sys.exit(f'{os.path.basename(p)}: tekrar eden kimlikler {sorted(dup)}')
         lore.update(part)
     guide = load(os.path.join(src, 'guide.json'))
+    sp = os.path.join(src, 'sort.json')
+    sort = load(sp) if os.path.exists(sp) else None
 
     # recipes.json: name_<dil>, son name_* alanının hemen arkasına.
     rp = os.path.join(ROOT, 'recipes.json')
@@ -60,16 +65,24 @@ def main(lang, src):
     extra = [i for i in names if i not in ids]
     if missing or extra:
         sys.exit(f'names.json: eksik {short(missing)}, fazla {short(extra)}')
-    key = f'name_{lang}'
+    if sort is not None:
+        missing = [i for i in ids if not sort.get(i, '').strip()]
+        extra = [i for i in sort if i not in ids]
+        if missing or extra:
+            sys.exit(f'sort.json: eksik {short(missing)}, fazla {short(extra)}')
+    key, skey = f'name_{lang}', f'sort_{lang}'
     items = []
     for it in book['items']:
-        keys = [k for k in it if k != key]
+        # sort.json verilmezse var olan sort_<dil> olduğu gibi kalır.
+        keys = [k for k in it if k != key and (sort is None or k != skey)]
         last = max(i for i, k in enumerate(keys) if k == 'name' or k.startswith('name_'))
         out = {}
         for i, k in enumerate(keys):
             out[k] = it[k]
             if i == last:
                 out[key] = names[it['id']].strip()
+                if sort is not None:
+                    out[skey] = sort[it['id']].strip()
         items.append(out)
     book['items'] = items
 

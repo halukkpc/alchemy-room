@@ -48,7 +48,7 @@ const ja = <String, String>{
   'size.l': '大',
   'lSort': 'インベントリの並び順',
   'sort.found': '発見順',
-  'sort.az': '名前順',
+  'sort.az': '五十音順',
   'lReduce': 'アニメーションを減らす',
   'dReduce': 'より落ち着いた画面に',
   'gStats': '統計',

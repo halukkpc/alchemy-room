@@ -141,6 +141,20 @@ void main() {
     }
   });
 
+  test('Japonca sıralama okunuşları: her öğede, yalnızca hiragana', () {
+    // ゔ ve ー kod sırasında yanlış yere düşer; okunuşta kullanılmaz.
+    final kana = RegExp('^[ぁ-ん]+\$');
+    expect(
+      book.itemList
+          .where((i) => !kana.hasMatch(i.sortKeys['ja'] ?? ''))
+          .map((i) => i.id),
+      isEmpty,
+    );
+    final az = [book.items['water']!, book.items['air']!, book.items['fire']!]
+      ..sort((a, b) => compareText('ja', a.sortKey('ja'), b.sortKey('ja')));
+    expect(az.map((i) => i.label('ja')), ['空気', '火', '水']); // く, ひ, み
+  });
+
   test('ansiklopedi kayıtları geçerli öğelere ait ve her dilde dolu', () {
     // Her öğenin bir sayfası olmalı
     expect(
