@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:alchemy_room/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
 
@@ -147,6 +148,31 @@ void main() {
   });
 
   group('kayıt', () {
+    test('ilk açılışta telefonun dili seçilir, kayıtlı dil korunur', () async {
+      Future<GameState> open(
+        String device, [
+        Map<String, Object>? saved,
+      ]) async {
+        SharedPreferences.setMockInitialValues(saved ?? {});
+        return GameState(
+          book,
+          await SharedPreferences.getInstance(),
+          deviceLanguage: device,
+        );
+      }
+
+      expect((await open('ja')).lang, 'ja');
+      expect((await open('de')).lang, 'de');
+      expect((await open('ko')).lang, 'en'); // desteklenmeyen dil
+      final saved = {
+        'flutter.simya.v1': jsonEncode({
+          'found': ['air'],
+          'settings': {'lang': 'tr'},
+        }),
+      };
+      expect((await open('ja', saved)).lang, 'tr');
+    });
+
     test('tekrarlar ve eski öğeler atılır, eksik temel öğe eklenir', () async {
       final game = await newGame(
         saved: {

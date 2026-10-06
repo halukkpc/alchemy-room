@@ -2,7 +2,9 @@
 
 Dört temel elementten (Hava, Ateş, Toprak, Su) yola çıkıp öğeleri birleştirerek
 yüzlerce keşif yapılan ve Büyük Eser'in dört evresinden geçip Felsefe Taşı'na
-ulaşılan bir simya oyunu. Flutter ile yazıldı; Türkçe ve İngilizce.
+ulaşılan bir simya oyunu. Flutter ile yazıldı; 10 dilde oynanır (Türkçe,
+İngilizce, Almanca, İspanyolca, Rusça, İtalyanca, Yunanca, Fransızca, Brezilya
+Portekizcesi, Japonca). İlk açılışta telefonun dili seçilir.
 
 ## Çalıştırma
 
@@ -19,8 +21,10 @@ flutter test
 
 ## Dosyalar
 
-- `recipes.json`: öğeler, kategoriler ve tarifler.
-- `encyclopedia.json`: her öğenin iki dilde ansiklopedi metni ve "Simya" sekmesi.
+- `recipes.json`: öğeler (her dilde adlarıyla: `name`, `name_tr`, `name_de`…),
+  kategoriler ve tarifler.
+- `encyclopedia.json`: her öğenin her dilde ansiklopedi metni ve "Simya" sekmesi.
+- `lib/strings.dart` ve `lib/l10n/`: arayüz metinleri ve dil listesi.
 - `lib/`: oyun kodu (`game_state.dart` kayıt ve kurallar, `screens/`, `widgets/`).
 - `assets/fonts/NotoColorEmoji-Regular.ttf`: yalnızca oyunda kullanılan emojileri
   içeren küçültülmüş font. Tam font `tool/fonts/` altında, uygulamaya girmez.
@@ -31,3 +35,6 @@ flutter test
 - `python tool/subset_emoji.py`: emoji fontunu kullanılan emojilere indirir.
   Yeni bir öğe emojisi ya da arayüzde yeni bir emoji eklenince yeniden
   çalıştırılmalı; yoksa o emoji boş görünür. `fonttools` gerektirir.
+- `python tool/merge_l10n.py <dil> <klasör>`: bir dilin öğe adlarını,
+  ansiklopedi metinlerini ve Simya rehberini `recipes.json` ve
+  `encyclopedia.json`'a yazar. Yeni dil eklemenin adımları betiğin başında.

@@ -55,8 +55,9 @@ class GameState extends ChangeNotifier {
     this._prefs, {
     this.lore = const Lore.empty(),
     this._player = const SilentSoundPlayer(),
+    String? deviceLanguage,
   }) {
-    _restore();
+    _restore(deviceLanguage);
   }
 
   final RecipeBook book;
@@ -111,7 +112,13 @@ class GameState extends ChangeNotifier {
     await SharedPreferences.getInstance(),
     lore: await Lore.load(),
     player: AudioSoundPlayer(),
+    deviceLanguage: PlatformDispatcher.instance.locale.languageCode,
   );
+
+  /// İlk açılışta oyunun dili: telefonun dili destekleniyorsa o,
+  /// değilse İngilizce.
+  static String startLanguage(String code) =>
+      languageNames.containsKey(code) ? code : 'en';
 
   String t(String key) => tr(lang, key);
   String label(Item i) => i.label(lang);
@@ -284,9 +291,14 @@ class GameState extends ChangeNotifier {
 
   // ---------------- kalıcılık ----------------
 
-  void _restore() {
+  /// [deviceLanguage] yalnızca kayıt yokken (ilk açılış) dili belirler;
+  /// sonra oyuncunun seçimi kayıtta kalır.
+  void _restore(String? deviceLanguage) {
     try {
       final raw = _prefs.getString(_prefsKey);
+      if (raw == null && deviceLanguage != null) {
+        lang = startLanguage(deviceLanguage);
+      }
       if (raw != null) {
         // Her alan ayrı denetlenir: bozuk ya da tanınmayan bir değer yalnızca
         // kendi varsayılanına döner, kaydın geri kalanını götürmez.
