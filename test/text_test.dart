@@ -6,8 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'helpers.dart';
 
 void main() {
-  test('iki dil aynı metin anahtarlarına sahip', () {
-    expect(translations('en').keys.toSet(), translations('tr').keys.toSet());
+  test('bütün diller aynı metin anahtarlarına sahip ve boş metin yok', () {
+    final keys = translations('tr').keys.toSet();
+    for (final lang in languageNames.keys) {
+      expect(translations(lang).keys.toSet(), keys, reason: lang);
+      expect(
+        translations(lang).entries
+            .where((e) => e.value.trim().isEmpty)
+            .map((e) => e.key),
+        isEmpty,
+        reason: lang,
+      );
+    }
     // Kodda adıyla kurulan anahtarlar (kategori, katman, evre) da var olmalı.
     for (final lang in languageNames.keys) {
       final keys = translations(lang).keys.toSet();
@@ -37,6 +47,17 @@ void main() {
     expect(upper('en', 'Iron fire'), 'IRON FIRE');
   });
 
+  test('Yunanca büyük harfte vurgu kalkar', () {
+    expect(upper('el', 'Ρυθμίσεις ήχου'), 'ΡΥΘΜΙΣΕΙΣ ΗΧΟΥ');
+    expect(upper('el', 'ΐ ΰ'), 'Ϊ Ϋ');
+  });
+
+  test('arama vurguları yok sayar, Türkçe harfleri ayırır', () {
+    expect(searchKey('Café Νερό').contains(searchKey('cafe νερο')), isTrue);
+    expect(searchKey('Ёлка').contains(searchKey('елка')), isTrue);
+    expect(searchKey('Şarap').contains(searchKey('sarap')), isFalse);
+  });
+
   test('A–Z: Türkçe harfler kendi yerinde sıralanır', () {
     final words = ['Zaman', 'Çamur', 'Işık', 'İnsan', 'Hava', 'Şarap', 'Su'];
     words.sort((a, b) => compareText('tr', a, b));
@@ -44,6 +65,9 @@ void main() {
     final en = ['water', 'Air', 'fire', 'Earth'];
     en.sort((a, b) => compareText('en', a, b));
     expect(en, ['Air', 'Earth', 'fire', 'water']);
+    final fr = ['Été', 'eau', 'Fer', 'école'];
+    fr.sort((a, b) => compareText('fr', a, b));
+    expect(fr, ['eau', 'école', 'Été', 'Fer']);
   });
 
   test('tema emoji fontunu yedek yapmaz (boşluklar ondan çizilmesin)', () {

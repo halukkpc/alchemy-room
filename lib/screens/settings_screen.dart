@@ -84,7 +84,7 @@ class SettingsScreen extends StatelessWidget {
           lang: game.lang,
           title: game.t('gView'),
           children: [
-            _SegRow(
+            _GridRow(
               icon: '🌐',
               title: game.t('lLang'),
               options: languageNames,
@@ -395,6 +395,76 @@ class _SegRow<T> extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Çok seçenekli satır: seçenekler üç sütunlu ızgarada (ör. diller).
+class _GridRow<T> extends StatelessWidget {
+  const _GridRow({
+    required this.icon,
+    required this.title,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+  final String icon, title;
+  final T value;
+  final Map<T, String> options;
+  final ValueChanged<T> onChanged;
+
+  static const _columns = 3, _gap = 6.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      children: [
+        _RowHead(icon: icon, title: title),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, box) {
+            final w = (box.maxWidth - _gap * (_columns - 1)) / _columns;
+            return Wrap(
+              spacing: _gap,
+              runSpacing: _gap,
+              children: [
+                for (final e in options.entries)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(e.key),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: w,
+                      height: 38,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(
+                        color: e.key == value
+                            ? AppColors.gold
+                            : Colors.black.withValues(alpha: .28),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          e.value,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: e.key == value
+                                ? const Color(0xFF2B1A00)
+                                : AppColors.ink2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     ),

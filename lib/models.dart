@@ -7,6 +7,7 @@ class Item {
     required this.id,
     required this.name,
     required this.nameTr,
+    this.names = const {},
     required this.emoji,
     this.icon,
     required this.category,
@@ -20,6 +21,9 @@ class Item {
   final String id;
   final String name;
   final String nameTr;
+
+  /// Türkçe ve İngilizce dışındaki dillerde adı (`name_de` → `de`).
+  final Map<String, String> names;
   final String emoji;
 
   /// Varsa emoji yerine bu görsel (asset yolu) gösterilir.
@@ -31,7 +35,12 @@ class Item {
   final bool goal;
   final int? autoUnlockAt;
 
-  String label(String lang) => lang == 'tr' ? nameTr : name;
+  /// Dildeki adı; çevirisi yoksa İngilizcesi.
+  String label(String lang) => switch (lang) {
+    'tr' => nameTr,
+    'en' => name,
+    _ => names[lang] ?? name,
+  };
 
   /// Büyük Eser'in bir evresi ya da Felsefe Taşı'nın kendisi.
   bool get opus => category == 'magnum_opus';
@@ -113,6 +122,12 @@ class RecipeBook {
           id: raw['id'] as String,
           name: raw['name'] as String,
           nameTr: raw['name_tr'] as String,
+          names: {
+            for (final e in (raw as Map).entries)
+              if (e.key case final String k
+                  when k.startsWith('name_') && k != 'name_tr')
+                k.substring(5): e.value as String,
+          },
           emoji: raw['emoji'] as String,
           icon: raw['icon'] as String?,
           category: raw['category'] as String,

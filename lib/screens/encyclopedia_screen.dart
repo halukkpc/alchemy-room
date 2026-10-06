@@ -96,7 +96,8 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
           : [
               for (final i in all)
                 if (game.has(i.id) &&
-                    searchKey('${i.name} ${i.nameTr}').contains(_query))
+                    searchKey('${i.name} ${i.nameTr} ${game.label(i)}')
+                        .contains(_query))
                   i,
             ];
       if (shown.isEmpty) continue;
@@ -203,7 +204,8 @@ class _EntryScreenState extends State<EntryScreen> {
     final hidden = uses.length - known.length;
 
     final name = g.label(it);
-    final otherName = g.lang == 'tr' ? it.name : it.nameTr;
+    // Altında İngilizce adı; İngilizcede Türkçesi.
+    final otherName = g.lang == 'en' ? it.nameTr : it.name;
     final text = g.lore.text(it.id, g.lang);
     final nth = g.found.indexOf(it.id) + 1;
 

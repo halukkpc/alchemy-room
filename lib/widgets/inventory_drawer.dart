@@ -82,7 +82,10 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
     if (_query.isNotEmpty) {
       final q = searchKey(_query);
       list = list
-          .where((i) => searchKey('${i.name} ${i.nameTr}').contains(q))
+          .where(
+            (i) =>
+                searchKey('${i.name} ${i.nameTr} ${game.label(i)}').contains(q),
+          )
           .toList();
     }
     // 'found': keşif sırası; yeni öğeler sağa eklenir, soldakiler yerinde kalır.

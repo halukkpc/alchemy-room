@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:alchemy_room/models.dart';
+import 'package:alchemy_room/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
@@ -128,7 +129,19 @@ void main() {
     expect(missing, isEmpty, reason: 'python tool/subset_emoji.py çalıştır');
   });
 
-  test('ansiklopedi kayıtları geçerli öğelere ait ve iki dilde dolu', () {
+  test('her öğenin her dilde adı var', () {
+    for (final lang in languageNames.keys) {
+      final missing = book.itemList.where(
+        (i) => switch (lang) {
+          'tr' || 'en' => i.label(lang).trim().isEmpty,
+          _ => i.names[lang]?.trim().isNotEmpty != true,
+        },
+      );
+      expect(missing.map((i) => i.id), isEmpty, reason: lang);
+    }
+  });
+
+  test('ansiklopedi kayıtları geçerli öğelere ait ve her dilde dolu', () {
     // Her öğenin bir sayfası olmalı
     expect(
       book.itemList
@@ -138,21 +151,23 @@ void main() {
     );
     for (final id in lore.ids) {
       expect(book.items.containsKey(id), isTrue, reason: '$id öğe değil');
-      for (final lang in ['tr', 'en']) {
+      for (final lang in languageNames.keys) {
         expect(lore.text(id, lang)?.trim(), isNotEmpty, reason: '$id/$lang');
       }
     }
   });
 
-  test('simya rehberi: iki dilde aynı başlık ve madde sayısı, boş değil', () {
-    final tr = lore.guide('tr'), en = lore.guide('en');
+  test('simya rehberi: her dilde aynı başlık ve madde sayısı, boş değil', () {
+    final tr = lore.guide('tr');
     expect(tr, isNotEmpty);
-    expect(tr.length, en.length);
-    for (final (i, s) in tr.indexed) {
-      expect(s.title.trim(), isNotEmpty);
-      expect(s.items, isNotEmpty);
-      expect(s.items.length, en[i].items.length, reason: s.title);
-      expect(s.items.every((m) => m.trim().isNotEmpty), isTrue);
+    for (final lang in languageNames.keys) {
+      final other = lore.guide(lang);
+      expect(other.length, tr.length, reason: lang);
+      for (final (i, s) in other.indexed) {
+        expect(s.title.trim(), isNotEmpty, reason: lang);
+        expect(s.items.length, tr[i].items.length, reason: '$lang ${s.title}');
+        expect(s.items.every((m) => m.trim().isNotEmpty), isTrue);
+      }
     }
   });
 
