@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../game_state.dart';
 import '../sfx.dart';
+import '../strings.dart';
 import '../theme.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -24,6 +25,7 @@ class SettingsScreen extends StatelessWidget {
                       game.tap();
                       Navigator.pop(context);
                     },
+                    label: game.t('back'),
                     child: const Icon(Icons.arrow_back_rounded, size: 22),
                   ),
                   Expanded(
@@ -50,6 +52,7 @@ class SettingsScreen extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
       children: [
         _Group(
+          lang: game.lang,
           title: game.t('gSound'),
           children: [
             _SwitchRow(
@@ -67,7 +70,7 @@ class SettingsScreen extends StatelessWidget {
               title: game.t('lVib'),
               subtitle: game.t('dVib'),
               options: {
-                for (final k in ['off', 'light', 'strong']) k: game.t('hap.$k'),
+                for (final k in HapticLevel.values) k: game.t('hap.${k.name}'),
               },
               value: game.haptic,
               onChanged: (v) {
@@ -78,12 +81,13 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         _Group(
+          lang: game.lang,
           title: game.t('gView'),
           children: [
-            _SegRow(
+            _GridRow(
               icon: '🌐',
               title: game.t('lLang'),
-              options: const {'tr': 'Türkçe', 'en': 'English'},
+              options: languageNames,
               value: game.lang,
               onChanged: (v) => game.update(lang: v),
             ),
@@ -92,7 +96,7 @@ class SettingsScreen extends StatelessWidget {
               title: game.t('lSize'),
               subtitle: game.t('dSize'),
               options: {
-                for (final k in ['s', 'm', 'l']) k: game.t('size.$k'),
+                for (final k in PieceSize.values) k: game.t('size.${k.key}'),
               },
               value: game.size,
               onChanged: (v) => game.update(size: v),
@@ -101,7 +105,7 @@ class SettingsScreen extends StatelessWidget {
               icon: '↕️',
               title: game.t('lSort'),
               options: {
-                for (final k in ['found', 'az']) k: game.t('sort.$k'),
+                for (final k in SortOrder.values) k: game.t('sort.${k.name}'),
               },
               value: game.sort,
               onChanged: (v) => game.update(sort: v),
@@ -116,6 +120,7 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         _Group(
+          lang: game.lang,
           title: game.t('gStats'),
           children: [
             Row(
@@ -129,6 +134,7 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
         _Group(
+          lang: game.lang,
           title: game.t('gData'),
           children: [
             Padding(
@@ -145,8 +151,13 @@ class SettingsScreen extends StatelessWidget {
                       color: AppColors.danger.withValues(alpha: .4),
                     ),
                   ),
-                  child: Text(
-                    '🗑️  ${game.t('reset')}',
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        emojiSpan('🗑️'),
+                        TextSpan(text: '  ${game.t('reset')}'),
+                      ],
+                    ),
                     style: const TextStyle(
                       color: AppColors.danger,
                       fontSize: 17,
@@ -175,7 +186,7 @@ class SettingsScreen extends StatelessWidget {
   void _confirmReset(BuildContext context) => showDialog<void>(
     context: context,
     builder: (ctx) => AlertDialog(
-      icon: const Text('⚠️', style: TextStyle(fontSize: 44)),
+      icon: Text('⚠️', style: emojiStyle(44)),
       title: Text(
         game.t('rTitle'),
         style: serif.copyWith(color: AppColors.gold2),
@@ -207,8 +218,12 @@ class SettingsScreen extends StatelessWidget {
 }
 
 class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.children});
-  final String title;
+  const _Group({
+    required this.lang,
+    required this.title,
+    required this.children,
+  });
+  final String lang, title;
   final List<Widget> children;
 
   @override
@@ -220,12 +235,12 @@ class _Group extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
-            title.toUpperCase(),
+            upper(lang, title),
             style: const TextStyle(
               color: AppColors.gold,
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.6,
+              letterSpacing: 1,
             ),
           ),
         ),
@@ -260,11 +275,7 @@ class _RowHead extends StatelessWidget {
     children: [
       SizedBox(
         width: 28,
-        child: Text(
-          icon,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 22),
-        ),
+        child: Text(icon, textAlign: TextAlign.center, style: emojiStyle(22)),
       ),
       const SizedBox(width: 12),
       Expanded(
@@ -286,7 +297,7 @@ class _RowHead extends StatelessWidget {
           ],
         ),
       ),
-      if (trailing != null) trailing!,
+      ?trailing,
     ],
   );
 }
@@ -323,7 +334,8 @@ class _SwitchRow extends StatelessWidget {
   );
 }
 
-class _SegRow extends StatelessWidget {
+/// Birkaç seçenekten birini seçtiren satır; [T] ayarın türü.
+class _SegRow<T> extends StatelessWidget {
   const _SegRow({
     required this.icon,
     required this.title,
@@ -332,10 +344,11 @@ class _SegRow extends StatelessWidget {
     required this.value,
     required this.onChanged,
   });
-  final String icon, title, value;
+  final String icon, title;
+  final T value;
   final String? subtitle;
-  final Map<String, String> options;
-  final ValueChanged<String> onChanged;
+  final Map<T, String> options;
+  final ValueChanged<T> onChanged;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -382,6 +395,76 @@ class _SegRow extends StatelessWidget {
                 ),
             ],
           ),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Çok seçenekli satır: seçenekler üç sütunlu ızgarada (ör. diller).
+class _GridRow<T> extends StatelessWidget {
+  const _GridRow({
+    required this.icon,
+    required this.title,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+  });
+  final String icon, title;
+  final T value;
+  final Map<T, String> options;
+  final ValueChanged<T> onChanged;
+
+  static const _columns = 3, _gap = 6.0;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      children: [
+        _RowHead(icon: icon, title: title),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, box) {
+            final w = (box.maxWidth - _gap * (_columns - 1)) / _columns;
+            return Wrap(
+              spacing: _gap,
+              runSpacing: _gap,
+              children: [
+                for (final e in options.entries)
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(e.key),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      width: w,
+                      height: 38,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      decoration: BoxDecoration(
+                        color: e.key == value
+                            ? AppColors.gold
+                            : Colors.black.withValues(alpha: .28),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          e.value,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: e.key == value
+                                ? const Color(0xFF2B1A00)
+                                : AppColors.ink2,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     ),

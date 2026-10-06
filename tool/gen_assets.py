@@ -1,30 +1,51 @@
-"""Geçici ses efektlerini ve uygulama ikonunu üretir.  Kullanım: python tool/gen_assets.py"""
-import math, struct, wave, os
-from PIL import Image, ImageDraw, ImageFilter
+"""Geçici ses efektlerini ve uygulama ikonunu üretir.
+
+Kullanım: python tool/gen_assets.py          (sesler + ikon)
+          python tool/gen_assets.py --sfx    (yalnızca sesler)
+"""
+import math, random, struct, sys, wave, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SR = 22050
 
 # ---------------- SES ----------------
-def synth(notes, path, wave_kind='sine', vol=0.55):
-    """notes: (başlangıç sn, süre sn, freq0, freq1) listesi."""
+# Çan: (frekans oranı, genlik, kendi sönümü) kısmi tonları; uyumsuz oranlar
+# metalik tınıyı verir.
+BELL = [(1, 1, 0), (2, .6, 1.5), (2.76, .45, 2.5), (4.07, .3, 3.5), (5.4, .2, 5)]
+
+def synth(notes, path, wave_kind='sine', vol=0.55, release=0.0):
+    """notes: (başlangıç sn, süre sn, freq0, freq1[, dalga, sönüm, kazanç]).
+    Dalga verilmezse [wave_kind]; sönüm 4.2, kazanç 1. [release] > 0 ise her
+    nota son [release] saniyesinde yumuşakça sıfıra iner; yoksa uzun çınlayan
+    notalar süre bitince duyulur biçimde kesilir."""
+    random.seed(1)  # 'noise' her üretimde aynı çıksın
     total = max(s + d for s, d, *_ in notes) + 0.05
     buf = [0.0] * int(total * SR)
-    for start, dur, f0, f1 in notes:
+    for start, dur, f0, f1, *opt in notes:
+        kind = opt[0] if len(opt) > 0 else wave_kind
+        decay = opt[1] if len(opt) > 1 else 4.2
+        gain = opt[2] if len(opt) > 2 else 1
         n = int(dur * SR); phase = 0.0
         for i in range(n):
             t = i / n
             f = f0 + (f1 - f0) * t
             phase += 2 * math.pi * f / SR
-            if wave_kind == 'saw':
+            if kind == 'saw':
                 v = 2 * ((phase / (2 * math.pi)) % 1) - 1
-            elif wave_kind == 'tri':
+            elif kind == 'tri':
                 v = 2 * abs(2 * ((phase / (2 * math.pi)) % 1) - 1) - 1
+            elif kind == 'noise':
+                v = random.uniform(-1, 1)
+            elif kind == 'bell':
+                v = sum(a * math.sin(phase * r) * math.exp(-d * t) for r, a, d in BELL)
             else:
                 v = math.sin(phase) + 0.25 * math.sin(2 * phase)
-            env = min(1, i / (0.006 * SR)) * math.exp(-4.2 * t)
+            env = min(1, i / (0.006 * SR)) * math.exp(-decay * t)
+            left = (n - i) / SR
+            if release and left < release:
+                env *= .5 - .5 * math.cos(math.pi * left / release)
             j = int(start * SR) + i
-            buf[j] += v * env
+            buf[j] += v * env * gain
     peak = max(abs(x) for x in buf) or 1
     with wave.open(path, 'wb') as w:
         w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
@@ -39,6 +60,12 @@ synth([(0, .14, 700, 200)], f'{sfx}/delete.wav', 'tri', .4)
 synth([(i * .1, .5, f, f) for i, f in enumerate([523, 659, 784, 1047])], f'{sfx}/discover.wav', 'sine', .7)
 synth([(i * .13, .7, f, f) for i, f in enumerate([523, 659, 784, 1047, 1319, 1568])], f'{sfx}/win.wav', 'sine', .7)
 synth([(0, .25, 880, 880), (.1, .35, 1320, 1320)], f'{sfx}/hint.wav', 'sine', .55)
+
+if '--sfx' in sys.argv:
+    print('ok')
+    sys.exit()
+
+from PIL import Image, ImageDraw, ImageFilter
 
 # ---------------- İKON ----------------
 S = 2048  # süper örnekleme; sonunda 1024'e iner

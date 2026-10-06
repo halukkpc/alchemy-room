@@ -1,14 +1,26 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import 'l10n/de.dart';
+import 'l10n/es.dart';
+import 'l10n/ru.dart';
+import 'l10n/it.dart';
+import 'l10n/el.dart';
+import 'l10n/fr.dart';
+import 'l10n/pt.dart';
+import 'l10n/ja.dart';
+
 const _tr = <String, String>{
   'title': 'ALCHEMY\nROOM',
-  'tag': 'FELSEFE TAŞINI KEŞFET',
+  'tag': "FELSEFE TAŞI'NI KEŞFET",
   'disc': 'Keşfedilen',
   'play': 'OYNA',
   'cont': 'DEVAM ET',
   'settings': 'Ayarlar',
+  'back': 'Geri',
+  'clear': 'Çalışma alanını temizle',
   'found': 'Keşif',
   'search': 'Öğe ara…',
   'hint': 'Öğelere dokun ya da aşağıdan sürükle.\nİki öğeyi üst üste bırakarak birleştir.\nAnsiklopedide okumak için öğeye uzun bas.',
-  'newFind': 'Yeni keşif',
   'none': 'Sonuç yok',
   'unlocked': 'Zamanla açıldı',
   'layer.0': 'Tümü',
@@ -38,7 +50,7 @@ const _tr = <String, String>{
   'discAuto': 'ZAMANLA AÇILDI',
   'hints': 'İpucu',
   'gView': 'Görünüm',
-  'lLang': 'Öğe dili',
+  'lLang': 'Dil',
   'lSize': 'Öğe boyutu',
   'dSize': 'Çalışma alanındaki kutular',
   'size.s': 'Küçük',
@@ -71,6 +83,8 @@ const _tr = <String, String>{
   'enc': 'Ansiklopedi',
   'encTitle': 'ANSİKLOPEDİ',
   'encSearch': 'Keşfedilenlerde ara…',
+  'encTabItems': 'Öğeler',
+  'encTabGuide': 'Simya',
   'encRead': 'Ansiklopedide oku',
   'encMade': 'Nasıl elde edilir',
   'encUses': 'Neye dönüşür',
@@ -116,10 +130,11 @@ const _en = <String, String>{
   'play': 'PLAY',
   'cont': 'CONTINUE',
   'settings': 'Settings',
+  'back': 'Back',
+  'clear': 'Clear the workbench',
   'found': 'Found',
   'search': 'Search items…',
   'hint': 'Tap items or drag them from below.\nDrop one onto another to combine.\nLong-press an item to read about it.',
-  'newFind': 'New discovery',
   'none': 'No results',
   'unlocked': 'Unlocked by time',
   'layer.0': 'All',
@@ -150,7 +165,7 @@ const _en = <String, String>{
   'discAuto': 'UNLOCKED BY TIME',
   'hints': 'Hints',
   'gView': 'Display',
-  'lLang': 'Item language',
+  'lLang': 'Language',
   'lSize': 'Item size',
   'dSize': 'Tiles on the workbench',
   'size.s': 'Small',
@@ -185,6 +200,8 @@ const _en = <String, String>{
   'enc': 'Encyclopedia',
   'encTitle': 'ENCYCLOPEDIA',
   'encSearch': 'Search discoveries…',
+  'encTabItems': 'Items',
+  'encTabGuide': 'Alchemy',
   'encRead': 'Read in the encyclopedia',
   'encMade': 'How to make it',
   'encUses': 'What it becomes',
@@ -223,4 +240,126 @@ const _en = <String, String>{
   'cat.magnum_opus': 'Great Work',
 };
 
-String tr(String lang, String key) => (lang == 'tr' ? _tr : _en)[key] ?? key;
+/// Desteklenen diller ve ayarlarda görünen adları (her biri kendi dilinde).
+const languageNames = {
+  'tr': 'Türkçe',
+  'en': 'English',
+  'de': 'Deutsch',
+  'es': 'Español',
+  'ru': 'Русский',
+  'it': 'Italiano',
+  'el': 'Ελληνικά',
+  'fr': 'Français',
+  'pt': 'Português (BR)',
+  'ja': '日本語',
+};
+
+const _byLang = {
+  'tr': _tr,
+  'en': _en,
+  'de': de,
+  'es': es,
+  'ru': ru,
+  'it': it,
+  'el': el,
+  'fr': fr,
+  'pt': pt,
+  'ja': ja,
+};
+
+String tr(String lang, String key) => translations(lang)[key] ?? key;
+
+/// Bir dilin tüm metinleri; testler bütün dillerin aynı anahtarlara sahip
+/// olduğunu denetler (eksik anahtar ekranda adıyla görünürdü).
+@visibleForTesting
+Map<String, String> translations(String lang) => _byLang[lang] ?? _en;
+
+/// Dile göre büyük harf. `toUpperCase` Türkçeyi bilmez ('his' → 'HIS');
+/// Türkçede i → İ, ı → I olur. Yunancada büyük harfle yazılan sözcük
+/// vurgu işareti almaz ('Ρύθμιση' → 'ΡΥΘΜΙΣΗ').
+String upper(String lang, String s) => switch (lang) {
+  'tr' => s.replaceAll('i', 'İ').replaceAll('ı', 'I').toUpperCase(),
+  'el' => _fold(s.toUpperCase(), _greekTonos),
+  _ => s.toUpperCase(),
+};
+
+/// Arama için küçük harf. `toLowerCase` Türkçeyi bilmez ('Işık' → 'işık'),
+/// bu yüzden I/ı/İ/i aynı harf sayılır: "ışık", "ISIK" ve "Işık" eşleşir;
+/// İngilizce isimler ("Iron") de bozulmaz. Vurgu işaretleri de yok sayılır
+/// ("cafe" → "Café", "νερο" → "Νερό"); Türkçe harfler (ç, ş, ö, ü) kalır.
+String searchKey(String s) => _fold(
+  s
+      .replaceAll('İ', 'i')
+      .toLowerCase()
+      .replaceAll('ı', 'i')
+      // Japonca adlarda satırın bölünmesini engelleyen görünmez birleştirici.
+      .replaceAll('\u2060', ''),
+  _accents,
+);
+
+/// Türk alfabesinin sırası; İngilizce isimlerde fazladan q, w, x de var.
+const _trAlphabet = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz';
+
+/// Alfabetik sıralama. `compareTo` karakter koduna bakar ve Ç, Ğ, İ, Ö, Ş, Ü
+/// ile başlayanları Z'nin arkasına atar; Türkçede her harf kendi yerinde
+/// durur. Diğer dillerde vurgulu harf vurgusuz eşinin yanında sıralanır
+/// (é → e, ä → a, ё → е); eşitlikte vurgusuz önce gelir.
+int compareText(String lang, String a, String b) {
+  if (lang != 'tr') {
+    String key(String s) => _fold(lowerText(lang, s), _sortFold);
+    final d = key(a).compareTo(key(b));
+    return d != 0 ? d : lowerText(lang, a).compareTo(lowerText(lang, b));
+  }
+  int rank(int c) {
+    final ch = String.fromCharCode(c);
+    final i = _trAlphabet.indexOf(ch);
+    // Alfabe dışındakiler (rakam, boşluk, işaret) harflerden önce gelir.
+    return i < 0 ? c - 0x10000 : i;
+  }
+
+  final x = lowerText(lang, a).runes.toList();
+  final y = lowerText(lang, b).runes.toList();
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    final d = rank(x[i]) - rank(y[i]);
+    if (d != 0) return d;
+  }
+  return x.length - y.length;
+}
+
+/// Dile göre küçük harf: Türkçede I → ı, İ → i.
+String lowerText(String lang, String s) => lang == 'tr'
+    ? s.replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase()
+    : s.toLowerCase();
+
+String _fold(String s, Map<String, String> table) {
+  final b = StringBuffer();
+  for (final ch in s.split('')) {
+    b.write(table[ch] ?? ch);
+  }
+  return b.toString();
+}
+
+/// Büyük Yunan harflerinden vurgu (tonos) kalkar.
+const _greekTonos = {
+  'Ά': 'Α', 'Έ': 'Ε', 'Ή': 'Η', 'Ί': 'Ι', 'Ό': 'Ο', 'Ύ': 'Υ', 'Ώ': 'Ω', //
+  'ΐ': 'Ϊ', 'ΰ': 'Ϋ', // toUpperCase bu ikisini küçük bırakır
+};
+
+/// Aramada yok sayılan vurgular (küçük harf). Türkçe ve Almancada ayrı harf
+/// olan ç, ş, ğ, ö, ü, ä, ß ve İspanyolcadaki ñ olduğu gibi kalır.
+const _accents = {
+  'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'å': 'a', //
+  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', //
+  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i', //
+  'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', //
+  'ú': 'u', 'ù': 'u', 'û': 'u', 'ý': 'y', 'ÿ': 'y', 'œ': 'oe', 'æ': 'ae',
+  'ά': 'α', 'έ': 'ε', 'ή': 'η', 'ί': 'ι', 'ϊ': 'ι', 'ΐ': 'ι', //
+  'ό': 'ο', 'ύ': 'υ', 'ϋ': 'υ', 'ΰ': 'υ', 'ώ': 'ω', 'ς': 'σ', //
+  'ё': 'е',
+};
+
+/// Sıralamada harfin vurgusuz eşi; aramadakilere ek olarak ä, ö, ü, ñ, ç.
+const _sortFold = {
+  ..._accents,
+  'ä': 'a', 'ö': 'o', 'ü': 'u', 'ß': 'ss', 'ñ': 'n', 'ç': 'c', //
+};

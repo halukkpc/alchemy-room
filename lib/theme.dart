@@ -16,7 +16,22 @@ class AppColors {
 }
 
 /// Tüm platformlarda aynı görünmesi için gömülü Noto Color Emoji.
+///
+/// Temaya yedek font olarak verilmez: ana font adı olmayan metinde yedek
+/// öne geçer ve boşluk, rakam gibi emoji fontunda da bulunan karakterler
+/// ondan çizilir (Android'de kelime araları çok açılıyordu). Emojiler bu
+/// fontu [emojiStyle] ya da [emojiSpan] ile tek tek alır.
 const emojiFont = 'NotoColorEmoji';
+
+/// Yalnızca emojiden oluşan bir metin için stil.
+TextStyle emojiStyle(double size) =>
+    TextStyle(fontFamily: emojiFont, fontSize: size);
+
+/// Yazının içindeki emoji: yalnızca bu parça emoji fontuyla çizilir.
+TextSpan emojiSpan(String emoji) => TextSpan(
+  text: emoji,
+  style: const TextStyle(fontFamily: emojiFont),
+);
 
 /// Başlık ve sayılar için serif. Emoji fontu yedekte olmasın: serif yüklü
 /// olmayan yerde (ör. web) rakamlar ve boşluk ona düşüp gri ve geniş çıkıyor.
@@ -37,7 +52,6 @@ ThemeData buildTheme() => ThemeData(
   textTheme: ThemeData.dark().textTheme.apply(
     bodyColor: AppColors.ink,
     displayColor: AppColors.ink,
-    fontFamilyFallback: const [emojiFont],
   ),
   dialogTheme: DialogThemeData(
     backgroundColor: AppColors.bg2,
@@ -139,23 +153,37 @@ class GoldBar extends StatelessWidget {
 }
 
 class SquareButton extends StatelessWidget {
-  const SquareButton({super.key, required this.child, required this.onTap});
+  const SquareButton({
+    super.key,
+    required this.child,
+    required this.onTap,
+    required this.label,
+  });
   final Widget child;
   final VoidCallback onTap;
 
+  /// Ekran okuyucunun söyleyeceği ad; ikon ya da emoji okunmaz.
+  final String label;
+
   @override
-  Widget build(BuildContext context) => GestureDetector(
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    excludeSemantics: true,
     onTap: onTap,
-    child: Container(
-      width: 44,
-      height: 44,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.card,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.cardBorder),
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.cardBorder),
+        ),
+        child: child,
       ),
-      child: child,
     ),
   );
 }

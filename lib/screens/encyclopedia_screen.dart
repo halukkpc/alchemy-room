@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../game_state.dart';
 import '../main.dart' show fadeRoute;
 import '../models.dart';
+import '../strings.dart';
 import '../theme.dart';
 import '../widgets/filters.dart';
 import '../widgets/medallion.dart';
@@ -37,33 +38,52 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
       ],
   };
 
+  /// İki sekme: öğe listesi ve simya üzerine genel bilgiler.
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      bottom: false,
-      child: ListenableBuilder(
-        listenable: game,
-        builder: (context, _) => Column(
-          children: [
-            _TopBar(game: game),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: SearchField(
-                hint: game.t('encSearch'),
-                onChanged: (v) => setState(() => _query = v.toLowerCase()),
+  Widget build(BuildContext context) => DefaultTabController(
+    length: 2,
+    child: Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: ListenableBuilder(
+          listenable: game,
+          builder: (context, _) => Column(
+            children: [
+              _TopBar(game: game),
+              _Tabs(game: game),
+              const SizedBox(height: 10),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    _itemsTab(context),
+                    _Guide(sections: game.lore.guide(game.lang), game: game),
+                  ],
+                ),
               ),
-            ),
-            LayerChips(
-              game: game,
-              selected: _layers,
-              onChanged: (next) => setState(() => _layers = next),
-            ),
-            const SizedBox(height: 4),
-            Expanded(child: _list(context)),
-          ],
+            ],
+          ),
         ),
       ),
     ),
+  );
+
+  Widget _itemsTab(BuildContext context) => Column(
+    children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+        child: SearchField(
+          hint: game.t('encSearch'),
+          onChanged: (v) => setState(() => _query = searchKey(v)),
+        ),
+      ),
+      LayerChips(
+        game: game,
+        selected: _layers,
+        onChanged: (next) => setState(() => _layers = next),
+      ),
+      const SizedBox(height: 4),
+      Expanded(child: _list(context)),
+    ],
   );
 
   Widget _list(BuildContext context) {
@@ -76,7 +96,9 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
           : [
               for (final i in all)
                 if (game.has(i.id) &&
-                    '${i.name} ${i.nameTr}'.toLowerCase().contains(_query))
+                    searchKey(
+                      '${i.name} ${i.nameTr} ${game.label(i)} ${i.sortKey(game.lang)}',
+                    ).contains(_query))
                   i,
             ];
       if (shown.isEmpty) continue;
@@ -140,6 +162,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
           const SizedBox(height: 4),
           MedallionLabel(
             known ? game.label(it) : '???',
+            lang: game.lang,
             fontSize: 10.5,
             color: known ? AppColors.ink2 : AppColors.ink3,
           ),
@@ -182,7 +205,8 @@ class _EntryScreenState extends State<EntryScreen> {
     final hidden = uses.length - known.length;
 
     final name = g.label(it);
-    final otherName = g.lang == 'tr' ? it.name : it.nameTr;
+    // Altında İngilizce adı; İngilizcede Türkçesi.
+    final otherName = g.lang == 'en' ? it.nameTr : it.name;
     final text = g.lore.text(it.id, g.lang);
     final nth = g.found.indexOf(it.id) + 1;
 
@@ -287,8 +311,16 @@ class _EntryScreenState extends State<EntryScreen> {
                     if (hidden > 0)
                       Padding(
                         padding: const EdgeInsets.only(top: 10),
-                        child: Text(
-                          '🔒 ${g.t('encHidden').replaceAll('{n}', '$hidden')}',
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              emojiSpan('🔒'),
+                              TextSpan(
+                                text:
+                                    ' ${g.t('encHidden').replaceAll('{n}', '$hidden')}',
+                              ),
+                            ],
+                          ),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: AppColors.ink3,
@@ -324,7 +356,12 @@ class _EntryScreenState extends State<EntryScreen> {
           children: [
             Medallion(emoji: i.emoji, icon: i.icon, diameter: 42),
             const SizedBox(height: 3),
-            MedallionLabel(g.label(i), fontSize: 9.5, color: AppColors.ink2),
+            MedallionLabel(
+              g.label(i),
+              lang: g.lang,
+              fontSize: 9.5,
+              color: AppColors.ink2,
+            ),
           ],
         ),
       ),
@@ -395,6 +432,7 @@ class _TopBar extends StatelessWidget {
             game.tap();
             Navigator.pop(context);
           },
+          label: game.t('back'),
           child: const Icon(Icons.arrow_back_rounded, size: 22),
         ),
         Expanded(
@@ -408,6 +446,112 @@ class _TopBar extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// "Öğeler | Simya" sekme seçicisi; seçili sekme altın dolgulu.
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.game});
+  final GameState game;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 40,
+    margin: const EdgeInsets.symmetric(horizontal: 12),
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: AppColors.card,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppColors.cardBorder),
+    ),
+    child: TabBar(
+      onTap: (_) => game.tap(),
+      dividerColor: Colors.transparent,
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicator: BoxDecoration(
+        color: AppColors.gold,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      labelColor: const Color(0xFF2B1A00),
+      unselectedLabelColor: AppColors.ink2,
+      labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+      splashFactory: NoSplash.splashFactory,
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+      tabs: [
+        Tab(key: const ValueKey('tab-items'), text: game.t('encTabItems')),
+        Tab(key: const ValueKey('tab-guide'), text: game.t('encTabGuide')),
+      ],
+    ),
+  );
+}
+
+/// Simya sekmesi: başlık başlık, madde madde genel bilgiler.
+class _Guide extends StatelessWidget {
+  const _Guide({required this.sections, required this.game});
+  final List<GuideSection> sections;
+  final GameState game;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sections.isEmpty) {
+      return Center(
+        child: Text(
+          game.t('none'),
+          style: const TextStyle(color: AppColors.ink3),
+        ),
+      );
+    }
+    return ListView(
+      key: const ValueKey('guide'),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        24 + MediaQuery.paddingOf(context).bottom,
+      ),
+      children: [
+        for (final s in sections) ...[
+          _SectionTitle(s.title),
+          GlassCard(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              children: [
+                for (final (i, item) in s.items.indexed) ...[
+                  if (i > 0) const SizedBox(height: 10),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Madde işareti: küçük altın eşkenar dörtgen.
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8, right: 12),
+                        child: Transform.rotate(
+                          angle: .785398,
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            color: AppColors.gold,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Text(
+                          item,
+                          style: const TextStyle(
+                            color: AppColors.ink,
+                            fontSize: 15,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }
 
 class _CategoryHeader extends StatelessWidget {

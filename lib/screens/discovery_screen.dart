@@ -3,12 +3,43 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../game_state.dart';
+import '../main.dart' show celebrationRoute;
 import '../models.dart';
+import '../sfx.dart';
 import '../theme.dart';
 import '../widgets/emoji_text.dart';
 import '../widgets/medallion.dart';
 import '../widgets/opus.dart';
 import 'encyclopedia_screen.dart';
+
+/// Sıradaki kutlamaları ([GameState.celebrate]) birer birer keşif ekranıyla
+/// gösterir.
+/// Büyük Eser öğeleri kendi kutlamalarını (ve Taş oyunun finalini) burada
+/// alır. Gösterim sürerken yapılan çağrı bir şey yapmaz; yeni gelenler aynı
+/// döngüde sıraya girer.
+Future<void> showCelebrations(BuildContext context, GameState game) async {
+  if (game.celebrating) return;
+  game.celebrating = true;
+  try {
+    while (context.mounted && game.hasCelebrations) {
+      final c = game.nextCelebration()!;
+      game.sfx(c.item.opus ? Sfx.win : Sfx.discover);
+      game.buzz(Haptic.hard);
+      await Navigator.of(context).push(
+        celebrationRoute(
+          DiscoveryScreen(
+            game: game,
+            item: c.item,
+            from: c.from,
+            byTime: c.byTime,
+          ),
+        ),
+      );
+    }
+  } finally {
+    game.celebrating = false;
+  }
+}
 
 /// Yeni öğe keşfedilince açılan tam ekran kutlama. Büyük Eser öğelerinde
 /// evrenin rengine bürünür, kıvılcım saçar ve beş durağı gösterir.
@@ -35,7 +66,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
   late final _rays = AnimationController(
     vsync: this,
     duration: const Duration(seconds: 24),
-  )..repeat();
+  );
   late final _enter = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -45,14 +76,29 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
     duration: const Duration(milliseconds: 2400),
   );
 
+  // Her build'de yeniden kurulursa _enter'a dinleyici birikir.
+  late final _pop = _curve(Curves.elasticOut, 0, .75);
+  late final _fade = _curve(Curves.easeOut, .3, .8);
+  late final _tapHint = _curve(Curves.easeIn, .6, 1);
+
+  CurvedAnimation _curve(Curve c, double from, double to) => CurvedAnimation(
+    parent: _enter,
+    curve: Interval(from, to, curve: c),
+  );
+
   @override
   void initState() {
     super.initState();
+    // Animasyonlar azaltılmışsa ışınlar durur; boşuna kare çizilmesin.
+    if (!widget.game.reduceMotion) _rays.repeat();
     if (widget.item.opus && !widget.game.reduceMotion) _burst.forward();
   }
 
   @override
   void dispose() {
+    _pop.dispose();
+    _fade.dispose();
+    _tapHint.dispose();
     _rays.dispose();
     _enter.dispose();
     _burst.dispose();
@@ -63,12 +109,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
   Widget build(BuildContext context) {
     final g = widget.game, it = widget.item;
     final still = g.reduceMotion;
-    CurvedAnimation curve(Curve c, double from, double to) => CurvedAnimation(
-      parent: _enter,
-      curve: Interval(from, to, curve: c),
-    );
-    final pop = curve(Curves.elasticOut, 0, .75);
-    final fade = curve(Curves.easeOut, .3, .8);
+    final pop = _pop, fade = _fade;
 
     final opus = it.opus;
     final accent = opus ? opusColor(it.id) : AppColors.gold;
@@ -112,9 +153,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
             IgnorePointer(
               child: AnimatedBuilder(
                 animation: _rays,
-                builder: (_, _) => CustomPaint(
-                  painter: _RayPainter(still ? 0 : _rays.value, accent),
-                ),
+                builder: (_, _) =>
+                    CustomPaint(painter: _RayPainter(_rays.value, accent)),
               ),
             ),
             SafeArea(
@@ -132,7 +172,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                           color: opus ? accent : AppColors.gold2,
                           fontSize: 13,
                           fontWeight: FontWeight.w800,
-                          letterSpacing: 3,
+                          letterSpacing: 1.4,
                         ),
                       ),
                     ),
@@ -228,8 +268,13 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                                 horizontal: 12,
                                 vertical: 6,
                               ),
-                              child: Text(
-                                '📖 ${g.t('encRead')}',
+                              child: Text.rich(
+                                TextSpan(
+                                  children: [
+                                    emojiSpan('📖'),
+                                    TextSpan(text: ' ${g.t('encRead')}'),
+                                  ],
+                                ),
                                 style: const TextStyle(
                                   color: AppColors.gold2,
                                   fontSize: 14,
@@ -245,7 +290,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                     ),
                     const Spacer(flex: 4),
                     FadeTransition(
-                      opacity: curve(Curves.easeIn, .6, 1),
+                      opacity: _tapHint,
                       child: Text(
                         g.t('discTap'),
                         style: const TextStyle(

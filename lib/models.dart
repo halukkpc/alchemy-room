@@ -7,6 +7,8 @@ class Item {
     required this.id,
     required this.name,
     required this.nameTr,
+    this.names = const {},
+    this.sortKeys = const {},
     required this.emoji,
     this.icon,
     required this.category,
@@ -20,6 +22,13 @@ class Item {
   final String id;
   final String name;
   final String nameTr;
+
+  /// Türkçe ve İngilizce dışındaki dillerde adı (`name_de` → `de`).
+  final Map<String, String> names;
+
+  /// Adın harf sırası işe yaramayan dillerde sıralama anahtarı
+  /// (`sort_ja` → `ja`: hiragana okunuş).
+  final Map<String, String> sortKeys;
   final String emoji;
 
   /// Varsa emoji yerine bu görsel (asset yolu) gösterilir.
@@ -31,7 +40,15 @@ class Item {
   final bool goal;
   final int? autoUnlockAt;
 
-  String label(String lang) => lang == 'tr' ? nameTr : name;
+  /// Dildeki adı; çevirisi yoksa İngilizcesi.
+  String label(String lang) => switch (lang) {
+    'tr' => nameTr,
+    'en' => name,
+    _ => names[lang] ?? name,
+  };
+
+  /// A–Z sıralamasında kullanılan anahtar; yoksa dildeki adı.
+  String sortKey(String lang) => sortKeys[lang] ?? label(lang);
 
   /// Büyük Eser'in bir evresi ya da Felsefe Taşı'nın kendisi.
   bool get opus => category == 'magnum_opus';
@@ -86,6 +103,9 @@ class RecipeBook {
 
   /// Büyük Eser öğeleri, dosyadaki sırayla: Nigredo → … → Felsefe Taşı.
   late final List<Item> opus = itemList.where((i) => i.opus).toList();
+
+  /// Oyunun hedefi (Felsefe Taşı); bulununca oyun kazanılır.
+  late final Item? goal = itemList.where((i) => i.goal).firstOrNull;
   int get total => itemList.length;
 
   /// Sıralı çift anahtarı: (a,b) ile (b,a) aynı tarife gider.
@@ -110,6 +130,17 @@ class RecipeBook {
           id: raw['id'] as String,
           name: raw['name'] as String,
           nameTr: raw['name_tr'] as String,
+          names: {
+            for (final e in (raw as Map).entries)
+              if (e.key case final String k
+                  when k.startsWith('name_') && k != 'name_tr')
+                k.substring(5): e.value as String,
+          },
+          sortKeys: {
+            for (final e in raw.entries)
+              if (e.key case final String k when k.startsWith('sort_'))
+                k.substring(5): e.value as String,
+          },
           emoji: raw['emoji'] as String,
           icon: raw['icon'] as String?,
           category: raw['category'] as String,
@@ -134,15 +165,28 @@ class RecipeBook {
   }
 }
 
-/// `encyclopedia.json`: her öğe için iki dilde ansiklopedi metni.
+/// Ansiklopedinin "Simya" sekmesindeki bir başlık ve maddeleri.
+class GuideSection {
+  const GuideSection(this.title, this.items);
+  final String title;
+  final List<String> items;
+}
+
+/// `encyclopedia.json`: her öğe için iki dilde ansiklopedi metni ve simya
+/// üzerine genel bilgiler (`guide`).
 class Lore {
-  const Lore(this._entries);
-  const Lore.empty() : _entries = const {};
+  const Lore(this._entries, [this._guide = const {}]);
+  const Lore.empty() : _entries = const {}, _guide = const {};
 
   final Map<String, Map<String, String>> _entries;
+  final Map<String, List<GuideSection>> _guide;
 
   /// Metin yoksa null; sayfa açıklama kısmını gizler.
   String? text(String id, String lang) => _entries[id]?[lang];
+
+  /// Simya üzerine genel bilgiler; dilde yoksa İngilizcesi, o da yoksa boş.
+  List<GuideSection> guide(String lang) =>
+      _guide[lang] ?? _guide['en'] ?? const [];
 
   Iterable<String> get ids => _entries.keys;
 
@@ -157,11 +201,22 @@ class Lore {
     }
   }
 
-  factory Lore.fromJson(Map<String, dynamic> json) => Lore({
-    for (final e in (json['entries'] as Map).entries)
-      e.key as String: {
-        for (final t in (e.value as Map).entries)
-          t.key as String: t.value as String,
-      },
-  });
+  factory Lore.fromJson(Map<String, dynamic> json) => Lore(
+    {
+      for (final e in (json['entries'] as Map).entries)
+        e.key as String: {
+          for (final t in (e.value as Map).entries)
+            t.key as String: t.value as String,
+        },
+    },
+    {
+      for (final e in ((json['guide'] as Map?) ?? const {}).entries)
+        e.key as String: [
+          for (final s in e.value as List)
+            GuideSection((s as Map)['title'] as String, [
+              for (final i in s['items'] as List) i as String,
+            ]),
+        ],
+    },
+  );
 }

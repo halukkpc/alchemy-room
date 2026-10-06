@@ -8,10 +8,18 @@ import 'theme.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Yeni Android sürümleri uygulamayı kenardan kenara çizer ve gezinme
+  // çubuğu rengini yok sayar; 3 tuşlu gezinmede üstüne gri bir kontrast
+  // perdesi koyar. Çubuk saydam kalır, arkasında uygulamanın arka planı
+  // görünür; ekranlar alttaki boşluğu MediaQuery/SafeArea ile bırakır.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     SystemUiOverlayStyle.light.copyWith(
       statusBarColor: Colors.transparent,
-      systemNavigationBarColor: AppColors.bg0,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.light,
+      systemNavigationBarContrastEnforced: false,
     ),
   );
   runApp(AlchemyApp(game: await GameState.create()));
@@ -22,26 +30,35 @@ class AlchemyApp extends StatelessWidget {
   final GameState game;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: game,
-    builder: (context, _) => MaterialApp(
-      title: 'Alchemy Room',
-      debugShowCheckedModeBanner: false,
-      theme: buildTheme(),
-      // Tüm ekranlar arkasında aynı arka planı paylaşır; geniş ekranlarda telefon genişliğine sıkıştırılır.
-      builder: (context, child) => ColoredBox(
-        color: const Color(0xFF05030D),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 480),
-            child: AppBackground(child: child!),
-          ),
+  // Oyun durumunu dinlemez: her ekran kendi ihtiyacını dinler. Burada
+  // dinlemek her keşifte tüm uygulamayı ve temayı yeniden kurardı.
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'Alchemy Room',
+    debugShowCheckedModeBanner: false,
+    theme: buildTheme(),
+    // Tüm ekranlar arkasında aynı arka planı paylaşır; geniş ekranlarda telefon genişliğine sıkıştırılır.
+    builder: (context, child) => ColoredBox(
+      color: const Color(0xFF05030D),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: AppBackground(child: child!),
         ),
       ),
-      home: StartScreen(game: game),
     ),
+    home: StartScreen(game: game),
   );
 }
+
+/// Keşif kutlamaları: alttaki ekranın üstünde saydam açılır.
+Route<void> celebrationRoute(Widget page) => PageRouteBuilder<void>(
+  opaque: false,
+  pageBuilder: (_, _, _) => page,
+  transitionDuration: const Duration(milliseconds: 350),
+  reverseTransitionDuration: const Duration(milliseconds: 200),
+  transitionsBuilder: (_, anim, _, child) =>
+      FadeTransition(opacity: anim, child: child),
+);
 
 /// Ekranlar arası yumuşak geçiş.
 Route<T> fadeRoute<T>(Widget page) => PageRouteBuilder<T>(

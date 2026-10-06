@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -13,11 +14,38 @@ const _prefsKey = 'simya.v1';
 /// Dokunsal geri bildirim şiddeti; ayarlardaki seviyeye göre gerçek titreşime çevrilir.
 enum Haptic { tick, soft, hard }
 
+/// Titreşim şiddeti ayarı; kayıtta adıyla tutulur.
+enum HapticLevel { off, light, strong }
+
+/// Çalışma alanındaki parça boyutu; kayıtta [key] ile tutulur.
+enum PieceSize {
+  small('s', 56),
+  medium('m', 66),
+  large('l', 80);
+
+  const PieceSize(this.key, this.px);
+  final String key;
+  final double px;
+}
+
+/// Envanter sırası: keşif sırası ya da alfabetik; kayıtta adıyla tutulur.
+enum SortOrder { found, az }
+
 /// Bir ipucu: bu iki öğeyi birleştir, henüz keşfedilmemiş [result] çıkar.
 class Hint {
   const Hint(this.a, this.b, this.result);
   final Item a, b, result;
   String get key => RecipeBook.pairKey(a.id, b.id);
+}
+
+/// Gösterilmeyi bekleyen bir keşif kutlaması.
+class Celebration {
+  const Celebration(this.item, {this.from, this.byTime = false});
+  final Item item;
+
+  /// Keşfi veren tarif; zamanla açılanlarda yok.
+  final (Item, Item)? from;
+  final bool byTime;
 }
 
 /// Keşifler, ayarlar ve kalıcılık. UI bu nesneyi dinler.
@@ -26,9 +54,10 @@ class GameState extends ChangeNotifier {
     this.book,
     this._prefs, {
     this.lore = const Lore.empty(),
-    SoundPlayer player = const SilentSoundPlayer(),
-  }) : _player = player {
-    _restore();
+    this._player = const SilentSoundPlayer(),
+    String? deviceLanguage,
+  }) {
+    _restore(deviceLanguage);
   }
 
   final RecipeBook book;
@@ -36,37 +65,66 @@ class GameState extends ChangeNotifier {
   final SharedPreferences _prefs;
   final SoundPlayer _player;
 
-  List<String> found = [];
+  /// Keşif sırasıyla bulunan öğeler; yalnızca okunur, eklemek için
+  /// [discover]. Üyelik [has] ile, kümeden sorulur: ipucu araması tüm
+  /// tarifleri dolaşır.
+  List<String> get found => UnmodifiableListView(_found);
+  set found(List<String> ids) {
+    _found = ids;
+    _foundSet = ids.toSet();
+  }
+
+  List<String> _found = [];
+  Set<String> _foundSet = {};
   Set<String> fresh = {};
-  bool won = false;
+
+  /// Hedef öğe (Taş) bulunduysa oyun kazanılmıştır.
+  bool get won => book.goal != null && has(book.goal!.id);
 
   /// Ana ekrandaki kürede açılışı oynatılmış Büyük Eser adımı (bkz. [opusLevel]).
   int opusShown = 0;
+
+  /// Sırada bekleyen kutlamalar. Ekranda değil burada durur: birleştirme
+  /// ekranından erken çıkılırsa ana ekran gösterir. Kaydedilmez.
+  final _celebrations = Queue<Celebration>();
+
+  /// Bir keşif ekranı açık; sıradakiler o kapanınca gelir.
+  bool celebrating = false;
+
   String? _activeHintKey; // gösterilmiş ama henüz çözülmemiş ipucu
+
+  /// Üst üste yeni öğe çıkarmayan birleştirme sayısı (tarifsiz çift ya da
+  /// zaten bilinen sonuç). Kaydedilmez; keşifte ve ipucunda sıfırlanır.
+  int misses = 0;
+
+  /// Bu kadar boş denemeden sonra ipucu butonu nabız gibi atıp parlar.
+  static const nudgeAfter = 5;
 
   bool sound = true;
   bool reduceMotion = false;
-  String haptic = 'strong'; // off | light | strong
-  String lang = 'tr';
-  String size = 'm'; // s | m | l
-  String sort = 'found'; // found | az
+  HapticLevel haptic = HapticLevel.strong;
+  String lang = 'tr'; // [languageNames] anahtarlarından biri
+  PieceSize size = PieceSize.medium;
+  SortOrder sort = SortOrder.found;
 
   static Future<GameState> create() async => GameState(
     await RecipeBook.load(),
     await SharedPreferences.getInstance(),
     lore: await Lore.load(),
     player: AudioSoundPlayer(),
+    deviceLanguage: PlatformDispatcher.instance.locale.languageCode,
   );
+
+  /// İlk açılışta oyunun dili: telefonun dili destekleniyorsa o,
+  /// değilse İngilizce.
+  static String startLanguage(String code) =>
+      languageNames.containsKey(code) ? code : 'en';
 
   String t(String key) => tr(lang, key);
   String label(Item i) => i.label(lang);
-  double get pieceSize => switch (size) {
-    's' => 56,
-    'l' => 80,
-    _ => 66,
-  };
+  double get pieceSize => size.px;
   bool get started => found.length > book.baseItems.length;
-  bool has(String id) => found.contains(id);
+  bool has(String id) => _foundSet.contains(id);
 
   /// Bulunan Büyük Eser öğesi sayısı: 1-4 evreler (küredeki halkalar),
   /// 5 Felsefe Taşı. Evreler birbirinden yapıldığı için sırayla gelir.
@@ -74,11 +132,15 @@ class GameState extends ChangeNotifier {
 
   // ---------------- oyun ----------------
 
-  /// Yeni bir öğe bulunduysa true döner.
+  /// Yeni bir öğe bulunduysa true döner. Kutlamayı sıraya koymaz; onu
+  /// çağıran ekran [celebrate] ile yapar.
   bool discover(String id) {
-    if (!book.items.containsKey(id) || has(id)) return false;
-    found.add(id);
+    final item = book.items[id];
+    if (item == null || has(id)) return false;
+    _found.add(id);
+    _foundSet.add(id);
     fresh.add(id);
+    misses = 0;
     _save();
     notifyListeners();
     return true;
@@ -89,12 +151,43 @@ class GameState extends ChangeNotifier {
       .where((i) => !has(i.id) && found.length >= i.autoUnlockAt!)
       .toList();
 
+  /// Eşiği geçilmiş öğeleri hemen keşfeder ve döner. Biri açılınca sayı
+  /// artar ve başka bir eşik de geçilebilir; hepsi bir arada açılır.
+  List<Item> unlockDue() {
+    final out = <Item>[];
+    for (var due = dueAutoUnlocks; due.isNotEmpty; due = dueAutoUnlocks) {
+      for (final i in due) {
+        if (discover(i.id)) out.add(i);
+      }
+    }
+    return out;
+  }
+
+  /// Kutlamayı sıraya koyar; gösterimi `showCelebrations` yapar.
+  void celebrate(Celebration c) => _celebrations.add(c);
+
+  bool get hasCelebrations => _celebrations.isNotEmpty;
+
+  /// Sıradaki kutlamayı çıkarıp verir; sıra boşsa null.
+  Celebration? nextCelebration() =>
+      _celebrations.isEmpty ? null : _celebrations.removeFirst();
+
   void markSeen(String id) {
     if (fresh.remove(id)) {
       _save();
       notifyListeners();
     }
   }
+
+  /// Birleştirme yeni öğe vermedi. Eşik aşılınca ipucu butonu uyanır.
+  void recordMiss() {
+    misses++;
+    if (misses == nudgeAfter) notifyListeners();
+  }
+
+  /// İpucu butonu dikkat çekmeli mi: yeterince boş deneme oldu ve
+  /// önerilebilecek bir tarif var (yoksa oyuncu "öneri yok" görürdü).
+  bool get hintNudge => misses >= nudgeAfter && findHint() != null;
 
   /// Ana ekran bu adıma kadar açılışı gösterdi; tekrar oynatılmaz.
   void markOpusShown(int level) {
@@ -103,16 +196,12 @@ class GameState extends ChangeNotifier {
     _save();
   }
 
-  void markWon() {
-    won = true;
-    _save();
-  }
-
   void reset() {
     found = book.baseItems.map((i) => i.id).toList();
     fresh = {};
-    won = false;
+    _celebrations.clear();
     opusShown = 0;
+    misses = 0;
     _activeHintKey = null;
     _save();
     notifyListeners();
@@ -148,6 +237,10 @@ class GameState extends ChangeNotifier {
   Hint? useHint() {
     final hint = findHint();
     _activeHintKey = hint?.key;
+    if (misses > 0) {
+      misses = 0;
+      notifyListeners();
+    }
     return hint;
   }
 
@@ -156,10 +249,10 @@ class GameState extends ChangeNotifier {
   void update({
     bool? sound,
     bool? reduceMotion,
-    String? haptic,
+    HapticLevel? haptic,
     String? lang,
-    String? size,
-    String? sort,
+    PieceSize? size,
+    SortOrder? sort,
   }) {
     this.sound = sound ?? this.sound;
     this.reduceMotion = reduceMotion ?? this.reduceMotion;
@@ -178,8 +271,8 @@ class GameState extends ChangeNotifier {
   }
 
   void buzz(Haptic h) {
-    if (haptic == 'off') return;
-    final strong = haptic == 'strong';
+    if (haptic == HapticLevel.off) return;
+    final strong = haptic == HapticLevel.strong;
     switch (h) {
       case Haptic.tick:
         strong ? HapticFeedback.lightImpact() : HapticFeedback.selectionClick();
@@ -198,34 +291,61 @@ class GameState extends ChangeNotifier {
 
   // ---------------- kalıcılık ----------------
 
-  void _restore() {
+  /// [deviceLanguage] yalnızca kayıt yokken ya da okunamadığında dili
+  /// belirler; sonra oyuncunun seçimi kayıtta kalır.
+  void _restore(String? deviceLanguage) {
+    Map? d;
     try {
       final raw = _prefs.getString(_prefsKey);
-      if (raw != null) {
-        final d = jsonDecode(raw) as Map<String, dynamic>;
-        found = [
-          for (final id in (d['found'] as List? ?? []))
-            if (book.items.containsKey(id)) id as String,
-        ];
-        fresh = {for (final id in (d['fresh'] as List? ?? [])) id as String};
-        won = d['won'] == true;
+      if (raw != null) d = _pick<Map>(jsonDecode(raw));
+    } catch (e) {
+      debugPrint('Kayıt okunamadı: $e');
+    }
+    if (d == null && deviceLanguage != null) {
+      lang = startLanguage(deviceLanguage);
+    }
+    try {
+      if (d != null) {
+        // Her alan ayrı denetlenir: bozuk ya da tanınmayan bir değer yalnızca
+        // kendi varsayılanına döner, kaydın geri kalanını götürmez.
+        // Sırayı koruyarak tekrarları ve artık olmayan öğeleri at.
+        found = {
+          for (final id in _pick<List>(d['found']) ?? const [])
+            if (id is String && book.items.containsKey(id)) id,
+        }.toList();
+        fresh = {
+          for (final id in _pick<List>(d['fresh']) ?? const [])
+            if (id is String && has(id)) id,
+        };
         // Bu alandan önceki kayıtlar: bulunanlar zaten görülmüş sayılır.
-        opusShown = d['opusShown'] as int? ?? opusLevel;
-        final s = (d['settings'] as Map?) ?? {};
-        sound = s['sound'] as bool? ?? sound;
-        reduceMotion = s['reduce'] as bool? ?? reduceMotion;
-        lang = s['lang'] as String? ?? lang;
-        size = s['size'] as String? ?? size;
-        sort = s['sort'] as String? ?? sort;
+        opusShown = (_pick<int>(d['opusShown']) ?? opusLevel).clamp(
+          0,
+          book.opus.length,
+        );
+        final s = _pick<Map>(d['settings']) ?? const {};
+        sound = _pick<bool>(s['sound']) ?? sound;
+        reduceMotion = _pick<bool>(s['reduce']) ?? reduceMotion;
+        if (languageNames.containsKey(s['lang'])) lang = s['lang'] as String;
+        size = _byKey(PieceSize.values, s['size'], (v) => v.key) ?? size;
+        sort = _byKey(SortOrder.values, s['sort'], (v) => v.name) ?? sort;
         // Eski sürümde titreşim yalnızca aç/kapa idi.
         haptic =
-            s['haptic'] as String? ?? (s['vibrate'] == false ? 'off' : haptic);
+            _byKey(HapticLevel.values, s['haptic'], (v) => v.name) ??
+            (s['vibrate'] == false ? HapticLevel.off : haptic);
       }
     } catch (e) {
       debugPrint('Kayıt okunamadı: $e');
     }
-    if (found.isEmpty) found = book.baseItems.map((i) => i.id).toList();
+    // Sonraki bir sürümde eklenen temel öğeler eski kayıtlara da gelir.
+    final missing = book.baseItems.where((i) => !has(i.id)).map((i) => i.id);
+    found = [...missing, ...found];
   }
+
+  static T? _pick<T>(Object? v) => v is T ? v : null;
+
+  /// Kayıttaki [key]'e karşılık gelen seçenek; tanınmıyorsa null.
+  static E? _byKey<E>(List<E> values, Object? key, String Function(E) keyOf) =>
+      values.where((v) => keyOf(v) == key).firstOrNull;
 
   void _save() {
     _prefs.setString(
@@ -233,15 +353,14 @@ class GameState extends ChangeNotifier {
       jsonEncode({
         'found': found,
         'fresh': fresh.toList(),
-        'won': won,
         'opusShown': opusShown,
         'settings': {
           'sound': sound,
-          'haptic': haptic,
+          'haptic': haptic.name,
           'reduce': reduceMotion,
           'lang': lang,
-          'size': size,
-          'sort': sort,
+          'size': size.key,
+          'sort': sort.name,
         },
       }),
     );
