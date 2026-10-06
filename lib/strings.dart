@@ -287,8 +287,15 @@ String upper(String lang, String s) => switch (lang) {
 /// bu yüzden I/ı/İ/i aynı harf sayılır: "ışık", "ISIK" ve "Işık" eşleşir;
 /// İngilizce isimler ("Iron") de bozulmaz. Vurgu işaretleri de yok sayılır
 /// ("cafe" → "Café", "νερο" → "Νερό"); Türkçe harfler (ç, ş, ö, ü) kalır.
-String searchKey(String s) =>
-    _fold(s.replaceAll('İ', 'i').toLowerCase().replaceAll('ı', 'i'), _accents);
+String searchKey(String s) => _fold(
+  s
+      .replaceAll('İ', 'i')
+      .toLowerCase()
+      .replaceAll('ı', 'i')
+      // Japonca adlarda satırın bölünmesini engelleyen görünmez birleştirici.
+      .replaceAll('\u2060', ''),
+  _accents,
+);
 
 /// Türk alfabesinin sırası; İngilizce isimlerde fazladan q, w, x de var.
 const _trAlphabet = 'abcçdefgğhıijklmnoöpqrsştuüvwxyz';

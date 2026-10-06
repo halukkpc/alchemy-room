@@ -47,7 +47,7 @@ const pt = <String, String>{
   'size.m': 'Médio',
   'size.l': 'Grande',
   'lSort': 'Ordem do inventário',
-  'sort.found': 'Ordem de descoberta',
+  'sort.found': 'Por descoberta',
   'sort.az': 'A – Z',
   'lReduce': 'Reduzir animações',
   'dReduce': 'Uma interface mais calma',

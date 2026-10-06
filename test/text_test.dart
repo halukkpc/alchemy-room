@@ -56,6 +56,8 @@ void main() {
     expect(searchKey('Café Νερό').contains(searchKey('cafe νερο')), isTrue);
     expect(searchKey('Ёлка').contains(searchKey('елка')), isTrue);
     expect(searchKey('Şarap').contains(searchKey('sarap')), isFalse);
+    // Japonca evre adlarındaki görünmez birleştirici aramayı bozmaz.
+    expect(searchKey('黄\u2060化').contains(searchKey('黄化')), isTrue);
   });
 
   test('A–Z: Türkçe harfler kendi yerinde sıralanır', () {
