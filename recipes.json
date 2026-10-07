@@ -271,7 +271,8 @@
       "sort_ja": "ほこり",
       "emoji": "🟤💨",
       "category": "atmosphere_weather",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/dust.png"
     },
     {
       "id": "smoke",
@@ -305,7 +306,8 @@
       "sort_ja": "きり",
       "emoji": "🌁",
       "category": "atmosphere_weather",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/mist.png"
     },
     {
       "id": "steam",
@@ -1448,7 +1450,8 @@
       "sort_ja": "じゃんぐる",
       "emoji": "🦜",
       "category": "landforms_geography",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/jungle.png"
     },
     {
       "id": "insect",
@@ -2528,7 +2531,8 @@
       "sort_ja": "さく",
       "emoji": "🚧",
       "category": "dwellings_infrastructure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/fence.png"
     },
     {
       "id": "cave",
@@ -5371,7 +5375,8 @@
       "sort_ja": "ぷらずま",
       "emoji": "🟣⚡",
       "category": "science_physics",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/plasma.png"
     },
     {
       "id": "radiation",
@@ -5475,7 +5480,8 @@
       "sort_ja": "げんしりょく",
       "emoji": "🏭☢️",
       "category": "science_physics",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/nuclear.png"
     },
     {
       "id": "sound",
@@ -6089,7 +6095,8 @@
       "sort_ja": "たましい",
       "emoji": "💠",
       "category": "morality_philosophy",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/soul.png"
     },
     {
       "id": "death",
@@ -6244,7 +6251,8 @@
       "sort_ja": "ぶらっくほおる",
       "emoji": "🌌🕳️",
       "category": "cosmos_space",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/black_hole.png"
     },
     {
       "id": "meteor",
