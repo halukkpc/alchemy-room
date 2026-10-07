@@ -5842,23 +5842,6 @@
       "phase": "E4"
     },
     {
-      "id": "demigod",
-      "name": "Demigod",
-      "name_tr": "Yarı Tanrı",
-      "name_de": "Halbgott",
-      "name_es": "Semidiós",
-      "name_ru": "Полубог",
-      "name_it": "Semidio",
-      "name_el": "Ημίθεος",
-      "name_fr": "Demi-dieu",
-      "name_pt": "Semideus",
-      "name_ja": "半神",
-      "sort_ja": "はんしん",
-      "emoji": "🦸",
-      "category": "supernatural_magic",
-      "phase": "E4"
-    },
-    {
       "id": "idea",
       "name": "Idea",
       "name_tr": "Fikir",
@@ -11812,16 +11795,6 @@
       "result": "demon"
     },
     {
-      "a": "energy",
-      "b": "wizard",
-      "result": "demigod"
-    },
-    {
-      "a": "king",
-      "b": "magic",
-      "result": "demigod"
-    },
-    {
       "a": "human",
       "b": "light_bulb",
       "result": "idea"
@@ -12765,11 +12738,6 @@
       "a": "darkness",
       "b": "life",
       "result": "death"
-    },
-    {
-      "a": "magic",
-      "b": "warrior",
-      "result": "demigod"
     },
     {
       "a": "angel",
@@ -15432,11 +15400,6 @@
       "result": "transmutation"
     },
     {
-      "a": "elixir",
-      "b": "human",
-      "result": "demigod"
-    },
-    {
       "a": "dream",
       "b": "idea",
       "result": "story"
@@ -15495,11 +15458,6 @@
       "a": "computer",
       "b": "satellite",
       "result": "internet"
-    },
-    {
-      "a": "demigod",
-      "b": "story",
-      "result": "religion"
     },
     {
       "a": "mermaid",

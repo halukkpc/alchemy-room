@@ -817,16 +817,16 @@
       "ja": "菌類が地上に押し出す子実体で、本体は地下に何キロも広がる細い糸の網である。菌類は植物でも動物でもなく、木々の根をつなぐ網をつくる。錬金術師にとって、それは腐敗から生まれる神秘の生命である。"
     },
     "ivy": {
-      "tr": "Duvarlara ve ağaçlara tutunarak tırmanan, kışın da yeşil kalan sarmaşık. Antik Yunan’da şarap tanrısı Dionysos’un tacıydı; simyacı onu, her engeli sararak yukarı tırmanan sebatın simgesi olarak görür.",
-      "en": "An evergreen climber that clings to walls and trees as it rises. In ancient Greece it crowned Dionysus, god of wine; the alchemist sees it as the emblem of persistence, wrapping every obstacle on its way up.",
-      "de": "Eine immergrüne Kletterpflanze, die sich beim Aufsteigen an Mauern und Bäume klammert. Im alten Griechenland bekränzte er Dionysos, den Gott des Weines; der Alchemist sieht in ihm das Sinnbild der Beharrlichkeit, das jedes Hindernis auf dem Weg nach oben umschlingt.",
-      "es": "Una trepadora de hoja perenne que se aferra a muros y árboles al subir. En la antigua Grecia coronaba a Dioniso, dios del vino; el alquimista la ve como emblema de la perseverancia, que abraza cada obstáculo en su ascenso.",
-      "ru": "Вечнозелёная лиана, цепляющаяся за стены и деревья, поднимаясь вверх. В Древней Греции плющом венчали Диониса, бога вина; алхимик видит в нём символ упорства, обвивающего каждое препятствие на пути вверх.",
-      "it": "Un rampicante sempreverde che si aggrappa a muri e alberi mentre sale. Nell’antica Grecia incoronava Dioniso, dio del vino; l’alchimista la vede come emblema della perseveranza, che avvolge ogni ostacolo nella sua ascesa.",
-      "el": "Ένα αειθαλές αναρριχητικό που γαντζώνεται σε τοίχους και δέντρα καθώς ανεβαίνει. Στην αρχαία Ελλάδα στεφάνωνε τον Διόνυσο, θεό του κρασιού· ο αλχημιστής τον βλέπει ως έμβλημα της επιμονής, που αγκαλιάζει κάθε εμπόδιο στην ανάβασή του.",
-      "fr": "Une grimpante toujours verte qui s’accroche aux murs et aux arbres en montant. Dans la Grèce antique, il couronnait Dionysos, dieu du vin ; l’alchimiste y voit l’emblème de la persévérance, qui enlace chaque obstacle dans son ascension.",
-      "pt": "Uma trepadeira sempre verde que se agarra a muros e árvores enquanto sobe. Na Grécia antiga, coroava Dioniso, deus do vinho; o alquimista a vê como emblema da perseverança, que abraça cada obstáculo em sua subida.",
-      "ja": "壁や木にしがみつきながら登っていく常緑のつる植物。古代ギリシャでは、ぶどう酒の神ディオニュソスの冠となった。錬金術師はツタを、登る途中のあらゆる障害を抱きしめる粘り強さの象徴と見る。"
+      "tr": "Duvarlara ve ağaçlara tutunarak tırmanan, kışın da yeşil kalan sarmaşık. Simyacı onu, her engeli sararak yukarı tırmanan sebatın simgesi olarak görür.",
+      "en": "An evergreen climber that clings to walls and trees as it rises. The alchemist sees it as the emblem of persistence, wrapping every obstacle on its way up.",
+      "de": "Eine immergrüne Kletterpflanze, die sich beim Aufsteigen an Mauern und Bäume klammert. Der Alchemist sieht in ihm das Sinnbild der Beharrlichkeit, das jedes Hindernis auf dem Weg nach oben umschlingt.",
+      "es": "Una trepadora de hoja perenne que se aferra a muros y árboles al subir. El alquimista la ve como emblema de la perseverancia, que abraza cada obstáculo en su ascenso.",
+      "ru": "Вечнозелёная лиана, цепляющаяся за стены и деревья, поднимаясь вверх. Алхимик видит в ней символ упорства, обвивающего каждое препятствие на пути вверх.",
+      "it": "Un rampicante sempreverde che si aggrappa a muri e alberi mentre sale. L’alchimista la vede come emblema della perseveranza, che avvolge ogni ostacolo nella sua ascesa.",
+      "el": "Ένα αειθαλές αναρριχητικό που γαντζώνεται σε τοίχους και δέντρα καθώς ανεβαίνει. Ο αλχημιστής το βλέπει ως έμβλημα της επιμονής, που αγκαλιάζει κάθε εμπόδιο στην ανάβασή του.",
+      "fr": "Une grimpante toujours verte qui s’accroche aux murs et aux arbres en montant. L’alchimiste y voit l’emblème de la persévérance, qui enlace chaque obstacle dans son ascension.",
+      "pt": "Uma trepadeira sempre verde que se agarra a muros e árvores enquanto sobe. O alquimista a vê como emblema da perseverança, que abraça cada obstáculo em sua subida.",
+      "ja": "壁や木にしがみつきながら登っていく常緑のつる植物。錬金術師はツタを、登る途中のあらゆる障害を抱きしめる粘り強さの象徴と見る。"
     },
     "fruit": {
       "tr": "Çiçeğin olgunlaşmış, tohumu taşıyan bölümü. Tatlı etiyle hayvanları çağırır, onlar da tohumu uzaklara taşır; simyacılar meyvenin olgunlaşmasını, metallerin yavaş yavaş altına dönüşmesinin doğadaki eşi sayardı.",
@@ -1129,16 +1129,16 @@
       "ja": "体を支える、カルシウムとリン酸塩でできた生きた組織で、おとなの骨格には206本の骨がある。骨は絶えず生まれ変わり、折れればつながる。錬金術師は骨に、体の中の石、死後に残る痕跡を見る。"
     },
     "feather": {
-      "tr": "Kuşların keratinden yapılmış, hem uçmayı hem ısınmayı sağlayan örtüsü. Yüzyıllarca kaz tüyü kalem olarak kullanıldı; Mısır’da ölülerin kalbi, hakikat tanrıçası Maat’ın tüyüyle tartılırdı.",
-      "en": "The keratin covering of birds, giving both flight and warmth. For centuries goose quills served as pens; in Egypt the heart of the dead was weighed against the feather of Maat, goddess of truth.",
-      "de": "Die Hornbedeckung der Vögel, die zugleich Flug und Wärme schenkt. Jahrhundertelang dienten Gänsekiele als Schreibfedern; in Ägypten wurde das Herz des Toten gegen die Feder der Maat, der Göttin der Wahrheit, gewogen.",
-      "es": "La cubierta de queratina de las aves, que les da a la vez vuelo y abrigo. Durante siglos las plumas de ganso sirvieron para escribir; en Egipto el corazón del difunto se pesaba frente a la pluma de Maat, diosa de la verdad.",
-      "ru": "Роговой покров птиц, дающий и полёт, и тепло. Веками гусиные перья служили для письма; в Египте сердце умершего взвешивали против пера Маат, богини истины.",
-      "it": "Il rivestimento di cheratina degli uccelli, che dà insieme volo e calore. Per secoli le penne d’oca servirono per scrivere; in Egitto il cuore del defunto veniva pesato contro la piuma di Maat, dea della verità.",
-      "el": "Το κεράτινο κάλυμμα των πουλιών, που τους δίνει και πτήση και ζεστασιά. Για αιώνες τα φτερά της χήνας χρησίμευαν για γράψιμο· στην Αίγυπτο η καρδιά του νεκρού ζυγιζόταν απέναντι στο φτερό της Μάατ, θεάς της αλήθειας.",
-      "fr": "Le revêtement de kératine des oiseaux, qui leur donne à la fois le vol et la chaleur. Pendant des siècles, les plumes d’oie servirent à écrire ; en Égypte, le cœur du défunt était pesé contre la plume de Maât, déesse de la vérité.",
-      "pt": "O revestimento de queratina das aves, que lhes dá voo e calor ao mesmo tempo. Por séculos, penas de ganso serviram para escrever; no Egito, o coração do morto era pesado contra a pena de Maat, deusa da verdade.",
-      "ja": "鳥の体を覆うケラチンの覆いで、飛ぶ力と暖かさの両方を与える。何世紀もの間、ガチョウの羽根はペンとして使われた。エジプトでは、死者の心臓が真理の女神マアトの羽根と天秤にかけられた。"
+      "tr": "Kuşların keratinden yapılmış, hem uçmayı hem ısınmayı sağlayan örtüsü. Yüzyıllarca kaz tüyü kalem olarak kullanıldı.",
+      "en": "The keratin covering of birds, giving both flight and warmth. For centuries goose quills served as pens.",
+      "de": "Die Hornbedeckung der Vögel, die zugleich Flug und Wärme schenkt. Jahrhundertelang dienten Gänsekiele als Schreibfedern.",
+      "es": "La cubierta de queratina de las aves, que les da a la vez vuelo y abrigo. Durante siglos las plumas de ganso sirvieron para escribir.",
+      "ru": "Роговой покров птиц, дающий и полёт, и тепло. Веками гусиные перья служили для письма.",
+      "it": "Il rivestimento di cheratina degli uccelli, che dà insieme volo e calore. Per secoli le penne d’oca servirono per scrivere.",
+      "el": "Το κεράτινο κάλυμμα των πουλιών, που τους δίνει και πτήση και ζεστασιά. Για αιώνες τα φτερά της χήνας χρησίμευαν για γράψιμο.",
+      "fr": "Le revêtement de kératine des oiseaux, qui leur donne à la fois le vol et la chaleur. Pendant des siècles, les plumes d’oie servirent à écrire.",
+      "pt": "O revestimento de queratina das aves, que lhes dá voo e calor ao mesmo tempo. Por séculos, penas de ganso serviram para escrever.",
+      "ja": "鳥の体を覆うケラチンの覆いで、飛ぶ力と暖かさの両方を与える。何世紀もの間、ガチョウの羽根はペンとして使われた。"
     },
     "honey": {
       "tr": "Arıların çiçek nektarını kovanda olgunlaştırarak ürettiği tatlı madde. Mısır mezarlarında bulunan binlerce yıllık bal hâlâ bozulmamıştı; simyacılar balı, çiçeklerin özünün bozulmaz altın bir sıvıya dönüşmesi olarak överdi.",
@@ -2557,16 +2557,16 @@
       "ja": "酵母が糖を発酵させてできる、揮発しやすく燃えやすい液体。その名はアラビア語のアル・クフルに由来する。中世の錬金術師はこれを蒸留し、「aqua vitae（命の水）」と呼んだ。"
     },
     "beer": {
-      "tr": "Tahılların, özellikle arpanın mayalanmasıyla yapılan içki. Mezopotamya’da 5.000 yıl önce yapıldığı bilinir ve Sümerlerin bira tanrıçası Ninkasi için yazdıkları bir ilahi, aynı zamanda bir tarifti; simyacı birada, tahılın canlı mayayla dönüşümünü görür.",
-      "en": "A drink made by fermenting grains, especially barley. It was brewed in Mesopotamia 5,000 years ago, and a Sumerian hymn to the beer goddess Ninkasi doubles as a recipe; the alchemist sees in beer grain transformed by living yeast.",
-      "de": "Ein Getränk aus vergorenem Getreide, vor allem Gerste. Schon vor 5.000 Jahren wurde es in Mesopotamien gebraut, und ein sumerischer Hymnus an die Biergöttin Ninkasi ist zugleich ein Rezept; der Alchemist sieht im Bier Korn, das von lebender Hefe verwandelt wurde.",
-      "es": "Una bebida que se obtiene fermentando cereales, sobre todo cebada. Ya se elaboraba en Mesopotamia hace 5.000 años, y un himno sumerio a Ninkasi, diosa de la cerveza, es a la vez una receta; el alquimista ve en la cerveza el grano transformado por la levadura viva.",
-      "ru": "Напиток, получаемый брожением зерна, прежде всего ячменя. Его варили в Месопотамии 5000 лет назад, а шумерский гимн богине пива Нинкаси одновременно служит рецептом; алхимик видит в пиве зерно, преображённое живыми дрожжами.",
-      "it": "Una bevanda ottenuta fermentando cereali, soprattutto orzo. Si produceva in Mesopotamia già 5.000 anni fa, e un inno sumero a Ninkasi, dea della birra, è insieme una ricetta; l’alchimista vede nella birra il grano trasformato dal lievito vivo.",
-      "el": "Ένα ποτό που φτιάχνεται με ζύμωση δημητριακών, κυρίως κριθαριού. Παρασκευαζόταν στη Μεσοποταμία πριν από 5.000 χρόνια, και ένας σουμεριακός ύμνος στη θεά της μπίρας Νινκάσι είναι συγχρόνως συνταγή· ο αλχημιστής βλέπει στην μπίρα σιτάρι μεταμορφωμένο από ζωντανή μαγιά.",
-      "fr": "Une boisson obtenue par la fermentation de céréales, surtout de l’orge. On la brassait déjà en Mésopotamie il y a 5 000 ans, et un hymne sumérien à Ninkasi, déesse de la bière, est aussi une recette ; l’alchimiste voit dans la bière le grain transformé par la levure vivante.",
-      "pt": "Uma bebida feita fermentando cereais, sobretudo a cevada. Já era feita na Mesopotâmia há 5.000 anos, e um hino sumério a Ninkasi, deusa da cerveja, é também uma receita; o alquimista vê na cerveja o grão transformado pelo fermento vivo.",
-      "ja": "穀物、とくに大麦を発酵させて作る飲み物。5000年前のメソポタミアですでに造られており、ビールの女神ニンカシへのシュメールの賛歌はそのままレシピでもある。錬金術師はビールに、生きた酵母によって変えられた穀物を見る。"
+      "tr": "Tahılların, özellikle arpanın mayalanmasıyla yapılan içki. Mezopotamya’da 5.000 yıl önce yapıldığı bilinir; simyacı birada, tahılın canlı mayayla dönüşümünü görür.",
+      "en": "A drink made by fermenting grains, especially barley. It was brewed in Mesopotamia 5,000 years ago; the alchemist sees in beer grain transformed by living yeast.",
+      "de": "Ein Getränk aus vergorenem Getreide, vor allem Gerste. Schon vor 5.000 Jahren wurde es in Mesopotamien gebraut; der Alchemist sieht im Bier Korn, das von lebender Hefe verwandelt wurde.",
+      "es": "Una bebida que se obtiene fermentando cereales, sobre todo cebada. Ya se elaboraba en Mesopotamia hace 5.000 años; el alquimista ve en la cerveza el grano transformado por la levadura viva.",
+      "ru": "Напиток, получаемый брожением зерна, прежде всего ячменя. Его варили в Месопотамии 5000 лет назад; алхимик видит в пиве зерно, преображённое живыми дрожжами.",
+      "it": "Una bevanda ottenuta fermentando cereali, soprattutto orzo. Si produceva in Mesopotamia già 5.000 anni fa; l’alchimista vede nella birra il grano trasformato dal lievito vivo.",
+      "el": "Ένα ποτό που φτιάχνεται με ζύμωση δημητριακών, κυρίως κριθαριού. Παρασκευαζόταν στη Μεσοποταμία πριν από 5.000 χρόνια· ο αλχημιστής βλέπει στην μπίρα σιτάρι μεταμορφωμένο από ζωντανή μαγιά.",
+      "fr": "Une boisson obtenue par la fermentation de céréales, surtout de l’orge. On la brassait déjà en Mésopotamie il y a 5 000 ans ; l’alchimiste voit dans la bière le grain transformé par la levure vivante.",
+      "pt": "Uma bebida feita fermentando cereais, sobretudo a cevada. Já era feita na Mesopotâmia há 5.000 anos; o alquimista vê na cerveja o grão transformado pelo fermento vivo.",
+      "ja": "穀物、とくに大麦を発酵させて作る飲み物。5000年前のメソポタミアですでに造られていた。錬金術師はビールに、生きた酵母によって変えられた穀物を見る。"
     },
     "butter": {
       "tr": "Sütün kaymağının çalkalanarak yağının ayrılmasıyla elde edilen besin. Yayıklarda çalkalanan süt, sonunda katı bir yağa ve ayrana ayrılır; simyacı bunu, karışık bir maddeden özün ayrılması olarak görür.",
@@ -2785,16 +2785,16 @@
       "ja": "こぶに脂肪を蓄え、水なしで何日も砂漠を歩ける動物。シルクロードの隊商はその背に乗って中国からアナトリアまで続き、「砂漠の船」と呼ばれた。錬金術師にとってラクダは忍耐そのもので、乾きのただ中で水を蓄えることを知っている。"
     },
     "cat": {
-      "tr": "Yaklaşık 10.000 yıl önce tahıl ambarlarını farelerden korurken insana yaklaşan küçük avcı. Mısır’da kutsal sayıldı ve tanrıça Bastet’le özdeşleşti; simyacılar karanlıkta gören kedi gözlerini, gizli olanı fark eden bilgeliğe benzetirdi.",
-      "en": "A small hunter that drew close to people some 10,000 years ago while guarding grain stores from mice. In Egypt it was held sacred and identified with the goddess Bastet; alchemists likened its eyes that see in the dark to a wisdom that perceives what is hidden.",
-      "de": "Ein kleiner Jäger, der sich vor etwa 10.000 Jahren den Menschen anschloss, während er Getreidespeicher vor Mäusen bewachte. In Ägypten galt sie als heilig und wurde mit der Göttin Bastet gleichgesetzt; Alchemisten verglichen ihre Augen, die im Dunkeln sehen, mit einer Weisheit, die das Verborgene erkennt.",
-      "es": "Un pequeño cazador que se acercó a las personas hace unos 10.000 años mientras guardaba los graneros de los ratones. En Egipto se le tenía por sagrado y se identificaba con la diosa Bastet; los alquimistas comparaban sus ojos, que ven en la oscuridad, con una sabiduría que percibe lo oculto.",
-      "ru": "Маленький охотник, приблизившийся к людям около 10 000 лет назад, когда охранял зернохранилища от мышей. В Египте кошку почитали как священную и отождествляли с богиней Бастет; алхимики сравнивали её глаза, видящие в темноте, с мудростью, постигающей скрытое.",
-      "it": "Un piccolo cacciatore che si avvicinò alle persone circa 10.000 anni fa sorvegliando i granai dai topi. In Egitto era sacro e identificato con la dea Bastet; gli alchimisti paragonavano i suoi occhi, che vedono al buio, a una sapienza che percepisce ciò che è nascosto.",
-      "el": "Ένας μικρός κυνηγός που πλησίασε τους ανθρώπους πριν από περίπου 10.000 χρόνια φυλώντας τις αποθήκες σιτηρών από τα ποντίκια. Στην Αίγυπτο θεωρούνταν ιερή και ταυτιζόταν με τη θεά Βάστετ· οι αλχημιστές παρομοίαζαν τα μάτια της, που βλέπουν στο σκοτάδι, με μια σοφία που αντιλαμβάνεται το κρυμμένο.",
-      "fr": "Un petit chasseur qui s’est rapproché des hommes il y a environ 10 000 ans en gardant les greniers des souris. En Égypte, il était sacré et identifié à la déesse Bastet ; les alchimistes comparaient ses yeux qui voient dans le noir à une sagesse qui perçoit ce qui est caché.",
-      "pt": "Um pequeno caçador que se aproximou das pessoas há cerca de 10.000 anos enquanto guardava os celeiros dos ratos. No Egito era sagrado e identificado com a deusa Bastet; os alquimistas comparavam seus olhos, que enxergam no escuro, a uma sabedoria que percebe o que está oculto.",
-      "ja": "約1万年前、穀物倉をネズミから守るうちに人に近づいた小さな狩人。エジプトでは神聖視され、女神バステトと同一視された。錬金術師は闇の中でも見えるその目を、隠れたものを見抜く知恵にたとえた。"
+      "tr": "Yaklaşık 10.000 yıl önce tahıl ambarlarını farelerden korurken insana yaklaşan küçük avcı. Mısır’da kutsal sayıldı; simyacılar karanlıkta gören kedi gözlerini, gizli olanı fark eden bilgeliğe benzetirdi.",
+      "en": "A small hunter that drew close to people some 10,000 years ago while guarding grain stores from mice. In Egypt it was held sacred; alchemists likened its eyes that see in the dark to a wisdom that perceives what is hidden.",
+      "de": "Ein kleiner Jäger, der sich vor etwa 10.000 Jahren den Menschen anschloss, während er Getreidespeicher vor Mäusen bewachte. In Ägypten galt sie als heilig; Alchemisten verglichen ihre Augen, die im Dunkeln sehen, mit einer Weisheit, die das Verborgene erkennt.",
+      "es": "Un pequeño cazador que se acercó a las personas hace unos 10.000 años mientras guardaba los graneros de los ratones. En Egipto se le tenía por sagrado; los alquimistas comparaban sus ojos, que ven en la oscuridad, con una sabiduría que percibe lo oculto.",
+      "ru": "Маленький охотник, приблизившийся к людям около 10 000 лет назад, когда охранял зернохранилища от мышей. В Египте кошку почитали как священную; алхимики сравнивали её глаза, видящие в темноте, с мудростью, постигающей скрытое.",
+      "it": "Un piccolo cacciatore che si avvicinò alle persone circa 10.000 anni fa sorvegliando i granai dai topi. In Egitto era sacro; gli alchimisti paragonavano i suoi occhi, che vedono al buio, a una sapienza che percepisce ciò che è nascosto.",
+      "el": "Ένας μικρός κυνηγός που πλησίασε τους ανθρώπους πριν από περίπου 10.000 χρόνια φυλώντας τις αποθήκες σιτηρών από τα ποντίκια. Στην Αίγυπτο θεωρούνταν ιερή· οι αλχημιστές παρομοίαζαν τα μάτια της, που βλέπουν στο σκοτάδι, με μια σοφία που αντιλαμβάνεται το κρυμμένο.",
+      "fr": "Un petit chasseur qui s’est rapproché des hommes il y a environ 10 000 ans en gardant les greniers des souris. En Égypte, il était sacré ; les alchimistes comparaient ses yeux qui voient dans le noir à une sagesse qui perçoit ce qui est caché.",
+      "pt": "Um pequeno caçador que se aproximou das pessoas há cerca de 10.000 anos enquanto guardava os celeiros dos ratos. No Egito era sagrado; os alquimistas comparavam seus olhos, que enxergam no escuro, a uma sabedoria que percebe o que está oculto.",
+      "ja": "約1万年前、穀物倉をネズミから守るうちに人に近づいた小さな狩人。エジプトでは神聖視された。錬金術師は闇の中でも見えるその目を、隠れたものを見抜く知恵にたとえた。"
     },
     "mouse": {
       "tr": "Hızla çoğalan, hemen her ortama uyum sağlayan küçük kemirgen. İnsanla birlikte dünyanın dört bir yanına yayıldı ve bilim laboratuvarlarının en önemli yardımcılarından biri oldu; simyacı onda küçüklüğün inatçı dayanıklılığını görür.",
@@ -3923,18 +3923,6 @@
       "fr": "Un être surnaturel du mal et de la tentation. Presque chaque culture a ses propres démons ; les alchimistes avertissaient que celui qui pratiquait l’art par cupidité avait pour ainsi dire vendu son âme et n’atteindrait jamais la Pierre.",
       "pt": "Um ser sobrenatural do mal e da tentação. Quase toda cultura tem seus próprios demônios; os alquimistas avisavam que quem praticava a arte por ganância praticamente tinha vendido a alma e nunca chegaria à Pedra.",
       "ja": "悪と誘惑の超自然的な存在。ほとんどの文化にそれぞれの悪魔がいる。錬金術師は、欲のために技を行う者は魂を売ったも同然で、決して石には届かないと戒めた。"
-    },
-    "demigod": {
-      "tr": "Bir tanrı ile bir ölümlünün çocuğu olan efsanevi kahraman. Herakles ve Gılgamış en ünlüleridir; Gılgamış ölümsüzlük otunu bulup yolda kaybetmişti. Simyacılar da insanın tanrısal olanla birleşerek yüceltilebileceğine inanırdı.",
-      "en": "A legendary hero born of a god and a mortal. Heracles and Gilgamesh are the most famous; Gilgamesh found the plant of immortality only to lose it on the way home. Alchemists believed that people, too, could be exalted by union with the divine.",
-      "de": "Ein sagenhafter Held, geboren von einem Gott und einem Sterblichen. Herakles und Gilgamesch sind die berühmtesten; Gilgamesch fand das Kraut der Unsterblichkeit, nur um es auf dem Heimweg zu verlieren. Alchemisten glaubten, auch Menschen könnten durch die Vereinigung mit dem Göttlichen erhöht werden.",
-      "es": "Un héroe legendario nacido de un dios y un mortal. Heracles y Gilgamesh son los más famosos; Gilgamesh encontró la planta de la inmortalidad solo para perderla de camino a casa. Los alquimistas creían que también las personas podían elevarse mediante la unión con lo divino.",
-      "ru": "Легендарный герой, рождённый от бога и смертного. Самые знаменитые — Геракл и Гильгамеш; Гильгамеш нашёл траву бессмертия лишь затем, чтобы потерять её по дороге домой. Алхимики верили, что и люди могут возвыситься через союз с божественным.",
-      "it": "Un eroe leggendario nato da un dio e da un mortale. Eracle e Gilgamesh sono i più famosi; Gilgamesh trovò la pianta dell’immortalità solo per perderla sulla via del ritorno. Gli alchimisti credevano che anche gli esseri umani potessero essere innalzati dall’unione con il divino.",
-      "el": "Ένας θρυλικός ήρωας γεννημένος από θεό και θνητό. Ο Ηρακλής και ο Γκιλγκαμές είναι οι πιο γνωστοί· ο Γκιλγκαμές βρήκε το φυτό της αθανασίας μόνο για να το χάσει στον δρόμο της επιστροφής. Οι αλχημιστές πίστευαν ότι και οι άνθρωποι μπορούν να εξυψωθούν με την ένωση με το θείο.",
-      "fr": "Un héros légendaire né d’un dieu et d’un mortel. Héraclès et Gilgamesh sont les plus célèbres ; Gilgamesh trouva la plante d’immortalité pour la perdre sur le chemin du retour. Les alchimistes croyaient que les hommes aussi pouvaient être élevés par l’union avec le divin.",
-      "pt": "Um herói lendário nascido de um deus e de um mortal. Héracles e Gilgamesh são os mais famosos; Gilgamesh achou a planta da imortalidade só para perdê-la no caminho de volta. Os alquimistas acreditavam que também as pessoas podiam ser elevadas pela união com o divino.",
-      "ja": "神と人間の間に生まれた伝説の英雄。ヘラクレスとギルガメシュが最も有名である。ギルガメシュは不死の草を見つけたが、帰り道で失ってしまった。錬金術師は、人もまた神的なものとの結びつきによって高められうると信じた。"
     },
     "idea": {
       "tr": "Zihinde doğan düşünce, tasarı ya da kavrayış. Platon’a göre gördüğümüz her şey, kusursuz ‘idealar’ dünyasının gölgeleridir; simyacılar her dönüşümün önce akılda tasarlandığını, sonra maddede gerçekleştiğini söylerdi.",
