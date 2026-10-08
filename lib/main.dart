@@ -22,7 +22,9 @@ Future<void> main() async {
       systemNavigationBarContrastEnforced: false,
     ),
   );
-  runApp(AlchemyApp(game: await GameState.create()));
+  final game = await GameState.create();
+  runApp(AlchemyApp(game: game));
+  WidgetsBinding.instance.addPostFrameCallback((_) => game.startServices());
 }
 
 class AlchemyApp extends StatelessWidget {

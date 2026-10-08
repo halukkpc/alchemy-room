@@ -75,8 +75,27 @@ class _CraftScreenState extends State<CraftScreen> {
 
   Future<void> _onHint() async {
     // Yalnızca ipucu sesi: dokunma sesiyle üst üste binmesin.
-    final hint = game.useHint();
     game.sfx(Sfx.hint);
+    final Hint? hint;
+    if (game.hintAccess == HintAccess.locked) {
+      game.ackHint();
+      game.buzz(Haptic.tick);
+      final choice = await showHintOutSheet(context, game);
+      if (!mounted) return;
+      switch (choice) {
+        case HintChoice.ad:
+          if (!await game.watchRewarded() || !mounted) return;
+          hint = game.useHint(rewarded: true);
+        case HintChoice.buy:
+          // Satın alma bitince ipuçları sınırsız olur; oyuncu tekrar basar.
+          game.store.buy();
+          return;
+        case null:
+          return;
+      }
+    } else {
+      hint = game.useHint();
+    }
     game.buzz(hint != null ? Haptic.soft : Haptic.tick);
     final place = await showHintSheet(context, game, hint: hint);
     if (place == true && hint != null && mounted) {
@@ -236,11 +255,22 @@ class _CraftScreenState extends State<CraftScreen> {
           _HintPulse(
             active: game.hintNudge,
             still: game.reduceMotion,
-            child: SquareButton(
-              key: const ValueKey('hint-button'),
-              onTap: _onHint,
-              label: game.t('hintTitle'),
-              child: Text('💡', style: emojiStyle(20)),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                SquareButton(
+                  key: const ValueKey('hint-button'),
+                  onTap: _onHint,
+                  label: game.t('hintTitle'),
+                  child: Text('💡', style: emojiStyle(20)),
+                ),
+                if (!game.premium)
+                  Positioned(
+                    right: -5,
+                    top: -5,
+                    child: _HintBadge(game.hintCharges),
+                  ),
+              ],
             ),
           ),
           const SizedBox(width: 10),
@@ -253,6 +283,36 @@ class _CraftScreenState extends State<CraftScreen> {
       ),
     );
   }
+}
+
+/// İpucu butonunun köşesinde kalan hak sayısı.
+class _HintBadge extends StatelessWidget {
+  const _HintBadge(this.count);
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Container(
+      key: const ValueKey('hint-badge'),
+      constraints: const BoxConstraints(minWidth: 18),
+      height: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: count > 0 ? AppColors.gold : const Color(0xFF3A2C66),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: const Color(0xFF160D38), width: 1.5),
+      ),
+      child: Text(
+        '$count',
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w800,
+          color: count > 0 ? const Color(0xFF2B1A00) : AppColors.ink2,
+        ),
+      ),
+    ),
+  );
 }
 
 /// Oyuncu takılınca ipucu butonu nabız gibi atar ve altın renginde parlar.

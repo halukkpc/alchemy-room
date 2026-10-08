@@ -31,7 +31,8 @@ flutter test
 
 ## Araçlar
 
-- `python tool/gen_assets.py`: ses efektlerini ve uygulama ikonunu üretir.
+- `python tool/gen_assets.py`: uygulama ikonunu üretir.
+- `python tool/import_sfx.py <klasör>`: ses efektlerini [Kenney](https://kenney.nl/assets)'nin CC0 ses paketlerinden alır.
 - `python tool/subset_emoji.py`: emoji fontunu kullanılan emojilere indirir.
   Yeni bir öğe emojisi ya da arayüzde yeni bir emoji eklenince yeniden
   çalıştırılmalı; yoksa o emoji boş görünür. `fonttools` gerektirir.

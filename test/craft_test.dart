@@ -105,9 +105,7 @@ void main() {
     expect(find.byType(PieceView), findsNWidgets(2));
   });
 
-  testWidgets('hemen çıkılırsa kutlama ana ekranda gösterilir', (
-    tester,
-  ) async {
+  testWidgets('hemen çıkılırsa kutlama ana ekranda gösterilir', (tester) async {
     final game = await newGame();
     await openCraft(tester, game);
     await dragOut(tester, 'fire', const Offset(-80, -380));
@@ -177,11 +175,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(rows(), 2);
 
-    // İpucu: sınırsız, iki öğeyi çalışma alanına koyar
+    // İpucu: bir hak harcar, iki öğeyi çalışma alanına koyar
     await tester.tap(find.text('💡'));
     await tester.pumpAndSettle();
     expect(find.text('İpucu'), findsOneWidget);
-    expect(find.textContaining('Sınırsız ipucu'), findsOneWidget);
+    expect(find.textContaining('Kalan ipucu: 2'), findsOneWidget);
     await tester.tap(find.text('Çalışma alanına koy'));
     await tester.pumpAndSettle();
     expect(find.byType(PieceView), findsNWidgets(2));

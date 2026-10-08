@@ -18,11 +18,7 @@ void main() {
       expect(game.discover('steam'), isFalse);
       expect(game.started, isTrue);
 
-      game.update(
-        lang: 'en',
-        size: PieceSize.large,
-        haptic: HapticLevel.light,
-      );
+      game.update(lang: 'en', size: PieceSize.large, haptic: HapticLevel.light);
       final again = await reload();
       expect(again.has('steam'), isTrue);
       expect(again.lang, 'en');
@@ -105,16 +101,6 @@ void main() {
         expect(game.useHint()!.result.id, isNot(h.result.id));
       },
     );
-
-    test('ipuçları sınırsız', () async {
-      final game = await newGame();
-      for (var i = 0; i < 30; i++) {
-        final h = game.useHint();
-        if (h == null) break;
-        game.discover(h.result.id);
-      }
-      expect(game.found.length, greaterThanOrEqualTo(30));
-    });
 
     test('dürtme: 5 boş denemede uyanır, keşifte ve ipucunda söner', () async {
       final game = await newGame();
