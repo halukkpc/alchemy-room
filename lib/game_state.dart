@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ads.dart';
@@ -74,6 +75,7 @@ class GameState extends ChangeNotifier {
     this._player = const SilentSoundPlayer(),
     this.ads = const NoAds(),
     this.store = const NoStore(),
+    this.appVersion = '',
     DateTime Function()? clock,
     String? deviceLanguage,
   }) : _clock = clock ?? DateTime.now {
@@ -87,6 +89,9 @@ class GameState extends ChangeNotifier {
   final SoundPlayer _player;
   final Ads ads;
   final Store store;
+
+  /// Uygulamanın mağaza sürümü (pubspec'teki); testlerde boş.
+  final String appVersion;
   final DateTime Function() _clock;
 
   /// Keşif sırasıyla bulunan öğeler; yalnızca okunur, eklemek için
@@ -162,6 +167,7 @@ class GameState extends ChangeNotifier {
       null => const NoAds(),
     },
     store: _mobile ? AppStore() : const NoStore(),
+    appVersion: (await PackageInfo.fromPlatform()).version,
     deviceLanguage: PlatformDispatcher.instance.locale.languageCode,
   );
 

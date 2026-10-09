@@ -145,7 +145,7 @@ class StartScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Text(
-            'v${game.book.version}',
+            game.appVersion.isEmpty ? '' : 'v${game.appVersion}',
             style: const TextStyle(color: AppColors.ink3, fontSize: 12),
           ),
           const SizedBox(height: 8),
