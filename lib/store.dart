@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
-/// Tek seferlik "reklamsız + sınırsız ipucu" satın alması. Testlerde ve
+/// Tek seferlik "reklamsız" satın alması. Testlerde ve
 /// web'de mağazasız sürümü kullanılır.
 abstract class Store {
   /// Mağazanın yerel fiyat metni (ör. "₺89,99"); bilinmiyorsa null ve
@@ -41,7 +41,7 @@ class NoStore implements Store {
 
 class AppStore implements Store {
   /// Play Console ve App Store Connect'te açılan tüketilmeyen ürünün kimliği.
-  static const productId = 'unlimited_hints';
+  static const productId = 'remove_ads';
 
   final _iap = InAppPurchase.instance;
   @override

@@ -128,10 +128,7 @@ class SettingsScreen extends StatelessWidget {
                 _Stat('$n', game.t('items')),
                 _Stat('${(n / total * 100).round()}%', game.t('pct')),
                 _Stat('${game.book.recipes.length}', game.t('combos')),
-                _Stat(
-                  game.premium ? '∞' : '${game.hintCharges}',
-                  game.t('hints'),
-                ),
+                _Stat('${game.hintCharges}', game.t('hints')),
               ],
             ),
           ],
@@ -516,19 +513,19 @@ class _ShopGroup extends StatelessWidget {
     builder: (context, _) {
       final price = game.store.price.value;
       final privacy = game.ads.privacyOptionsRequired.value;
-      final canBuy = price != null && !game.premium;
-      if (!canBuy && !game.premium && !privacy) return const SizedBox.shrink();
+      final canBuy = price != null && !game.adFree;
+      if (!canBuy && !game.adFree && !privacy) return const SizedBox.shrink();
       return _Group(
         lang: game.lang,
         title: game.t('gShop'),
         children: [
-          if (canBuy || game.premium)
+          if (canBuy || game.adFree)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: _RowHead(
                 icon: '✨',
                 title: game.t('buyTitle'),
-                subtitle: game.t(game.premium ? 'buyOwned' : 'buyDesc'),
+                subtitle: game.t(game.adFree ? 'buyOwned' : 'buyDesc'),
                 trailing: canBuy
                     ? FilledButton(
                         key: const ValueKey('buy'),

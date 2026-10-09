@@ -80,19 +80,10 @@ class _CraftScreenState extends State<CraftScreen> {
     if (game.hintAccess == HintAccess.locked) {
       game.ackHint();
       game.buzz(Haptic.tick);
-      final choice = await showHintOutSheet(context, game);
-      if (!mounted) return;
-      switch (choice) {
-        case HintChoice.ad:
-          if (!await game.watchRewarded() || !mounted) return;
-          hint = game.useHint(rewarded: true);
-        case HintChoice.buy:
-          // Satın alma bitince ipuçları sınırsız olur; oyuncu tekrar basar.
-          game.store.buy();
-          return;
-        case null:
-          return;
-      }
+      final watch = await showHintOutSheet(context, game);
+      if (watch != true || !mounted) return;
+      if (!await game.watchRewarded() || !mounted) return;
+      hint = game.useHint(rewarded: true);
     } else {
       hint = game.useHint();
     }
@@ -264,12 +255,11 @@ class _CraftScreenState extends State<CraftScreen> {
                   label: game.t('hintTitle'),
                   child: Text('💡', style: emojiStyle(20)),
                 ),
-                if (!game.premium)
-                  Positioned(
-                    right: -5,
-                    top: -5,
-                    child: _HintBadge(game.hintCharges),
-                  ),
+                Positioned(
+                  right: -5,
+                  top: -5,
+                  child: _HintBadge(game.hintCharges),
+                ),
               ],
             ),
           ),

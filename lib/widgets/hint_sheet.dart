@@ -69,18 +69,14 @@ Future<bool?> showHintSheet(
   );
 }
 
-/// Kalan hak ya da sınırsız ipucu.
-String _left(GameState game) => game.premium
-    ? game.t('hintUnlimited')
-    : game.t('hintLeft').replaceAll('{n}', '${game.hintCharges}');
+/// Kalan hak.
+String _left(GameState game) =>
+    game.t('hintLeft').replaceAll('{n}', '${game.hintCharges}');
 
-/// İpucu hakkı bitince oyuncunun seçimi.
-enum HintChoice { ad, buy }
-
-/// Hak bitti penceresi: reklam izleyip ipucu almayı ya da sınırsız ipucu
-/// satın almayı önerir. Kapatılırsa null döner.
-Future<HintChoice?> showHintOutSheet(BuildContext context, GameState game) {
-  return showModalBottomSheet<HintChoice>(
+/// Hak bitti penceresi: reklam izleyip ipucu almayı önerir. Oyuncu reklamı
+/// seçerse true, kapatırsa null döner.
+Future<bool?> showHintOutSheet(BuildContext context, GameState game) {
+  return showModalBottomSheet<bool>(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
@@ -106,25 +102,10 @@ Future<HintChoice?> showHintOutSheet(BuildContext context, GameState game) {
           builder: (context, ready, _) => _WideButton(
             key: const ValueKey('hint-ad'),
             filled: true,
-            onPressed: ready ? () => Navigator.pop(ctx, HintChoice.ad) : null,
+            onPressed: ready ? () => Navigator.pop(ctx, true) : null,
             label: game.t(ready ? 'hintAd' : 'hintAdWait'),
             icon: Icons.play_circle_fill_rounded,
           ),
-        ),
-        ValueListenableBuilder(
-          valueListenable: game.store.price,
-          builder: (context, price, _) => price == null
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: _WideButton(
-                    key: const ValueKey('hint-buy'),
-                    filled: false,
-                    onPressed: () => Navigator.pop(ctx, HintChoice.buy),
-                    label: '${game.t('buyTitle')}  ·  $price',
-                    icon: Icons.all_inclusive_rounded,
-                  ),
-                ),
         ),
         const SizedBox(height: 6),
         TextButton(

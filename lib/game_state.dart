@@ -42,13 +42,13 @@ class Hint {
 
 /// İpucu butonuna basılınca ne olur.
 enum HintAccess {
-  /// Ücretsiz: sınırsız ipucu alınmış ya da gösterilen ipucu henüz çözülmemiş.
+  /// Ücretsiz: gösterilen ipucu henüz çözülmemiş.
   free,
 
   /// Bir ipucu hakkı harcanır.
   charge,
 
-  /// Hak kalmadı: reklam izlenmeli ya da sınırsız ipucu alınmalı.
+  /// Hak kalmadı: ipucu için reklam izlenmeli.
   locked,
 
   /// Önerilebilecek tarif yok; hak harcanmaz.
@@ -133,8 +133,9 @@ class GameState extends ChangeNotifier {
   int hintProgress = 0;
   static const hintEvery = 10;
 
-  /// "Reklamsız + sınırsız ipucu" satın alındı.
-  bool premium = false;
+  /// "Reklamsız" satın alındı: geçiş reklamı gösterilmez. Ödüllü reklam
+  /// isteğe bağlı olduğundan ipucu için yine izlenebilir.
+  bool adFree = false;
 
   // Geçiş reklamı kuralları: oyunu tanımayan oyuncuya gösterilmez, oturumun
   // başında ve sık sık gösterilmez; ödüllü reklamdan hemen sonra da.
@@ -172,7 +173,7 @@ class GameState extends ChangeNotifier {
   /// Mağazayı ve reklamları başlatır. Rıza penceresi açılabileceği için
   /// ilk kare çizildikten sonra çağrılır.
   Future<void> startServices() async {
-    await store.start(grantPremium);
+    await store.start(grantAdFree);
     await ads.start();
   }
 
@@ -302,7 +303,7 @@ class GameState extends ChangeNotifier {
   HintAccess get hintAccess {
     final hint = findHint();
     if (hint == null) return HintAccess.none;
-    if (premium || hint.key == _activeHintKey) return HintAccess.free;
+    if (hint.key == _activeHintKey) return HintAccess.free;
     return hintCharges > 0 ? HintAccess.charge : HintAccess.locked;
   }
 
@@ -330,9 +331,9 @@ class GameState extends ChangeNotifier {
 
   // ---------------- reklam ve satın alma ----------------
 
-  void grantPremium() {
-    if (premium) return;
-    premium = true;
+  void grantAdFree() {
+    if (adFree) return;
+    adFree = true;
     _save();
     notifyListeners();
   }
@@ -348,7 +349,7 @@ class GameState extends ChangeNotifier {
   bool get interstitialDue {
     final now = _clock();
     final last = _lastAd;
-    return !premium &&
+    return !adFree &&
         found.length - book.baseItems.length >= adFreeDiscoveries &&
         !hasCelebrations &&
         !celebrating &&
@@ -445,7 +446,7 @@ class GameState extends ChangeNotifier {
         final h = _pick<Map>(d['hints']) ?? const {};
         hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(0, 9999);
         hintProgress = (_pick<int>(h['progress']) ?? 0).clamp(0, hintEvery - 1);
-        premium = _pick<bool>(d['premium']) ?? false;
+        adFree = _pick<bool>(d['adFree']) ?? false;
         final s = _pick<Map>(d['settings']) ?? const {};
         sound = _pick<bool>(s['sound']) ?? sound;
         reduceMotion = _pick<bool>(s['reduce']) ?? reduceMotion;
@@ -479,7 +480,7 @@ class GameState extends ChangeNotifier {
         'fresh': fresh.toList(),
         'opusShown': opusShown,
         'hints': {'charges': hintCharges, 'progress': hintProgress},
-        'premium': premium,
+        'adFree': adFree,
         'settings': {
           'sound': sound,
           'haptic': haptic.name,
