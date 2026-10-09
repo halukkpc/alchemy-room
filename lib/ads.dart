@@ -1,0 +1,231 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+
+/// Reklam arayüzü; testlerde ve web'de reklamsız sürümü kullanılır.
+///
+/// Ne zaman gösterileceğine burası değil [GameState] karar verir; burası
+/// yalnızca reklamları önceden yükler ve ister istemez gösterir.
+abstract class Ads {
+  /// Ödüllü reklam gösterilmeye hazır mı (yüklendi, rıza alındı).
+  ValueListenable<bool> get rewardedReady;
+
+  bool get interstitialReady;
+
+  /// Gizlilik seçenekleri düğmesi gösterilmeli mi (AB'de rıza değiştirilebilmeli).
+  ValueListenable<bool> get privacyOptionsRequired;
+
+  /// Rızayı sorar (gerekiyorsa), SDK'yı başlatır ve reklamları yükler.
+  Future<void> start();
+
+  /// Ödüllü reklamı gösterir; oyuncu ödülü hak ettiyse true döner.
+  Future<bool> showRewarded();
+
+  /// Geçiş reklamı yüklüyse gösterir ve kapanınca biter.
+  Future<void> showInterstitial();
+
+  Future<void> showPrivacyOptions();
+}
+
+class NoAds implements Ads {
+  const NoAds();
+  static final _no = ValueNotifier(false);
+  @override
+  ValueListenable<bool> get rewardedReady => _no;
+  @override
+  bool get interstitialReady => false;
+  @override
+  ValueListenable<bool> get privacyOptionsRequired => _no;
+  @override
+  Future<void> start() async {}
+  @override
+  Future<bool> showRewarded() async => false;
+  @override
+  Future<void> showInterstitial() async {}
+  @override
+  Future<void> showPrivacyOptions() async {}
+}
+
+/// AdMob reklam birimleri. Hata ayıklama sürümünde her zaman Google'ın test
+/// birimleri kullanılır; gerçek birim boş kalırsa yayın sürümü reklamsızdır.
+class AdUnits {
+  const AdUnits({required this.rewarded, required this.interstitial});
+  final String rewarded, interstitial;
+
+  // AdMob'daki gerçek reklam birimleri.
+  static const _androidRelease = AdUnits(
+    rewarded: 'ca-app-pub-6930370096024747/2173719182',
+    interstitial: 'ca-app-pub-6930370096024747/4799882521',
+  );
+  static const _iosRelease = AdUnits(
+    rewarded: 'ca-app-pub-6930370096024747/3590653341',
+    interstitial: 'ca-app-pub-6930370096024747/4731599762',
+  );
+
+  static const _androidTest = AdUnits(
+    rewarded: 'ca-app-pub-3940256099942544/5224354917',
+    interstitial: 'ca-app-pub-3940256099942544/1033173712',
+  );
+  static const _iosTest = AdUnits(
+    rewarded: 'ca-app-pub-3940256099942544/1712485313',
+    interstitial: 'ca-app-pub-3940256099942544/4411468910',
+  );
+
+  /// Bu platformun birimleri; reklam desteklenmiyorsa null.
+  static AdUnits? forPlatform() {
+    if (kIsWeb) return null;
+    final units = switch (defaultTargetPlatform) {
+      TargetPlatform.android => kReleaseMode ? _androidRelease : _androidTest,
+      TargetPlatform.iOS => kReleaseMode ? _iosRelease : _iosTest,
+      _ => null,
+    };
+    return units == null || units.rewarded.isEmpty ? null : units;
+  }
+}
+
+class AdMobAds implements Ads {
+  AdMobAds(this.units);
+  final AdUnits units;
+
+  @override
+  final ValueNotifier<bool> rewardedReady = ValueNotifier(false);
+  @override
+  final ValueNotifier<bool> privacyOptionsRequired = ValueNotifier(false);
+
+  RewardedAd? _rewarded;
+  InterstitialAd? _interstitial;
+  bool _started = false;
+
+  /// Yükleme başarısız olunca bir sonraki denemeye kadar beklenen süre;
+  /// her hatada ikiye katlanır (çevrimdışıyken boşuna denemesin).
+  Duration _rewardedRetry = _minRetry, _interstitialRetry = _minRetry;
+  static const _minRetry = Duration(seconds: 15);
+  static const _maxRetry = Duration(minutes: 10);
+
+  @override
+  bool get interstitialReady => _interstitial != null;
+
+  @override
+  Future<void> start() async {
+    final done = Completer<void>();
+    ConsentInformation.instance.requestConsentInfoUpdate(
+      ConsentRequestParameters(),
+      () => ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (error != null) debugPrint('Rıza formu: ${error.message}');
+        done.complete();
+      }),
+      (error) {
+        // Güncelleme başarısızsa önceki oturumun rızası geçerli kalır.
+        debugPrint('Rıza bilgisi alınamadı: ${error.message}');
+        done.complete();
+      },
+    );
+    await done.future;
+    privacyOptionsRequired.value =
+        await ConsentInformation.instance
+            .getPrivacyOptionsRequirementStatus() ==
+        PrivacyOptionsRequirementStatus.required;
+    if (await ConsentInformation.instance.canRequestAds()) _begin();
+  }
+
+  Future<void> _begin() async {
+    if (_started) return;
+    _started = true;
+    await MobileAds.instance.initialize();
+    _loadRewarded();
+    _loadInterstitial();
+  }
+
+  void _loadRewarded() => RewardedAd.load(
+    adUnitId: units.rewarded,
+    request: const AdRequest(),
+    rewardedAdLoadCallback: RewardedAdLoadCallback(
+      onAdLoaded: (ad) {
+        _rewarded = ad;
+        _rewardedRetry = _minRetry;
+        rewardedReady.value = true;
+      },
+      onAdFailedToLoad: (error) {
+        debugPrint('Ödüllü reklam yüklenemedi: ${error.message}');
+        Timer(_rewardedRetry, _loadRewarded);
+        _rewardedRetry = _backoff(_rewardedRetry);
+      },
+    ),
+  );
+
+  void _loadInterstitial() => InterstitialAd.load(
+    adUnitId: units.interstitial,
+    request: const AdRequest(),
+    adLoadCallback: InterstitialAdLoadCallback(
+      onAdLoaded: (ad) {
+        _interstitial = ad;
+        _interstitialRetry = _minRetry;
+      },
+      onAdFailedToLoad: (error) {
+        debugPrint('Geçiş reklamı yüklenemedi: ${error.message}');
+        Timer(_interstitialRetry, _loadInterstitial);
+        _interstitialRetry = _backoff(_interstitialRetry);
+      },
+    ),
+  );
+
+  static Duration _backoff(Duration d) => d * 2 > _maxRetry ? _maxRetry : d * 2;
+
+  @override
+  Future<bool> showRewarded() {
+    final ad = _rewarded;
+    if (ad == null) return Future.value(false);
+    _rewarded = null;
+    rewardedReady.value = false;
+    final done = Completer<bool>();
+    var earned = false;
+    void finish() {
+      ad.dispose();
+      _loadRewarded();
+      if (!done.isCompleted) done.complete(earned);
+    }
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (_) => finish(),
+      onAdFailedToShowFullScreenContent: (_, error) {
+        debugPrint('Ödüllü reklam gösterilemedi: ${error.message}');
+        finish();
+      },
+    );
+    ad.show(onUserEarnedReward: (_, _) => earned = true);
+    return done.future;
+  }
+
+  @override
+  Future<void> showInterstitial() {
+    final ad = _interstitial;
+    if (ad == null) return Future.value();
+    _interstitial = null;
+    final done = Completer<void>();
+    void finish() {
+      ad.dispose();
+      _loadInterstitial();
+      if (!done.isCompleted) done.complete();
+    }
+
+    ad.fullScreenContentCallback = FullScreenContentCallback(
+      onAdDismissedFullScreenContent: (_) => finish(),
+      onAdFailedToShowFullScreenContent: (_, error) {
+        debugPrint('Geçiş reklamı gösterilemedi: ${error.message}');
+        finish();
+      },
+    );
+    ad.show();
+    return done.future;
+  }
+
+  @override
+  Future<void> showPrivacyOptions() async {
+    await ConsentForm.showPrivacyOptionsForm((error) {
+      if (error != null) debugPrint('Gizlilik seçenekleri: ${error.message}');
+    });
+    // Oyuncu rıza verdiyse reklamlar artık başlayabilir.
+    if (await ConsentInformation.instance.canRequestAds()) _begin();
+  }
+}

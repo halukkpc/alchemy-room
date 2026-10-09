@@ -103,9 +103,11 @@ class StartScreen extends StatelessWidget {
           _PrimaryButton(
             icon: Icons.play_arrow_rounded,
             label: game.t(game.started ? 'cont' : 'play'),
-            onTap: () {
+            onTap: () async {
               game.tap();
-              Navigator.push(context, fadeRoute(CraftScreen(game: game)));
+              await Navigator.push(context, fadeRoute(CraftScreen(game: game)));
+              // Tezgâhtan ana ekrana dönüş doğal bir mola.
+              game.adBreak();
             },
           ),
           const SizedBox(height: 12),
@@ -115,12 +117,13 @@ class StartScreen extends StatelessWidget {
                 child: _GhostButton(
                   icon: Icons.menu_book_rounded,
                   label: game.t('enc'),
-                  onTap: () {
+                  onTap: () async {
                     game.tap();
-                    Navigator.push(
+                    await Navigator.push(
                       context,
                       fadeRoute(EncyclopediaScreen(game: game)),
                     );
+                    game.adBreak();
                   },
                 ),
               ),

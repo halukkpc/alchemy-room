@@ -14,7 +14,8 @@ class SilentSoundPlayer implements SoundPlayer {
   void play(Sfx sfx) {}
 }
 
-/// `assets/sfx/*.wav` dosyalarını (geçici, sentezlenmiş sesler) çalar.
+/// `assets/sfx/*.wav` dosyalarını (Kenney'nin CC0 sesleri,
+/// `tool/import_sfx.py`) çalar.
 ///
 /// Her efekt açılışta bir kez yüklenir ve birkaç hazır oynatıcıda bekler:
 /// çalarken dosya yeniden yüklenmez (hızlı oynayınca seslerin geriden

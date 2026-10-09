@@ -5,8 +5,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'ads.dart';
 import 'models.dart';
 import 'sfx.dart';
+import 'store.dart';
 import 'strings.dart';
 
 const _prefsKey = 'simya.v1';
@@ -38,6 +40,21 @@ class Hint {
   String get key => RecipeBook.pairKey(a.id, b.id);
 }
 
+/// İpucu butonuna basılınca ne olur.
+enum HintAccess {
+  /// Ücretsiz: sınırsız ipucu alınmış ya da gösterilen ipucu henüz çözülmemiş.
+  free,
+
+  /// Bir ipucu hakkı harcanır.
+  charge,
+
+  /// Hak kalmadı: reklam izlenmeli ya da sınırsız ipucu alınmalı.
+  locked,
+
+  /// Önerilebilecek tarif yok; hak harcanmaz.
+  none,
+}
+
 /// Gösterilmeyi bekleyen bir keşif kutlaması.
 class Celebration {
   const Celebration(this.item, {this.from, this.byTime = false});
@@ -55,8 +72,12 @@ class GameState extends ChangeNotifier {
     this._prefs, {
     this.lore = const Lore.empty(),
     this._player = const SilentSoundPlayer(),
+    this.ads = const NoAds(),
+    this.store = const NoStore(),
+    DateTime Function()? clock,
     String? deviceLanguage,
-  }) {
+  }) : _clock = clock ?? DateTime.now {
+    _sessionStart = _clock();
     _restore(deviceLanguage);
   }
 
@@ -64,6 +85,9 @@ class GameState extends ChangeNotifier {
   final Lore lore;
   final SharedPreferences _prefs;
   final SoundPlayer _player;
+  final Ads ads;
+  final Store store;
+  final DateTime Function() _clock;
 
   /// Keşif sırasıyla bulunan öğeler; yalnızca okunur, eklemek için
   /// [discover]. Üyelik [has] ile, kümeden sorulur: ipucu araması tüm
@@ -100,6 +124,26 @@ class GameState extends ChangeNotifier {
   /// Bu kadar boş denemeden sonra ipucu butonu nabız gibi atıp parlar.
   static const nudgeAfter = 5;
 
+  /// Kalan ipucu hakkı. Yeni oyunda [startHints]; her [hintEvery] keşifte
+  /// bir artar.
+  int hintCharges = startHints;
+  static const startHints = 3;
+
+  /// Son ipucu hakkından beri yapılan keşif sayısı.
+  int hintProgress = 0;
+  static const hintEvery = 10;
+
+  /// "Reklamsız + sınırsız ipucu" satın alındı.
+  bool premium = false;
+
+  // Geçiş reklamı kuralları: oyunu tanımayan oyuncuya gösterilmez, oturumun
+  // başında ve sık sık gösterilmez; ödüllü reklamdan hemen sonra da.
+  static const adFreeDiscoveries = 30;
+  static const adSessionGrace = Duration(minutes: 3);
+  static const adGap = Duration(minutes: 5);
+  late DateTime _sessionStart;
+  DateTime? _lastAd;
+
   bool sound = true;
   bool reduceMotion = false;
   HapticLevel haptic = HapticLevel.strong;
@@ -112,8 +156,25 @@ class GameState extends ChangeNotifier {
     await SharedPreferences.getInstance(),
     lore: await Lore.load(),
     player: AudioSoundPlayer(),
+    ads: switch (AdUnits.forPlatform()) {
+      final units? => AdMobAds(units),
+      null => const NoAds(),
+    },
+    store: _mobile ? AppStore() : const NoStore(),
     deviceLanguage: PlatformDispatcher.instance.locale.languageCode,
   );
+
+  static bool get _mobile =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  /// Mağazayı ve reklamları başlatır. Rıza penceresi açılabileceği için
+  /// ilk kare çizildikten sonra çağrılır.
+  Future<void> startServices() async {
+    await store.start(grantPremium);
+    await ads.start();
+  }
 
   /// İlk açılışta oyunun dili: telefonun dili destekleniyorsa o,
   /// değilse İngilizce.
@@ -141,6 +202,10 @@ class GameState extends ChangeNotifier {
     _foundSet.add(id);
     fresh.add(id);
     misses = 0;
+    if (++hintProgress >= hintEvery) {
+      hintProgress = 0;
+      hintCharges++;
+    }
     _save();
     notifyListeners();
     return true;
@@ -203,6 +268,8 @@ class GameState extends ChangeNotifier {
     opusShown = 0;
     misses = 0;
     _activeHintKey = null;
+    hintCharges = startHints;
+    hintProgress = 0;
     _save();
     notifyListeners();
   }
@@ -232,16 +299,69 @@ class GameState extends ChangeNotifier {
     return Hint(book.items[ids[0]]!, book.items[ids[1]]!, book.items[result]!);
   }
 
-  /// İpuçları sınırsız ve ücretsiz. Gösterilen ipucu çözülene kadar aynı
-  /// kalır; önerilecek tarif yoksa null döner.
-  Hint? useHint() {
+  HintAccess get hintAccess {
+    final hint = findHint();
+    if (hint == null) return HintAccess.none;
+    if (premium || hint.key == _activeHintKey) return HintAccess.free;
+    return hintCharges > 0 ? HintAccess.charge : HintAccess.locked;
+  }
+
+  /// İpucunu verir; gerekirse bir hak harcar. [rewarded] ise oyuncu reklam
+  /// izledi ve hak harcanmaz. Hak yoksa ya da önerilecek tarif yoksa null.
+  /// Gösterilen ipucu çözülene kadar aynı kalır ve yeniden hak istemez.
+  Hint? useHint({bool rewarded = false}) {
+    final access = hintAccess;
+    if (access == HintAccess.locked && !rewarded) return null;
     final hint = findHint();
     _activeHintKey = hint?.key;
-    if (misses > 0) {
-      misses = 0;
-      notifyListeners();
-    }
+    if (access == HintAccess.charge && !rewarded) hintCharges--;
+    misses = 0;
+    _save();
+    notifyListeners();
     return hint;
+  }
+
+  /// İpucu butonuna basıldı: nabız durur (hak kalmasa da).
+  void ackHint() {
+    if (misses == 0) return;
+    misses = 0;
+    notifyListeners();
+  }
+
+  // ---------------- reklam ve satın alma ----------------
+
+  void grantPremium() {
+    if (premium) return;
+    premium = true;
+    _save();
+    notifyListeners();
+  }
+
+  /// Ödüllü reklam izletir; ödül hak edildiyse true.
+  Future<bool> watchRewarded() async {
+    final earned = await ads.showRewarded();
+    _lastAd = _clock();
+    return earned;
+  }
+
+  /// Şimdi bir geçiş reklamı gösterilebilir mi.
+  bool get interstitialDue {
+    final now = _clock();
+    final last = _lastAd;
+    return !premium &&
+        found.length - book.baseItems.length >= adFreeDiscoveries &&
+        !hasCelebrations &&
+        !celebrating &&
+        now.difference(_sessionStart) >= adSessionGrace &&
+        (last == null || now.difference(last) >= adGap);
+  }
+
+  /// Doğal bir molada (ör. tezgâhtan ana ekrana dönüş) çağrılır; kurallar
+  /// uygunsa ve reklam yüklüyse geçiş reklamı gösterir.
+  Future<void> adBreak() async {
+    if (!interstitialDue || !ads.interstitialReady) return;
+    _lastAd = _clock();
+    await ads.showInterstitial();
   }
 
   // ---------------- ayarlar ----------------
@@ -322,6 +442,10 @@ class GameState extends ChangeNotifier {
           0,
           book.opus.length,
         );
+        final h = _pick<Map>(d['hints']) ?? const {};
+        hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(0, 9999);
+        hintProgress = (_pick<int>(h['progress']) ?? 0).clamp(0, hintEvery - 1);
+        premium = _pick<bool>(d['premium']) ?? false;
         final s = _pick<Map>(d['settings']) ?? const {};
         sound = _pick<bool>(s['sound']) ?? sound;
         reduceMotion = _pick<bool>(s['reduce']) ?? reduceMotion;
@@ -354,6 +478,8 @@ class GameState extends ChangeNotifier {
         'found': found,
         'fresh': fresh.toList(),
         'opusShown': opusShown,
+        'hints': {'charges': hintCharges, 'progress': hintProgress},
+        'premium': premium,
         'settings': {
           'sound': sound,
           'haptic': haptic.name,

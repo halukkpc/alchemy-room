@@ -1,0 +1,284 @@
+// İpucu hakları, sınırsız ipucu satın alması ve geçiş reklamı kuralları.
+import 'package:alchemy_room/ads.dart';
+import 'package:alchemy_room/game_state.dart';
+import 'package:alchemy_room/store.dart';
+import 'package:alchemy_room/widgets/piece_view.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'helpers.dart';
+
+/// Hep hazır, izlenince ödül veren ve gösterimleri sayan sahte reklamlar.
+class FakeAds implements Ads {
+  FakeAds({this.reward = true});
+  final bool reward;
+  int rewardedShown = 0, interstitialShown = 0;
+
+  @override
+  final rewardedReady = ValueNotifier(true);
+  @override
+  bool get interstitialReady => true;
+  @override
+  final privacyOptionsRequired = ValueNotifier(false);
+  @override
+  Future<void> start() async {}
+  @override
+  Future<bool> showRewarded() async {
+    rewardedShown++;
+    return reward;
+  }
+
+  @override
+  Future<void> showInterstitial() async => interstitialShown++;
+  @override
+  Future<void> showPrivacyOptions() async {}
+}
+
+/// Fiyatı bilinen, "Satın al"a basılınca hemen satan sahte mağaza.
+class FakeStore implements Store {
+  late VoidCallback _onOwned;
+  int bought = 0;
+  @override
+  final price = ValueNotifier<String?>('₺89,99');
+  @override
+  final busy = ValueNotifier(false);
+  @override
+  Future<void> start(VoidCallback onOwned) async => _onOwned = onOwned;
+  @override
+  Future<void> buy() async {
+    bought++;
+    _onOwned();
+  }
+
+  @override
+  Future<void> restore() async {}
+}
+
+/// Saati elle ilerletilebilen oyun.
+Future<(GameState, void Function(Duration))> clockedGame({
+  Ads ads = const NoAds(),
+}) async {
+  SharedPreferences.setMockInitialValues({});
+  var now = DateTime(2026, 10, 8, 12);
+  final game = GameState(
+    book,
+    await SharedPreferences.getInstance(),
+    ads: ads,
+    clock: () => now,
+  );
+  return (game, (Duration d) => now = now.add(d));
+}
+
+/// İpucu harcamadan [n] yeni öğe keşfeder.
+void discoverSome(GameState game, int n) {
+  for (var i = 0; i < n; i++) {
+    game.discover(game.findHint()!.result.id);
+  }
+}
+
+void main() {
+  group('ipucu hakları', () {
+    test(
+      'yeni oyun 3 hakla başlar; açık ipucunu yeniden görmek bedava',
+      () async {
+        final game = await newGame();
+        expect(game.hintCharges, GameState.startHints);
+        expect(game.hintAccess, HintAccess.charge);
+        final h = game.useHint()!;
+        expect(game.hintCharges, 2);
+        expect(game.hintAccess, HintAccess.free);
+        expect(game.useHint()!.key, h.key);
+        expect(game.hintCharges, 2, reason: 'çözülmemiş ipucu hak istemez');
+      },
+    );
+
+    test('her 10 keşifte bir hak gelir', () async {
+      final game = await newGame();
+      discoverSome(game, GameState.hintEvery - 1);
+      expect(game.hintCharges, 3);
+      expect(game.hintProgress, GameState.hintEvery - 1);
+      discoverSome(game, 1);
+      expect(game.hintCharges, 4);
+      expect(game.hintProgress, 0);
+    });
+
+    test(
+      'hak bitince kilitlenir; reklamla ipucu hak harcamadan gelir',
+      () async {
+        final game = await newGame();
+        for (var i = 0; i < GameState.startHints; i++) {
+          game.discover(game.useHint()!.result.id);
+        }
+        expect(game.hintCharges, 0);
+        expect(game.hintAccess, HintAccess.locked);
+        expect(game.useHint(), isNull);
+        final h = game.useHint(rewarded: true);
+        expect(h, isNotNull);
+        expect(game.hintCharges, 0);
+        expect(game.hintAccess, HintAccess.free, reason: 'açık ipucu');
+      },
+    );
+
+    test('önerilecek tarif yoksa hak harcanmaz', () async {
+      final game = await newGame();
+      game.found = [for (final i in book.itemList) i.id];
+      expect(game.hintAccess, HintAccess.none);
+      expect(game.useHint(), isNull);
+      expect(game.hintCharges, 3);
+    });
+
+    test('sınırsız ipucu alınınca hak harcanmaz', () async {
+      final game = await newGame();
+      game.grantPremium();
+      for (var i = 0; i < 5; i++) {
+        expect(game.hintAccess, HintAccess.free);
+        game.discover(game.useHint()!.result.id);
+      }
+      expect(game.hintCharges, 3);
+    });
+
+    test(
+      'haklar, ilerleme ve satın alma kayıtta kalır; sıfırlama hakları yeniler',
+      () async {
+        final game = await newGame();
+        game.useHint();
+        discoverSome(game, 3);
+        game.grantPremium();
+        final again = await reload();
+        expect(again.hintCharges, 2);
+        expect(again.hintProgress, 3);
+        expect(again.premium, isTrue);
+        again.reset();
+        expect(again.hintCharges, 3);
+        expect(again.hintProgress, 0);
+        expect(again.premium, isTrue, reason: 'satın alma sıfırlanmaz');
+      },
+    );
+  });
+
+  group('geçiş reklamı', () {
+    test('yeni oyuncuya, oturum başında ve sık sık gösterilmez', () async {
+      final ads = FakeAds();
+      final (game, advance) = await clockedGame(ads: ads);
+      advance(const Duration(minutes: 10));
+      discoverSome(game, GameState.adFreeDiscoveries - 1);
+      expect(game.interstitialDue, isFalse, reason: 'henüz 29 keşif');
+      discoverSome(game, 1);
+      expect(game.interstitialDue, isTrue);
+
+      await game.adBreak();
+      expect(ads.interstitialShown, 1);
+      advance(const Duration(minutes: 4));
+      await game.adBreak();
+      expect(ads.interstitialShown, 1, reason: 'iki reklam arası 5 dakika');
+      advance(const Duration(minutes: 1));
+      await game.adBreak();
+      expect(ads.interstitialShown, 2);
+    });
+
+    test('oturumun ilk 3 dakikasında gösterilmez', () async {
+      final (game, advance) = await clockedGame();
+      discoverSome(game, GameState.adFreeDiscoveries);
+      advance(const Duration(minutes: 2));
+      expect(game.interstitialDue, isFalse);
+      advance(const Duration(minutes: 1));
+      expect(game.interstitialDue, isTrue);
+    });
+
+    test(
+      'ödüllü reklamdan sonra, kutlama beklerken ve satın alınca gösterilmez',
+      () async {
+        final ads = FakeAds();
+        final (game, advance) = await clockedGame(ads: ads);
+        discoverSome(game, GameState.adFreeDiscoveries);
+        advance(const Duration(minutes: 10));
+        await game.watchRewarded();
+        expect(game.interstitialDue, isFalse);
+        advance(const Duration(minutes: 5));
+        expect(game.interstitialDue, isTrue);
+
+        game.celebrate(Celebration(book.items['steam']!));
+        expect(game.interstitialDue, isFalse);
+        game.nextCelebration();
+        expect(game.interstitialDue, isTrue);
+
+        game.grantPremium();
+        expect(game.interstitialDue, isFalse);
+      },
+    );
+  });
+
+  group('ekranlar', () {
+    Future<GameState> outOfHints({Ads? ads, Store? store}) async {
+      SharedPreferences.setMockInitialValues({});
+      final game = GameState(
+        book,
+        await SharedPreferences.getInstance(),
+        ads: ads ?? FakeAds(),
+        store: store ?? FakeStore(),
+      );
+      game.update(reduceMotion: true);
+      await game.store.start(game.grantPremium);
+      for (var i = 0; i < GameState.startHints; i++) {
+        game.discover(game.useHint()!.result.id);
+      }
+      return game;
+    }
+
+    testWidgets('hak bitince reklam izleyip ipucu alınır', (tester) async {
+      final ads = FakeAds();
+      final game = await outOfHints(ads: ads);
+      await openCraft(tester, game);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('hint-badge')),
+          matching: find.text('0'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('İpucu hakların bitti.'), findsOneWidget);
+      expect(find.textContaining('₺89,99'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('hint-ad')));
+      await tester.pumpAndSettle();
+      expect(ads.rewardedShown, 1);
+      expect(find.text('Çalışma alanına koy'), findsOneWidget);
+      await tester.tap(find.text('Çalışma alanına koy'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PieceView), findsNWidgets(2));
+      expect(game.hintCharges, 0);
+    });
+
+    testWidgets('reklam yarıda kapatılırsa ipucu verilmez', (tester) async {
+      final game = await outOfHints(ads: FakeAds(reward: false));
+      await openCraft(tester, game);
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hint-ad')));
+      await tester.pumpAndSettle();
+      expect(find.text('Çalışma alanına koy'), findsNothing);
+      expect(find.byType(PieceView), findsNothing);
+    });
+
+    testWidgets('satın alınca rozet kalkar ve ipucu bedava', (tester) async {
+      final store = FakeStore();
+      final game = await outOfHints(store: store);
+      await openCraft(tester, game);
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hint-buy')));
+      await tester.pumpAndSettle();
+      expect(store.bought, 1);
+      expect(game.premium, isTrue);
+      expect(find.byKey(const ValueKey('hint-badge')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Sınırsız ipucu'), findsOneWidget);
+    });
+  });
+}

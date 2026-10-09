@@ -66,5 +66,17 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- AdMob uygulama kimliği (iOS). -->
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-6930370096024747~4903735018</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>This identifier will be used to deliver ads that are more relevant to you.</string>
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 </dict>
 </plist>

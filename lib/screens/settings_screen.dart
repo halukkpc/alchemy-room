@@ -128,11 +128,15 @@ class SettingsScreen extends StatelessWidget {
                 _Stat('$n', game.t('items')),
                 _Stat('${(n / total * 100).round()}%', game.t('pct')),
                 _Stat('${game.book.recipes.length}', game.t('combos')),
-                _Stat('∞', game.t('hints')),
+                _Stat(
+                  game.premium ? '∞' : '${game.hintCharges}',
+                  game.t('hints'),
+                ),
               ],
             ),
           ],
         ),
+        _ShopGroup(game: game),
         _Group(
           lang: game.lang,
           title: game.t('gData'),
@@ -491,6 +495,118 @@ class _Stat extends StatelessWidget {
             style: const TextStyle(fontSize: 12, color: AppColors.ink3),
           ),
         ],
+      ),
+    ),
+  );
+}
+
+/// Satın alma, geri yükleme ve (AB'de) reklam gizlilik seçenekleri. Mağaza
+/// ya da reklam yoksa (web) hiç görünmez.
+class _ShopGroup extends StatelessWidget {
+  const _ShopGroup({required this.game});
+  final GameState game;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      game.store.price,
+      game.store.busy,
+      game.ads.privacyOptionsRequired,
+    ]),
+    builder: (context, _) {
+      final price = game.store.price.value;
+      final privacy = game.ads.privacyOptionsRequired.value;
+      final canBuy = price != null && !game.premium;
+      if (!canBuy && !game.premium && !privacy) return const SizedBox.shrink();
+      return _Group(
+        lang: game.lang,
+        title: game.t('gShop'),
+        children: [
+          if (canBuy || game.premium)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: _RowHead(
+                icon: '✨',
+                title: game.t('buyTitle'),
+                subtitle: game.t(game.premium ? 'buyOwned' : 'buyDesc'),
+                trailing: canBuy
+                    ? FilledButton(
+                        key: const ValueKey('buy'),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.gold,
+                          foregroundColor: const Color(0xFF2B1A00),
+                          textStyle: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        onPressed: game.store.busy.value
+                            ? null
+                            : () {
+                                game.tap();
+                                game.store.buy();
+                              },
+                        child: game.store.busy.value
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : Text(price),
+                      )
+                    : null,
+              ),
+            ),
+          if (canBuy)
+            _LinkRow(
+              icon: '🔄',
+              title: game.t('restore'),
+              onTap: () {
+                game.tap();
+                game.store.restore();
+              },
+            ),
+          if (privacy)
+            _LinkRow(
+              icon: '🛡️',
+              title: game.t('privacy'),
+              subtitle: game.t('dPrivacy'),
+              onTap: () {
+                game.tap();
+                game.ads.showPrivacyOptions();
+              },
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// Dokununca bir işlem başlatan satır.
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
+  final String icon, title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: _RowHead(
+        icon: icon,
+        title: title,
+        subtitle: subtitle,
+        trailing: const Icon(
+          Icons.chevron_right_rounded,
+          color: AppColors.ink3,
+        ),
       ),
     ),
   );

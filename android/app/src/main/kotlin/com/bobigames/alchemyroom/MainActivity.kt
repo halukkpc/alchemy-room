@@ -1,4 +1,4 @@
-package com.alchemyroom.alchemy_room
+package com.bobigames.alchemyroom
 
 import io.flutter.embedding.android.FlutterActivity
 

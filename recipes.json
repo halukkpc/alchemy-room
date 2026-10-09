@@ -199,7 +199,8 @@
       "emoji": "🟫🌱",
       "category": "primordial",
       "phase": "E1",
-      "base": true
+      "base": true,
+      "icon": "assets/items/earth.png"
     },
     {
       "id": "fire",
@@ -252,7 +253,8 @@
       "sort_ja": "かぜ",
       "emoji": "🌬️",
       "category": "atmosphere_weather",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/wind.png"
     },
     {
       "id": "dust",
@@ -269,7 +271,8 @@
       "sort_ja": "ほこり",
       "emoji": "🟤💨",
       "category": "atmosphere_weather",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/dust.png"
     },
     {
       "id": "smoke",
@@ -303,7 +306,8 @@
       "sort_ja": "きり",
       "emoji": "🌁",
       "category": "atmosphere_weather",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/mist.png"
     },
     {
       "id": "steam",
@@ -473,7 +477,8 @@
       "sort_ja": "すなあらし",
       "emoji": "🏜️💨",
       "category": "atmosphere_weather",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/sandstorm.png"
     },
     {
       "id": "tornado",
@@ -643,7 +648,8 @@
       "sort_ja": "ようがん",
       "emoji": "🟠",
       "category": "rocks_minerals",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/lava.png"
     },
     {
       "id": "mud",
@@ -660,7 +666,8 @@
       "sort_ja": "どろ",
       "emoji": "🟫💧",
       "category": "rocks_minerals",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/mud.png"
     },
     {
       "id": "stone",
@@ -694,7 +701,8 @@
       "sort_ja": "すな",
       "emoji": "🟨",
       "category": "rocks_minerals",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/sand.png"
     },
     {
       "id": "clay",
@@ -711,7 +719,8 @@
       "sort_ja": "ねんど",
       "emoji": "🟤",
       "category": "rocks_minerals",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/clay.png"
     },
     {
       "id": "obsidian",
@@ -728,7 +737,8 @@
       "sort_ja": "こくようせき",
       "emoji": "⬛",
       "category": "rocks_minerals",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/obsidian.png"
     },
     {
       "id": "lake",
@@ -745,7 +755,8 @@
       "sort_ja": "みずうみ",
       "emoji": "⛰️💧",
       "category": "waters_liquids",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/lake.png"
     },
     {
       "id": "sea",
@@ -779,7 +790,8 @@
       "sort_ja": "たいよう",
       "emoji": "🔵🌊",
       "category": "waters_liquids",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/ocean.png"
     },
     {
       "id": "river",
@@ -813,7 +825,8 @@
       "sort_ja": "たき",
       "emoji": "💦",
       "category": "waters_liquids",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/waterfall.png"
     },
     {
       "id": "swamp",
@@ -830,7 +843,8 @@
       "sort_ja": "ぬまち",
       "emoji": "🐊",
       "category": "waters_liquids",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/swamp.png"
     },
     {
       "id": "energy",
@@ -916,7 +930,8 @@
       "sort_ja": "れんが",
       "emoji": "🟥",
       "category": "materials_building",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/brick.png"
     },
     {
       "id": "electricity",
@@ -1019,7 +1034,8 @@
       "sort_ja": "も",
       "emoji": "🟢",
       "category": "botany_plants",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/algae.png"
     },
     {
       "id": "plant",
@@ -1053,7 +1069,8 @@
       "sort_ja": "くさ",
       "emoji": "🌿",
       "category": "botany_plants",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/grass.png"
     },
     {
       "id": "tree",
@@ -1104,7 +1121,8 @@
       "sort_ja": "こけ",
       "emoji": "🟩",
       "category": "botany_plants",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/moss.png"
     },
     {
       "id": "cactus",
@@ -1191,7 +1209,8 @@
       "sort_ja": "かせき",
       "emoji": "🦕",
       "category": "rocks_minerals",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/fossil.png"
     },
     {
       "id": "coal",
@@ -1208,7 +1227,8 @@
       "sort_ja": "せきたん",
       "emoji": "⚫",
       "category": "rocks_minerals",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/coal.png"
     },
     {
       "id": "oil",
@@ -1344,7 +1364,8 @@
       "sort_ja": "つた",
       "emoji": "🪴",
       "category": "botany_plants",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/ivy.png"
     },
     {
       "id": "fruit",
@@ -1429,7 +1450,8 @@
       "sort_ja": "じゃんぐる",
       "emoji": "🦜",
       "category": "landforms_geography",
-      "phase": "E2"
+      "phase": "E2",
+      "icon": "assets/items/jungle.png"
     },
     {
       "id": "insect",
@@ -2042,7 +2064,8 @@
       "sort_ja": "せめんと",
       "emoji": "🪣",
       "category": "materials_building",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/cement.png"
     },
     {
       "id": "concrete",
@@ -2059,7 +2082,8 @@
       "sort_ja": "こんくりいと",
       "emoji": "🏗️",
       "category": "materials_building",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/concrete.png"
     },
     {
       "id": "pottery",
@@ -2093,7 +2117,8 @@
       "sort_ja": "こうせき",
       "emoji": "🪨✨",
       "category": "rocks_minerals",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/ore.png"
     },
     {
       "id": "gold",
@@ -2144,7 +2169,8 @@
       "sort_ja": "はい",
       "emoji": "⚱️",
       "category": "rocks_minerals",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/ash.png"
     },
     {
       "id": "tool",
@@ -2315,7 +2341,8 @@
       "sort_ja": "たいまつ",
       "emoji": "🔦",
       "category": "tools_machines",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/torch.png"
     },
     {
       "id": "oven",
@@ -2332,7 +2359,8 @@
       "sort_ja": "かまど",
       "emoji": "🍞🔥",
       "category": "tools_machines",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/oven.png"
     },
     {
       "id": "hut",
@@ -2451,7 +2479,8 @@
       "sort_ja": "いど",
       "emoji": "🪣💧",
       "category": "dwellings_infrastructure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/well.png"
     },
     {
       "id": "campfire",
@@ -2502,7 +2531,8 @@
       "sort_ja": "さく",
       "emoji": "🚧",
       "category": "dwellings_infrastructure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/fence.png"
     },
     {
       "id": "cave",
@@ -2519,7 +2549,8 @@
       "sort_ja": "どうくつ",
       "emoji": "🕳️",
       "category": "landforms_geography",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/cave.png"
     },
     {
       "id": "wolf",
@@ -2689,7 +2720,8 @@
       "sort_ja": "かわ",
       "emoji": "🥾",
       "category": "organic_materials",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/leather.png"
     },
     {
       "id": "wax",
@@ -2706,7 +2738,8 @@
       "sort_ja": "ろう",
       "emoji": "🐝🕯️",
       "category": "organic_materials",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/wax.png"
     },
     {
       "id": "farmer",
@@ -2740,7 +2773,8 @@
       "sort_ja": "かりゅうど",
       "emoji": "🦌",
       "category": "professions_skills",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/hunter.png"
     },
     {
       "id": "fisherman",
@@ -2876,7 +2910,8 @@
       "sort_ja": "こむぎこ",
       "emoji": "🫙",
       "category": "food_gastronomy",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/flour.png"
     },
     {
       "id": "dough",
@@ -3029,7 +3064,8 @@
       "sort_ja": "にぐるま",
       "emoji": "🐎🛞",
       "category": "transportation",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/cart.png"
     },
     {
       "id": "raft",
@@ -3046,7 +3082,8 @@
       "sort_ja": "いかだ",
       "emoji": "🪵🌊",
       "category": "transportation",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/raft.png"
     },
     {
       "id": "boat",
@@ -3233,7 +3270,8 @@
       "sort_ja": "ふうしゃごや",
       "emoji": "⚙️🌾",
       "category": "dwellings_infrastructure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/mill.png"
     },
     {
       "id": "tent",
@@ -3352,7 +3390,8 @@
       "sort_ja": "おうこく",
       "emoji": "🏯",
       "category": "society_history",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/kingdom.png"
     },
     {
       "id": "war",
@@ -3403,7 +3442,8 @@
       "sort_ja": "ぴらみっど",
       "emoji": "🔺🏜️",
       "category": "society_history",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/pyramid.png"
     },
     {
       "id": "music",
@@ -3573,7 +3613,8 @@
       "sort_ja": "ちょうぞう",
       "emoji": "🗽",
       "category": "arts_leisure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/statue.png"
     },
     {
       "id": "warrior",
@@ -3590,7 +3631,8 @@
       "sort_ja": "せんし",
       "emoji": "🤺",
       "category": "professions_skills",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/warrior.png"
     },
     {
       "id": "soldier",
@@ -3777,7 +3819,8 @@
       "sort_ja": "なきがら",
       "emoji": "💀",
       "category": "humanity_base",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/corpse.png"
     },
     {
       "id": "alcohol",
@@ -4066,7 +4109,8 @@
       "sort_ja": "いんく",
       "emoji": "🦑",
       "category": "materials_building",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/ink.png"
     },
     {
       "id": "sail",
@@ -4117,7 +4161,8 @@
       "sort_ja": "かこうがん",
       "emoji": "🪨⚪",
       "category": "rocks_minerals",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/granite.png"
     },
     {
       "id": "camel",
@@ -4287,7 +4332,8 @@
       "sort_ja": "かやく",
       "emoji": "🧨",
       "category": "materials_building",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/gunpowder.png"
     },
     {
       "id": "explosion",
@@ -4389,7 +4435,8 @@
       "sort_ja": "じょうききかん",
       "emoji": "♨️⚙️",
       "category": "tools_machines",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/steam_engine.png"
     },
     {
       "id": "boiler",
@@ -4440,7 +4487,8 @@
       "sort_ja": "じゅう",
       "emoji": "🔫",
       "category": "tools_machines",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/firearm.png"
     },
     {
       "id": "cannon",
@@ -4491,7 +4539,8 @@
       "sort_ja": "いんさつき",
       "emoji": "🖨️",
       "category": "tools_machines",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/printing_press.png"
     },
     {
       "id": "compass",
@@ -4967,7 +5016,8 @@
       "sort_ja": "だむ",
       "emoji": "🧱🌊",
       "category": "dwellings_infrastructure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/dam.png"
     },
     {
       "id": "lighthouse",
@@ -4984,7 +5034,8 @@
       "sort_ja": "とうだい",
       "emoji": "🔦🌊",
       "category": "dwellings_infrastructure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/lighthouse.png"
     },
     {
       "id": "doctor",
@@ -5324,7 +5375,8 @@
       "sort_ja": "ぷらずま",
       "emoji": "🟣⚡",
       "category": "science_physics",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/plasma.png"
     },
     {
       "id": "radiation",
@@ -5358,7 +5410,8 @@
       "sort_ja": "じゅうりょく",
       "emoji": "🌍⬇️",
       "category": "science_physics",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/gravity.png"
     },
     {
       "id": "science",
@@ -5427,7 +5480,8 @@
       "sort_ja": "げんしりょく",
       "emoji": "🏭☢️",
       "category": "science_physics",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/nuclear.png"
     },
     {
       "id": "sound",
@@ -5665,7 +5719,8 @@
       "sort_ja": "おおかみおとこ",
       "emoji": "🐺🌕",
       "category": "supernatural_magic",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/werewolf.png"
     },
     {
       "id": "dragon",
@@ -5783,23 +5838,6 @@
       "name_ja": "悪魔",
       "sort_ja": "あくま",
       "emoji": "😈",
-      "category": "supernatural_magic",
-      "phase": "E4"
-    },
-    {
-      "id": "demigod",
-      "name": "Demigod",
-      "name_tr": "Yarı Tanrı",
-      "name_de": "Halbgott",
-      "name_es": "Semidiós",
-      "name_ru": "Полубог",
-      "name_it": "Semidio",
-      "name_el": "Ημίθεος",
-      "name_fr": "Demi-dieu",
-      "name_pt": "Semideus",
-      "name_ja": "半神",
-      "sort_ja": "はんしん",
-      "emoji": "🦸",
       "category": "supernatural_magic",
       "phase": "E4"
     },
@@ -6040,7 +6078,8 @@
       "sort_ja": "たましい",
       "emoji": "💠",
       "category": "morality_philosophy",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/soul.png"
     },
     {
       "id": "death",
@@ -6195,7 +6234,8 @@
       "sort_ja": "ぶらっくほおる",
       "emoji": "🌌🕳️",
       "category": "cosmos_space",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/black_hole.png"
     },
     {
       "id": "meteor",
@@ -6331,7 +6371,8 @@
       "sort_ja": "おおろら",
       "emoji": "🌌💚",
       "category": "atmosphere_weather",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/aurora.png"
     },
     {
       "id": "rocket",
@@ -6484,7 +6525,8 @@
       "sort_ja": "あたのおる",
       "emoji": "🧱🔥",
       "category": "alchemical_apparatus",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/athanor.png"
     },
     {
       "id": "aether",
@@ -6501,7 +6543,8 @@
       "sort_ja": "ええてる",
       "emoji": "🌬️✨",
       "category": "alchemical_principles",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/aether.png"
     },
     {
       "id": "transmutation",
@@ -6535,7 +6578,8 @@
       "sort_ja": "せいめいのえりくさあ",
       "emoji": "🧪✨",
       "category": "alchemical_principles",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/elixir.png"
     },
     {
       "id": "homunculus",
@@ -6698,7 +6742,8 @@
       "sort_ja": "すいぎん",
       "emoji": "🥈",
       "category": "waters_liquids",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/quicksilver.png"
     }
   ],
   "recipes": [
@@ -11750,16 +11795,6 @@
       "result": "demon"
     },
     {
-      "a": "energy",
-      "b": "wizard",
-      "result": "demigod"
-    },
-    {
-      "a": "king",
-      "b": "magic",
-      "result": "demigod"
-    },
-    {
       "a": "human",
       "b": "light_bulb",
       "result": "idea"
@@ -12703,11 +12738,6 @@
       "a": "darkness",
       "b": "life",
       "result": "death"
-    },
-    {
-      "a": "magic",
-      "b": "warrior",
-      "result": "demigod"
     },
     {
       "a": "angel",
@@ -15370,11 +15400,6 @@
       "result": "transmutation"
     },
     {
-      "a": "elixir",
-      "b": "human",
-      "result": "demigod"
-    },
-    {
       "a": "dream",
       "b": "idea",
       "result": "story"
@@ -15433,11 +15458,6 @@
       "a": "computer",
       "b": "satellite",
       "result": "internet"
-    },
-    {
-      "a": "demigod",
-      "b": "story",
-      "result": "religion"
     },
     {
       "a": "mermaid",
