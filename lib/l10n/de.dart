@@ -46,6 +46,7 @@ const de = <String, String>{
   'restore': 'Käufe wiederherstellen',
   'privacy': 'Datenschutzoptionen',
   'dPrivacy': 'Werbeeinwilligung ändern',
+  'policy': 'Datenschutzerklärung',
   'discTitle': 'NEUES ELEMENT ENTDECKT',
   'discTap': 'Tippen zum Fortfahren',
   'discAuto': 'MIT DER ZEIT FREIGESCHALTET',

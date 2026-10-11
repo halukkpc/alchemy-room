@@ -46,6 +46,7 @@ const fr = <String, String>{
   'restore': 'Restaurer les achats',
   'privacy': 'Options de confidentialité',
   'dPrivacy': 'Modifier le consentement publicitaire',
+  'policy': 'Politique de confidentialité',
   'discTitle': 'NOUVEL ÉLÉMENT DÉCOUVERT',
   'discTap': 'Touche pour continuer',
   'discAuto': 'DÉBLOQUÉ AVEC LE TEMPS',

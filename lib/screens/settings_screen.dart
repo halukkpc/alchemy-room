@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../game_state.dart';
 import '../sfx.dart';
 import '../strings.dart';
 import '../theme.dart';
+
+/// bobigames.net'teki gizlilik politikası; sayfada Türkçe ve İngilizce var,
+/// diğer dillerde İngilizcesi açılır.
+Uri privacyPolicyUrl(String lang) => Uri.parse(
+  'https://bobigames.net/alchemy-room/privacy/#${lang == 'tr' ? 'tr' : 'en'}',
+);
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, required this.game});
@@ -138,6 +145,17 @@ class SettingsScreen extends StatelessWidget {
           lang: game.lang,
           title: game.t('gData'),
           children: [
+            _LinkRow(
+              icon: '📜',
+              title: game.t('policy'),
+              onTap: () {
+                game.tap();
+                launchUrl(
+                  privacyPolicyUrl(game.lang),
+                  mode: LaunchMode.externalApplication,
+                );
+              },
+            ),
             Padding(
               padding: const EdgeInsets.all(12),
               child: GestureDetector(

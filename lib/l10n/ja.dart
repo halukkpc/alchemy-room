@@ -46,6 +46,7 @@ const ja = <String, String>{
   'restore': '購入を復元',
   'privacy': 'プライバシー設定',
   'dPrivacy': '広告の同意を変更',
+  'policy': 'プライバシーポリシー',
   'discTitle': '新しいエレメントを発見',
   'discTap': 'タップして続ける',
   'discAuto': '時間の経過で解放',

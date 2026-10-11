@@ -46,6 +46,7 @@ const pt = <String, String>{
   'restore': 'Restaurar compras',
   'privacy': 'Opções de privacidade',
   'dPrivacy': 'Alterar consentimento de anúncios',
+  'policy': 'Política de privacidade',
   'discTitle': 'NOVO ELEMENTO DESCOBERTO',
   'discTap': 'Toque para continuar',
   'discAuto': 'DESBLOQUEADO COM O TEMPO',
