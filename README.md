@@ -26,9 +26,11 @@ flutter test
 - `encyclopedia.json`: her öğenin her dilde ansiklopedi metni ve "Simya" sekmesi.
 - `lib/strings.dart` ve `lib/l10n/`: arayüz metinleri ve dil listesi.
 - `lib/`: oyun kodu (`game_state.dart` kayıt ve kurallar, `screens/`, `widgets/`).
-- `site/`: bobigames.net'e elle yüklenen dosyalar. `app-ads.txt` sitenin
-  köküne, gizlilik politikası `/alchemy-room/privacy/` adresine gider
-  (Ayarlar ekranı bu adresi açar).
+- `site/`: bobigames.net'in tamamı (ana sayfa, `app-ads.txt`, gizlilik
+  politikası). Site Cloudflare Pages'te, Git bağlantısı yok: klasör olduğu
+  gibi **bobigames → Create deployment** ile yüklenir. Her yükleme sitenin
+  tamamının yerine geçtiği için hep bu klasörün tamamı yüklenmeli. Ayarlar
+  ekranı `/alchemy-room/privacy/` adresini açar.
 - `assets/fonts/NotoColorEmoji-Regular.ttf`: yalnızca oyunda kullanılan emojileri
   içeren küçültülmüş font. Tam font `tool/fonts/` altında, uygulamaya girmez.
 

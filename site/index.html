@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bobi Games — Indie Game Studio</title>
+<meta name="description" content="Bobi Games is an independent game studio making Alchemy Room and other games.">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:image" content="https://bobigames.net/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#120a1f; --bg2:#1c1030; --card:#22143a; --line:#3a2560;
+    --gold:#e6b85c; --gold2:#f5d48a; --text:#ece6f5; --muted:#a99cc0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:Inter,system-ui,sans-serif;color:var(--text);line-height:1.6;
+    background:radial-gradient(ellipse at top,#2a1650 0%,var(--bg) 60%) fixed,var(--bg);
+    min-height:100vh;
+  }
+  a{color:var(--gold2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  header{padding:22px 0}
+  header .wrap{display:flex;justify-content:space-between;align-items:center}
+  .logo{display:flex;align-items:center;gap:10px;font-family:Cinzel,serif;font-weight:700;font-size:1.4rem;letter-spacing:.04em;color:var(--gold)}
+  .logo img{width:44px;height:44px}
+  .hero-logo{width:260px;height:260px;display:block;margin:0 auto 18px;filter:drop-shadow(0 10px 40px rgba(230,184,92,.25))}
+  @media (max-width:520px){.hero-logo{width:200px;height:200px}.logo span{display:none}}
+  nav{display:flex;align-items:center}
+  nav a{color:var(--muted);margin-left:22px;font-size:.95rem}
+  .lang{flex-shrink:0;margin-left:22px;background:none;border:1px solid var(--line);color:var(--gold2);font:600 .8rem Inter,sans-serif;letter-spacing:.08em;padding:6px 10px;border-radius:999px;cursor:pointer;min-height:32px}
+  .lang:hover{border-color:var(--gold)}
+  nav a:hover{color:var(--text);text-decoration:none}
+
+  .hero{text-align:center;padding:90px 0 80px;position:relative}
+  .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .stars span{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--gold2);opacity:.5;animation:tw 4s infinite ease-in-out}
+  @keyframes tw{0%,100%{opacity:.15}50%{opacity:.8}}
+  .hero h1{font-family:Cinzel,serif;font-size:clamp(2.4rem,7vw,4.2rem);color:var(--gold);letter-spacing:.03em;line-height:1.1}
+  .hero p{color:var(--muted);font-size:1.15rem;max-width:520px;margin:18px auto 0}
+  .btn{display:inline-block;margin-top:32px;padding:12px 28px;border:1px solid var(--gold);border-radius:999px;color:var(--gold2);font-weight:600}
+  .btn:hover{background:var(--gold);color:var(--bg);text-decoration:none}
+
+  section{padding:60px 0}
+  h2{font-family:Cinzel,serif;color:var(--gold);font-size:1.8rem;margin-bottom:28px;text-align:center}
+
+  .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+  .game{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;position:relative;overflow:hidden}
+  .game.featured{border-color:var(--gold)}
+  .medal{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;
+    background:radial-gradient(circle,#4a2a80,#2a1650);border:2px solid var(--gold);margin-bottom:18px}
+  .game h3{font-family:Cinzel,serif;font-size:1.35rem;margin-bottom:6px}
+  .tag{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--gold2);background:rgba(230,184,92,.12);padding:4px 10px;border-radius:999px;margin-bottom:14px}
+  .game p{color:var(--muted)}
+
+  .about{max-width:620px;margin:0 auto;text-align:center;color:var(--muted);font-size:1.05rem}
+  .contact{text-align:center}
+  .contact .mail{font-size:1.3rem;font-weight:600}
+
+  footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:var(--muted);font-size:.85rem;margin-top:40px}
+  @media (max-width:520px){nav a,.lang{margin-left:12px}nav a{font-size:.85rem}.nav-ig{display:none}.lang{width:40px;padding:6px 0}.hero{padding:60px 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo"><img src="logo.png" alt=""><span>Bobi Games</span></div>
+    <nav>
+      <a href="#games" data-i18n="navGames">Games</a>
+      <a href="#about" data-i18n="navAbout">About</a>
+      <a href="#contact" data-i18n="navContact">Contact</a>
+      <a class="nav-ig" href="https://www.instagram.com/bobi.games/" target="_blank" rel="noopener">Instagram</a>
+      <button class="lang" id="langBtn" type="button" aria-label="Türkçe / English">TR</button>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="stars" id="stars"></div>
+  <div class="wrap">
+    <img class="hero-logo" src="logo.png" alt="Bobi Games logo: a puppy in a cap holding a game controller">
+    <h1>Bobi Games</h1>
+    <p data-i18n="heroText">An independent game studio crafting small worlds full of discovery.</p>
+    <a class="btn" href="#games" data-i18n="heroBtn">See our games</a>
+  </div>
+</div>
+
+<section id="games">
+  <div class="wrap">
+    <h2 data-i18n="gamesTitle">Our Games</h2>
+    <div class="games">
+      <div class="game featured">
+        <div class="medal"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f5d48a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3h5"/><path d="M10.5 3v5.2L5.6 16.6A2.6 2.6 0 0 0 7.9 20.5h8.2a2.6 2.6 0 0 0 2.3-3.9L13.5 8.2V3"/><path d="M7.2 14h9.6"/><circle cx="10.5" cy="17" r=".8" fill="#f5d48a" stroke="none"/><circle cx="13.6" cy="16" r=".6" fill="#f5d48a" stroke="none"/></svg></div>
+        <h3>Alchemy Room</h3>
+        <span class="tag" data-i18n="ar_tag">Coming soon · Mobile</span>
+        <p data-i18n="ar_desc">Combine the elements, uncover hundreds of discoveries and climb ten degrees of mastery on your quest for the Philosopher's Stone.</p>
+      </div>
+      <div class="game">
+        <div class="medal"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f5d48a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="17" width="7" height="3" rx=".6"/><rect x="15" y="12" width="7" height="3" rx=".6"/><rect x="4" y="12.5" width="3" height="3.5" rx=".8"/><path d="M7.5 11c2-5 7-6 10-1.5" stroke-dasharray="1.6 1.8"/><path d="M18.5 5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5z" fill="#f5d48a" stroke-width="1"/></svg></div>
+        <h3 data-i18n="pf_title">Untitled Platformer</h3>
+        <span class="tag" data-i18n="pf_tag">In development · PC</span>
+        <p data-i18n="pf_desc">A side-scrolling platformer adventure, currently taking shape one level at a time.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <h2 data-i18n="aboutTitle">About</h2>
+    <p class="about" data-i18n="aboutText">Bobi Games is a one-person indie studio. One developer, modern tools (AI included), and a love for curious mechanics and atmospheric worlds.</p>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <h2 data-i18n="contactTitle">Contact</h2>
+    <p style="color:var(--muted);margin-bottom:10px" data-i18n="contactText">Press, publishers, players — say hello:</p>
+    <a class="mail" href="mailto:contact@bobigames.net">contact@bobigames.net</a>
+    <p style="margin-top:22px"><a class="btn" style="margin-top:0" href="https://www.instagram.com/bobi.games/" target="_blank" rel="noopener" data-i18n="followBtn">Follow @bobi.games on Instagram</a></p>
+  </div>
+</section>
+
+<footer>
+  © <span id="y"></span> Bobi Games. <span data-i18n="rights">All rights reserved.</span>
+  · <a href="/alchemy-room/privacy/" data-i18n="privacyLink">Alchemy Room privacy policy</a>
+</footer>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+  const s = document.getElementById('stars');
+  for (let i = 0; i < 40; i++) {
+    const d = document.createElement('span');
+    d.style.left = Math.random()*100 + '%';
+    d.style.top = Math.random()*100 + '%';
+    d.style.animationDelay = (Math.random()*4) + 's';
+    s.appendChild(d);
+  }
+  const TR = {
+    title: "Bobi Games — Bağımsız Oyun Stüdyosu",
+    navGames: "Oyunlar", navAbout: "Hakkında", navContact: "İletişim",
+    heroText: "Keşiflerle dolu küçük dünyalar kurgulayan bağımsız bir oyun stüdyosu.",
+    heroBtn: "Oyunlarımızı gör",
+    gamesTitle: "Oyunlarımız",
+    ar_tag: "Yakında · Mobil",
+    ar_desc: "Elementleri birleştir, yüzlerce keşfi ortaya çıkar ve Felsefe Taşı'nı ararken ustalığın on derecesini tırman.",
+    pf_title: "İsimsiz Platform Oyunu",
+    pf_tag: "Geliştiriliyor · PC",
+    pf_desc: "Bölüm bölüm şekillenen, yandan kaydırmalı bir platform macerası.",
+    aboutTitle: "Hakkında",
+    aboutText: "Bobi Games tek kişilik bağımsız bir oyun stüdyosu. Bir geliştirici, modern araçlar (yapay zekâ dahil) ve ilginç mekaniklerle atmosferik dünyalara duyulan bir tutku.",
+    contactTitle: "İletişim",
+    contactText: "Basın, yayıncılar, oyuncular — merhaba deyin:",
+    followBtn: "Instagram'da @bobi.games'i takip et",
+    rights: "Tüm hakları saklıdır.",
+    privacyLink: "Alchemy Room gizlilik politikası"
+  };
+  const EN = { title: document.title };
+  document.querySelectorAll('[data-i18n]').forEach(el => { EN[el.dataset.i18n] = el.textContent; });
+  function setLang(l) {
+    const d = l === 'tr' ? TR : EN;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = d[el.dataset.i18n]; });
+    document.title = d.title;
+    document.documentElement.lang = l;
+    document.getElementById('langBtn').textContent = l === 'tr' ? 'EN' : 'TR';
+    try { localStorage.setItem('lang', l); } catch (e) {}
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('lang'); } catch (e) {}
+  const start = saved || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en');
+  setLang(start);
+  document.getElementById('langBtn').addEventListener('click', () => {
+    setLang(document.documentElement.lang === 'tr' ? 'en' : 'tr');
+  });
+</script>
+</body>
+</html>
