@@ -1173,7 +1173,8 @@
       "sort_ja": "さむさ",
       "emoji": "🥶",
       "category": "science_physics",
-      "phase": "E1"
+      "phase": "E1",
+      "icon": "assets/items/cold.png"
     },
     {
       "id": "time",
@@ -2290,7 +2291,8 @@
       "sort_ja": "すき",
       "emoji": "🐂",
       "category": "tools_machines",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/plow.png"
     },
     {
       "id": "needle",
@@ -2462,7 +2464,8 @@
       "sort_ja": "かちくごや",
       "emoji": "🏠🐄",
       "category": "dwellings_infrastructure",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/barn.png"
     },
     {
       "id": "well",
@@ -3734,7 +3737,8 @@
       "sort_ja": "ぱんしょくにん",
       "emoji": "🥐",
       "category": "professions_skills",
-      "phase": "E3"
+      "phase": "E3",
+      "icon": "assets/items/baker.png"
     },
     {
       "id": "cook",
@@ -6596,7 +6600,8 @@
       "sort_ja": "ほむんくるす",
       "emoji": "👶",
       "category": "alchemical_principles",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/homunculus.png"
     },
     {
       "id": "nigredo",
@@ -6708,7 +6713,8 @@
       "sort_ja": "れんきんじゅつし",
       "emoji": "🧙⚗️",
       "category": "professions_skills",
-      "phase": "E4"
+      "phase": "E4",
+      "icon": "assets/items/alchemist.png"
     },
     {
       "id": "assassin",
