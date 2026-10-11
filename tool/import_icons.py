@@ -50,6 +50,7 @@ def fit(im):
 
 
 def main():
+    sys.stdout.reconfigure(encoding='utf-8')  # Windows'ta yönlendirilen çıktı cp1252 olur, Türkçe harfte çöker
     src = sys.argv[1]
     done = []
     for name, im in sources(src):
