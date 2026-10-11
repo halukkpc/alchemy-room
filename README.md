@@ -39,9 +39,13 @@ flutter test
 - `python tool/subset_emoji.py`: emoji fontunu kullanılan emojilere indirir.
   Yeni bir öğe emojisi ya da arayüzde yeni bir emoji eklenince yeniden
   çalıştırılmalı; yoksa o emoji boş görünür. `fonttools` gerektirir.
-- `python tool/store_shot.py <ham.png> <çıktı.png> "<satır 1>|<satır 2>" "<alt başlık>"`:
+- `python tool/store_shot.py [--ios] <ham.png> <çıktı.png> "<satır 1>|<satır 2>" "<alt başlık>"`:
   1080×1920 ham ekran görüntüsünü başlıklı, telefon çerçeveli Play Store
-  görseline çevirir. Pillow ve Windows'un Georgia/Segoe UI fontlarını kullanır.
+  görseline çevirir. `--ios` ile App Store'un 6.9" iPhone boyutu (1290×2796)
+  çıkar. Pillow ve Windows'un Georgia/Segoe UI fontlarını kullanır; Japonca
+  metinde Yu Gothic'e geçer.
+- `python tool/feature_graphic.py <çıktı.png> "<slogan>"`: Play Store'un
+  1024×500 öne çıkan görselini üretir; slogan her dil için ayrı verilebilir.
 - `python tool/merge_l10n.py <dil> <klasör>`: bir dilin öğe adlarını,
   ansiklopedi metinlerini ve Simya rehberini `recipes.json` ve
   `encyclopedia.json`'a yazar. Yeni dil eklemenin adımları betiğin başında.
