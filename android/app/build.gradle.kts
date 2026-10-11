@@ -7,10 +7,20 @@ plugins {
 }
 
 // Yükleme anahtarı android/key.properties'ten okunur (repo'ya girmez).
-// Dosya yoksa release derlemesi debug anahtarıyla imzalanır.
+// Dosya yoksa release APK'sı (cihazda deneme için) debug anahtarıyla
+// imzalanır, ama Play'e gidecek AAB derlemesi durur: debug imzalı paket
+// Play Console'a yüklenemez.
 val keyProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
+}
+
+gradle.taskGraph.whenReady {
+    if (keyProperties.isEmpty && allTasks.any { it.name == "bundleRelease" }) {
+        throw GradleException(
+            "android/key.properties bulunamadı; AAB yükleme anahtarıyla imzalanmalı."
+        )
+    }
 }
 
 android {
