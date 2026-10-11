@@ -78,6 +78,10 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<!-- Yalnızca standart HTTPS (AdMob, mağaza) kullanılır; App Store Connect
+	     her yüklemede şifreleme beyanı sormasın. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- AdMob uygulama kimliği (iOS). -->
 	<key>GADApplicationIdentifier</key>
 	<string>ca-app-pub-6930370096024747~4903735018</string>
