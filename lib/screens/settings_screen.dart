@@ -6,10 +6,11 @@ import '../sfx.dart';
 import '../strings.dart';
 import '../theme.dart';
 
-/// bobigames.net'teki gizlilik politikası; sayfada Türkçe ve İngilizce var,
-/// diğer dillerde İngilizcesi açılır.
+/// bobigames.net'teki gizlilik politikası. Sayfada oyunun her dili için
+/// dil koduyla adlanmış bir bölüm var; tanınmayan dilde İngilizcesi açılır.
 Uri privacyPolicyUrl(String lang) => Uri.parse(
-  'https://bobigames.net/alchemy-room/privacy/#${lang == 'tr' ? 'tr' : 'en'}',
+  'https://bobigames.net/alchemy-room/privacy/'
+  '#${languageNames.containsKey(lang) ? lang : 'en'}',
 );
 
 class SettingsScreen extends StatelessWidget {
