@@ -281,6 +281,31 @@ void main() {
       expect((await reload()).adFree, isTrue);
     });
 
+    test('kayıt tamamen bozulsa da satın alma kalır', () async {
+      final game = await newGame();
+      game.grantAdFree();
+      final prefs = await SharedPreferences.getInstance();
+      // Ör. kayıt yazılırken uygulama öldürüldü.
+      await prefs.setString('simya.v1', '{"found":["air"');
+      expect((await reload()).adFree, isTrue);
+      await prefs.remove('simya.v1');
+      expect((await reload()).adFree, isTrue);
+    });
+
+    test('eski kayıttaki satın alma ayrı anahtara da yazılır', () async {
+      await newGame(
+        saved: {
+          'simya.v1': jsonEncode({
+            'found': ['steam'],
+            'adFree': true,
+          }),
+        },
+      );
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('simya.v1');
+      expect((await reload()).adFree, isTrue);
+    });
+
     test('kayıttaki dil tanınmıyorsa telefonun dili seçilir', () async {
       Future<String> langOf(Object? saved, String device) async {
         SharedPreferences.setMockInitialValues({

@@ -85,20 +85,32 @@ class AppStore implements Store {
 
   void _onPurchases(List<PurchaseDetails> purchases) {
     for (final p in purchases) {
-      if (p.productID != productId) continue;
+      // Android, satın alma listesi boş dönen sonuçları (iptal, "zaten
+      // sahipsin", bağlantı hatası) ürün kimliği boş bir kayıtla bildirir;
+      // bunlar o an süren satın almanın sonucudur.
+      final ours = p.productID == productId;
+      if (!ours && p.productID.isNotEmpty) continue;
       switch (p.status) {
         case PurchaseStatus.pending:
           busy.value = true;
         case PurchaseStatus.purchased || PurchaseStatus.restored:
           busy.value = false;
-          _onOwned();
+          // Hangi ürün olduğu bilinmeyen sonuç hak vermez.
+          if (ours) _onOwned();
         case PurchaseStatus.error || PurchaseStatus.canceled:
           busy.value = false;
           if (p.error != null) debugPrint('Satın alma: ${p.error}');
+          // Açılıştaki sessiz geri yükleme kaçırdıysa hak burada döner.
+          if (_alreadyOwned(p.error)) restore();
       }
       if (p.pendingCompletePurchase) _iap.completePurchase(p);
     }
   }
+
+  /// Play Billing'in "ürün zaten satın alınmış" cevabı
+  /// (`BillingResponse.itemAlreadyOwned`).
+  static bool _alreadyOwned(IAPError? e) =>
+      e?.message.contains('itemAlreadyOwned') ?? false;
 
   @override
   Future<void> buy() async {

@@ -32,8 +32,15 @@ class FakeAds implements Ads {
     return reward;
   }
 
+  /// false ise geçiş reklamı yüklü görünür ama gösterilemez.
+  bool interstitialShows = true;
   @override
-  Future<void> showInterstitial() async => interstitialShown++;
+  Future<bool> showInterstitial() async {
+    if (!interstitialShows) return false;
+    interstitialShown++;
+    return true;
+  }
+
   @override
   Future<void> showPrivacyOptions() async {}
 }
@@ -312,6 +319,19 @@ void main() {
       advance(GameState.adSessionGrace);
       expect(game.interstitialDue, isTrue);
     });
+  });
+
+  test('gösterilemeyen geçiş reklamı sayılmaz, aralığı başlatmaz', () async {
+    final ads = FakeAds()..interstitialShows = false;
+    final (game, advance) = await clockedGame(ads: ads, store: FakeStore());
+    discoverSome(game, GameState.adFreeDiscoveries);
+    advance(const Duration(minutes: 10));
+    expect(await game.adBreak(), isFalse);
+    expect(game.adsSinceOffer, 0);
+    ads.interstitialShows = true;
+    expect(game.interstitialDue, isTrue, reason: 'hemen yeniden denenebilir');
+    expect(await game.adBreak(), isTrue);
+    expect(game.adsSinceOffer, 1);
   });
 
   group('reklamsız önerisi', () {

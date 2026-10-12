@@ -14,6 +14,10 @@ import 'strings.dart';
 
 const _prefsKey = 'simya.v1';
 
+/// Satın alma ayrıca burada da tutulur: ana kayıt bozulsa ya da silinse de
+/// reklamsız hakkı kaybolmaz (iOS'ta ancak oyuncu geri yükleyince dönerdi).
+const _adFreeKey = 'simya.adFree';
+
 /// Dokunsal geri bildirim şiddeti; ayarlardaki seviyeye göre gerçek titreşime çevrilir.
 enum Haptic { tick, soft, hard }
 
@@ -353,6 +357,7 @@ class GameState extends ChangeNotifier {
   void grantAdFree() {
     if (adFree) return;
     adFree = true;
+    _prefs.setBool(_adFreeKey, true);
     _save();
     notifyListeners();
   }
@@ -380,8 +385,14 @@ class GameState extends ChangeNotifier {
   /// uygunsa ve reklam yüklüyse geçiş reklamı gösterir. Gösterdiyse true.
   Future<bool> adBreak() async {
     if (!interstitialDue || !ads.interstitialReady) return false;
+    // Gösterim sürerken ikinci bir mola reklam açmasın; gösterilemezse
+    // aralık başlamamış sayılır.
+    final previous = _lastAd;
     _lastAd = _clock();
-    await ads.showInterstitial();
+    if (!await ads.showInterstitial()) {
+      _lastAd = previous;
+      return false;
+    }
     adsSinceOffer++;
     _save();
     return true;
@@ -518,6 +529,11 @@ class GameState extends ChangeNotifier {
     // Sonraki bir sürümde eklenen temel öğeler eski kayıtlara da gelir.
     final missing = book.baseItems.where((i) => !has(i.id)).map((i) => i.id);
     found = [...missing, ...found];
+
+    final backedUp = _prefs.getBool(_adFreeKey) ?? false;
+    // Bu anahtardan önceki kayıtlarda satın alma yalnızca ana kayıttaydı.
+    if (adFree && !backedUp) _prefs.setBool(_adFreeKey, true);
+    adFree = adFree || backedUp;
   }
 
   static T? _pick<T>(Object? v) => v is T ? v : null;

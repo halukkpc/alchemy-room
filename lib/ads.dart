@@ -22,8 +22,9 @@ abstract class Ads {
   /// Ödüllü reklamı gösterir; oyuncu ödülü hak ettiyse true döner.
   Future<bool> showRewarded();
 
-  /// Geçiş reklamı yüklüyse gösterir ve kapanınca biter.
-  Future<void> showInterstitial();
+  /// Geçiş reklamı yüklüyse gösterir ve kapanınca biter; gösterilemediyse
+  /// false döner.
+  Future<bool> showInterstitial();
 
   Future<void> showPrivacyOptions();
 }
@@ -42,7 +43,7 @@ class NoAds implements Ads {
   @override
   Future<bool> showRewarded() async => false;
   @override
-  Future<void> showInterstitial() async {}
+  Future<bool> showInterstitial() async => false;
   @override
   Future<void> showPrivacyOptions() async {}
 }
@@ -198,22 +199,22 @@ class AdMobAds implements Ads {
   }
 
   @override
-  Future<void> showInterstitial() {
+  Future<bool> showInterstitial() {
     final ad = _interstitial;
-    if (ad == null) return Future.value();
+    if (ad == null) return Future.value(false);
     _interstitial = null;
-    final done = Completer<void>();
-    void finish() {
+    final done = Completer<bool>();
+    void finish(bool shown) {
       ad.dispose();
       _loadInterstitial();
-      if (!done.isCompleted) done.complete();
+      if (!done.isCompleted) done.complete(shown);
     }
 
     ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (_) => finish(),
+      onAdDismissedFullScreenContent: (_) => finish(true),
       onAdFailedToShowFullScreenContent: (_, error) {
         debugPrint('Geçiş reklamı gösterilemedi: ${error.message}');
-        finish();
+        finish(false);
       },
     );
     ad.show();

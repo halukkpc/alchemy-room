@@ -170,6 +170,70 @@ void main() {
     expect(iap.completed, hasLength(3));
   });
 
+  // Android, satın alma listesi boş dönen sonuçları (iptal, "zaten sahipsin",
+  // bağlantı hatası) ürün kimliği boş tek bir kayıtla bildirir.
+  PurchaseDetails productless(PurchaseStatus status, {String? message}) =>
+      PurchaseDetails(
+          purchaseID: '',
+          productID: '',
+          verificationData: PurchaseVerificationData(
+            localVerificationData: '',
+            serverVerificationData: '',
+            source: 'google_play',
+          ),
+          transactionDate: null,
+          status: status,
+        )
+        ..error = message == null
+            ? null
+            : IAPError(
+                source: 'google_play',
+                code: 'purchase_error',
+                message: message,
+              );
+
+  test('Android ürünsüz iptal ve hata: düğme serbest kalır', () async {
+    for (final (status, message) in [
+      (PurchaseStatus.canceled, 'BillingResponse.userCanceled'),
+      (PurchaseStatus.error, 'BillingResponse.serviceUnavailable'),
+    ]) {
+      final (game, _) = await started();
+      await store.buy();
+      iap.purchases.add([productless(status, message: message)]);
+      await pumpEventQueue();
+      expect(store.busy.value, isFalse, reason: '$status');
+      expect(game.adFree, isFalse, reason: '$status');
+      store.dispose();
+      store = AppStore();
+    }
+  });
+
+  test('Android "zaten sahipsin": geri yükler ve hakkı verir', () async {
+    final (game, _) = await started();
+    final before = iap.restores;
+    iap.owned = [purchase(PurchaseStatus.restored)];
+    await store.buy();
+    iap.purchases.add([
+      productless(
+        PurchaseStatus.error,
+        message: 'BillingResponse.itemAlreadyOwned',
+      ),
+    ]);
+    await pumpEventQueue();
+    expect(iap.restores, before + 1);
+    expect(game.adFree, isTrue);
+    expect(store.busy.value, isFalse);
+  });
+
+  test('ürünsüz "satın alındı" reklamsız vermez', () async {
+    final (game, _) = await started();
+    await store.buy();
+    iap.purchases.add([productless(PurchaseStatus.purchased)]);
+    await pumpEventQueue();
+    expect(game.adFree, isFalse, reason: 'hangi ürün olduğu bilinmiyor');
+    expect(store.busy.value, isFalse);
+  });
+
   test('başka bir ürünün satın alması reklamsız vermez', () async {
     final (game, _) = await started();
     await iap.send(PurchaseStatus.purchased, id: 'baska_urun');
