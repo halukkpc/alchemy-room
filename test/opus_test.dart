@@ -77,10 +77,12 @@ void main() {
   });
 
   testWidgets('Taş bulununca kürenin yerini alır', (tester) async {
-    final game = await newGame(
-      found: ['nigredo', 'albedo', 'citrinitas', 'rubedo'],
-      reduceMotion: false,
-    )..markOpusShown(4);
+    final game =
+        await newGame(
+            found: ['nigredo', 'albedo', 'citrinitas', 'rubedo'],
+            reduceMotion: false,
+          )
+          ..markOpusShown(4);
     await openApp(tester, game);
     final stone = find.descendant(
       of: find.byType(Orrery),

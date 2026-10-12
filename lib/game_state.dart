@@ -150,6 +150,14 @@ class GameState extends ChangeNotifier {
   late DateTime _sessionStart;
   DateTime? _lastAd;
 
+  // "Reklamsız" önerisi geçiş reklamından sonra açılır: her [offerEvery]
+  // reklamda bir ve oturumda en fazla bir kez.
+  static const offerEvery = 3;
+
+  /// Son öneriden beri gösterilen geçiş reklamı sayısı.
+  int adsSinceOffer = 0;
+  bool _offeredThisSession = false;
+
   bool sound = true;
   bool reduceMotion = false;
   HapticLevel haptic = HapticLevel.strong;
@@ -364,11 +372,28 @@ class GameState extends ChangeNotifier {
   }
 
   /// Doğal bir molada (ör. tezgâhtan ana ekrana dönüş) çağrılır; kurallar
-  /// uygunsa ve reklam yüklüyse geçiş reklamı gösterir.
-  Future<void> adBreak() async {
-    if (!interstitialDue || !ads.interstitialReady) return;
+  /// uygunsa ve reklam yüklüyse geçiş reklamı gösterir. Gösterdiyse true.
+  Future<bool> adBreak() async {
+    if (!interstitialDue || !ads.interstitialReady) return false;
     _lastAd = _clock();
     await ads.showInterstitial();
+    adsSinceOffer++;
+    _save();
+    return true;
+  }
+
+  /// Reklamsız sürüm satın alınabilir: mağaza fiyatı biliyor ve henüz
+  /// alınmadı.
+  bool get canBuyAdFree => !adFree && store.price.value != null;
+
+  /// Geçiş reklamından sonra "Reklamsız" önerisi açılmalı mı.
+  bool get adFreeOfferDue =>
+      canBuyAdFree && !_offeredThisSession && adsSinceOffer >= offerEvery;
+
+  void markAdFreeOffered() {
+    _offeredThisSession = true;
+    adsSinceOffer = 0;
+    _save();
   }
 
   // ---------------- ayarlar ----------------
@@ -453,6 +478,7 @@ class GameState extends ChangeNotifier {
         hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(0, 9999);
         hintProgress = (_pick<int>(h['progress']) ?? 0).clamp(0, hintEvery - 1);
         adFree = _pick<bool>(d['adFree']) ?? false;
+        adsSinceOffer = (_pick<int>(d['adsSinceOffer']) ?? 0).clamp(0, 9999);
         final s = _pick<Map>(d['settings']) ?? const {};
         sound = _pick<bool>(s['sound']) ?? sound;
         reduceMotion = _pick<bool>(s['reduce']) ?? reduceMotion;
@@ -487,6 +513,7 @@ class GameState extends ChangeNotifier {
         'opusShown': opusShown,
         'hints': {'charges': hintCharges, 'progress': hintProgress},
         'adFree': adFree,
+        'adsSinceOffer': adsSinceOffer,
         'settings': {
           'sound': sound,
           'haptic': haptic.name,

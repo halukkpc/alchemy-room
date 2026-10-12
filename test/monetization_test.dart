@@ -41,7 +41,7 @@ class FakeStore implements Store {
   late VoidCallback _onOwned;
   int bought = 0;
   @override
-  final price = ValueNotifier<String?>('₺89,99');
+  final ValueNotifier<String?> price = ValueNotifier('₺89,99');
   @override
   final busy = ValueNotifier(false);
   @override
@@ -59,6 +59,7 @@ class FakeStore implements Store {
 /// Saati elle ilerletilebilen oyun.
 Future<(GameState, void Function(Duration))> clockedGame({
   Ads ads = const NoAds(),
+  Store store = const NoStore(),
 }) async {
   SharedPreferences.setMockInitialValues({});
   var now = DateTime(2026, 10, 8, 12);
@@ -66,8 +67,10 @@ Future<(GameState, void Function(Duration))> clockedGame({
     book,
     await SharedPreferences.getInstance(),
     ads: ads,
+    store: store,
     clock: () => now,
   );
+  await store.start(game.grantAdFree);
   return (game, (Duration d) => now = now.add(d));
 }
 
@@ -208,6 +211,58 @@ void main() {
     );
   });
 
+  group('reklamsız önerisi', () {
+    /// Reklam kurallarının izin verdiği [n] geçiş reklamı gösterir.
+    Future<void> showAds(
+      GameState game,
+      void Function(Duration) advance,
+      int n,
+    ) async {
+      for (var i = 0; i < n; i++) {
+        advance(GameState.adGap);
+        expect(await game.adBreak(), isTrue);
+      }
+    }
+
+    test('her 3 reklamda bir ve oturumda bir kez önerilir', () async {
+      final (game, advance) = await clockedGame(
+        ads: FakeAds(),
+        store: FakeStore(),
+      );
+      discoverSome(game, GameState.adFreeDiscoveries);
+      await showAds(game, advance, GameState.offerEvery - 1);
+      expect(game.adFreeOfferDue, isFalse);
+      await showAds(game, advance, 1);
+      expect(game.adFreeOfferDue, isTrue);
+
+      game.markAdFreeOffered();
+      await showAds(game, advance, GameState.offerEvery);
+      expect(game.adFreeOfferDue, isFalse, reason: 'oturumda bir kez');
+
+      // Sayaç kayıtta kalır: yeni oturumda sıra kaldığı yerden sürer.
+      final again = GameState(
+        book,
+        await SharedPreferences.getInstance(),
+        store: game.store,
+      );
+      expect(again.adsSinceOffer, GameState.offerEvery);
+      expect(again.adFreeOfferDue, isTrue);
+    });
+
+    test('fiyat bilinmiyorsa ya da satın alındıysa önerilmez', () async {
+      final store = FakeStore();
+      final (game, advance) = await clockedGame(ads: FakeAds(), store: store);
+      discoverSome(game, GameState.adFreeDiscoveries);
+      await showAds(game, advance, GameState.offerEvery);
+      store.price.value = null;
+      expect(game.adFreeOfferDue, isFalse);
+      store.price.value = '₺89,99';
+      expect(game.adFreeOfferDue, isTrue);
+      game.grantAdFree();
+      expect(game.adFreeOfferDue, isFalse);
+    });
+  });
+
   group('ekranlar', () {
     Future<GameState> outOfHints({Ads? ads, Store? store}) async {
       SharedPreferences.setMockInitialValues({});
@@ -253,6 +308,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(PieceView), findsNWidgets(2));
       expect(game.hintCharges, 0);
+    });
+
+    testWidgets('ana ekrandan reklamsız satın alınır', (tester) async {
+      final store = FakeStore();
+      final game = await outOfHints(store: store);
+      await openApp(tester, game);
+      await tester.tap(find.byKey(const ValueKey('remove-ads')));
+      await tester.pumpAndSettle();
+      expect(find.text('Reklamsız oyna'), findsOneWidget);
+      expect(find.textContaining('İpucu videoları'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('offer-buy')));
+      await tester.pumpAndSettle();
+      expect(store.bought, 1);
+      expect(game.adFree, isTrue);
+      expect(find.text('Satın alındı. Teşekkürler!'), findsOneWidget);
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('remove-ads')), findsNothing);
+    });
+
+    testWidgets('mağaza fiyat vermezse bağlantı görünmez', (tester) async {
+      final store = FakeStore()..price.value = null;
+      final game = await outOfHints(store: store);
+      await openApp(tester, game);
+      expect(find.byKey(const ValueKey('remove-ads')), findsNothing);
+      store.price.value = '₺89,99';
+      await tester.pump();
+      expect(find.byKey(const ValueKey('remove-ads')), findsOneWidget);
     });
 
     testWidgets('reklam yarıda kapatılırsa ipucu verilmez', (tester) async {

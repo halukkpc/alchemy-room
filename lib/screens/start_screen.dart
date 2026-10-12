@@ -6,6 +6,7 @@ import '../game_state.dart';
 import '../main.dart' show fadeRoute;
 import '../sfx.dart';
 import '../theme.dart';
+import '../widgets/ad_free_offer.dart';
 import '../widgets/emoji_text.dart';
 import '../widgets/orrery.dart';
 import 'craft_screen.dart';
@@ -107,7 +108,7 @@ class StartScreen extends StatelessWidget {
               game.tap();
               await Navigator.push(context, fadeRoute(CraftScreen(game: game)));
               // Tezgâhtan ana ekrana dönüş doğal bir mola.
-              game.adBreak();
+              if (context.mounted) _adBreak(context);
             },
           ),
           const SizedBox(height: 12),
@@ -123,7 +124,7 @@ class StartScreen extends StatelessWidget {
                       context,
                       fadeRoute(EncyclopediaScreen(game: game)),
                     );
-                    game.adBreak();
+                    if (context.mounted) _adBreak(context);
                   },
                 ),
               ),
@@ -143,7 +144,7 @@ class StartScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          _AdFreeLink(game: game),
           Text(
             game.appVersion.isEmpty ? '' : 'v${game.appVersion}',
             style: const TextStyle(color: AppColors.ink3, fontSize: 12),
@@ -153,6 +154,53 @@ class StartScreen extends StatelessWidget {
       ),
     );
   }
+
+  /// Geçiş reklamı gösterir; ardından sırası geldiyse "Reklamsız" önerir.
+  Future<void> _adBreak(BuildContext context) async {
+    if (!await game.adBreak() || !game.adFreeOfferDue || !context.mounted) {
+      return;
+    }
+    game.markAdFreeOffered();
+    await showAdFreeOffer(context, game);
+  }
+}
+
+/// Ana ekranın altında küçük "Reklamları kaldır" bağlantısı; yalnızca satın
+/// alınabilirken görünür. Yoksa yerini boşluk tutar.
+class _AdFreeLink extends StatelessWidget {
+  const _AdFreeLink({required this.game});
+  final GameState game;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: game.store.price,
+    builder: (context, _, _) => game.canBuyAdFree
+        ? TextButton(
+            key: const ValueKey('remove-ads'),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.gold,
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              textStyle: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            onPressed: () {
+              game.tap();
+              showAdFreeOffer(context, game);
+            },
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  emojiSpan('✨'),
+                  TextSpan(text: '  ${game.t('removeAds')}'),
+                ],
+              ),
+            ),
+          )
+        : const SizedBox(height: 10),
+  );
 }
 
 /// Birleştirme ekranından kutlaması gösterilmeden çıkıldıysa, ana ekran
