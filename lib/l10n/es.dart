@@ -34,6 +34,7 @@ const es = <String, String>{
   'hintPlace': 'Poner en la mesa',
   'hintClose': 'Cerrar',
   'hintNone': 'Ahora mismo no tengo ninguna sugerencia. Descubre más elementos y vuelve a intentarlo.',
+  'hintDone': '¡Has encontrado todos los elementos! Ya no quedan combinaciones que sugerir.',
   'hintLeft': 'Pistas restantes: {n}',
   'hintOut': 'Te has quedado sin pistas.',
   'hintNext': 'Próxima pista: {n}/10 descubrimientos',

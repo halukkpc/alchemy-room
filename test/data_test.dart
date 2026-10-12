@@ -69,6 +69,71 @@ void main() {
     expect(book.items.keys.where((id) => !known.contains(id)), isEmpty);
   });
 
+  /// Temel öğelerden oyun sırasıyla ulaşılan öğeler: zamanla açılanlar sayı
+  /// eşiğe gelince eklenir. [without] verilirse o öğe hiç bulunmamış sayılır.
+  Set<String> reachable({String? without}) {
+    final known = {...book.baseItems.map((i) => i.id)};
+    for (var grew = true; grew;) {
+      grew = false;
+      for (final r in book.recipes.entries) {
+        if (r.value != without &&
+            r.key.split('|').every(known.contains) &&
+            known.add(r.value)) {
+          grew = true;
+        }
+      }
+      for (final i in book.autoUnlocks) {
+        // Bir evre çıkarılınca evrelerin kendiliğinden açılması ayrıca, eşik
+        // sırasıyla denetlenir; burada yalnızca tarifler sayılır.
+        if (without != null && i.opus) continue;
+        if (i.id != without &&
+            known.length >= i.autoUnlockAt! &&
+            known.add(i.id)) {
+          grew = true;
+        }
+      }
+    }
+    return known;
+  }
+
+  test('zamanla açılma eşikleri dahil oyun sırasıyla her öğeye ulaşılır', () {
+    // Eşikler gerçekten aşılabilmeli; yoksa oyuncu ipucusuz takılır.
+    final known = reachable();
+    expect(book.items.keys.where((id) => !known.contains(id)), isEmpty);
+  });
+
+  test('Büyük Eser evreleri sırayla gelir: her evre öncekini gerektirir', () {
+    // Kürede halkalar bulunan evre sayısına göre dolar; evre atlanırsa
+    // bulunmamış evrenin halkası dolu görünür.
+    final opus = book.opus;
+    for (var k = 1; k < opus.length; k++) {
+      expect(
+        reachable(without: opus[k - 1].id),
+        isNot(contains(opus[k].id)),
+        reason:
+            '${opus[k].id}, ${opus[k - 1].id} olmadan yapılabiliyor: '
+            '${book.recipesFor(opus[k].id)}',
+      );
+    }
+    final at = [for (final i in opus) i.autoUnlockAt ?? 1 << 30];
+    expect(at, orderedEquals([...at]..sort()), reason: 'eşikler artan');
+  });
+
+  test('her dilde öğe adları benzersiz', () {
+    for (final lang in languageNames.keys) {
+      final seen = <String, String>{};
+      for (final i in book.itemList) {
+        final name = searchKey(i.label(lang));
+        expect(
+          seen[name],
+          isNull,
+          reason: '$lang: ${i.id} ile ${seen[name]} aynı adda',
+        );
+        seen[name] = i.id;
+      }
+    }
+  });
+
   test('başlangıç ve zamanla açılanlar dışında her öğenin iki tarifi var', () {
     final thin = [
       for (final i in book.itemList)

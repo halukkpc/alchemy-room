@@ -27,9 +27,37 @@ Future<void> main() async {
   WidgetsBinding.instance.addPostFrameCallback((_) => game.startServices());
 }
 
-class AlchemyApp extends StatelessWidget {
+/// Oyunun izin verdiği en büyük yazı ölçeği (sistem ayarı daha büyük olsa da).
+const maxTextScale = 1.3;
+
+class AlchemyApp extends StatefulWidget {
   const AlchemyApp({super.key, required this.game});
   final GameState game;
+
+  @override
+  State<AlchemyApp> createState() => _AlchemyAppState();
+}
+
+class _AlchemyAppState extends State<AlchemyApp> {
+  GameState get game => widget.game;
+
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Arka plandan uzun süre sonra dönüş yeni bir oturumdur (reklam kuralları).
+    _lifecycle = AppLifecycleListener(
+      onPause: game.paused,
+      onResume: game.resumed,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   // Oyun durumunu dinlemez: her ekran kendi ihtiyacını dinler. Burada
@@ -39,12 +67,17 @@ class AlchemyApp extends StatelessWidget {
     debugShowCheckedModeBanner: false,
     theme: buildTheme(),
     // Tüm ekranlar arkasında aynı arka planı paylaşır; geniş ekranlarda telefon genişliğine sıkıştırılır.
-    builder: (context, child) => ColoredBox(
-      color: const Color(0xFF05030D),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: AppBackground(child: child!),
+    // Sistemin yazı boyutu en çok ×1.3'e kadar uygulanır: daha büyüğünde
+    // telefon ekranına sığmayan pencereler düğmelerini kesiyordu.
+    builder: (context, child) => MediaQuery.withClampedTextScaling(
+      maxScaleFactor: maxTextScale,
+      child: ColoredBox(
+        color: const Color(0xFF05030D),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: AppBackground(child: child!),
+          ),
         ),
       ),
     ),

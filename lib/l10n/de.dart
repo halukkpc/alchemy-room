@@ -34,6 +34,7 @@ const de = <String, String>{
   'hintPlace': 'Auf die Werkbank legen',
   'hintClose': 'Schließen',
   'hintNone': 'Gerade habe ich keinen Vorschlag. Entdecke weitere Elemente und versuch es dann noch einmal.',
+  'hintDone': 'Du hast alle Elemente gefunden! Es gibt keine Kombination mehr, die ich vorschlagen könnte.',
   'hintLeft': 'Übrige Tipps: {n}',
   'hintOut': 'Deine Tipps sind aufgebraucht.',
   'hintNext': 'Nächster Tipp: {n}/10 Entdeckungen',

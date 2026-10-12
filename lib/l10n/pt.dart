@@ -34,6 +34,7 @@ const pt = <String, String>{
   'hintPlace': 'Colocar na bancada',
   'hintClose': 'Fechar',
   'hintNone': 'No momento não tenho nenhuma sugestão. Descubra mais elementos e tente de novo.',
+  'hintDone': 'Você encontrou todos os elementos! Não há mais combinações para sugerir.',
   'hintLeft': 'Dicas restantes: {n}',
   'hintOut': 'Suas dicas acabaram.',
   'hintNext': 'Próxima dica: {n}/10 descobertas',

@@ -34,6 +34,7 @@ const fr = <String, String>{
   'hintPlace': 'Poser sur l’établi',
   'hintClose': 'Fermer',
   'hintNone': 'Je n’ai aucune suggestion pour l’instant. Découvre d’autres éléments et réessaie.',
+  'hintDone': 'Tu as trouvé tous les éléments ! Il ne reste plus aucune combinaison à suggérer.',
   'hintLeft': 'Indices restants : {n}',
   'hintOut': 'Tu n’as plus d’indices.',
   'hintNext': 'Prochain indice : {n}/10 découvertes',

@@ -128,7 +128,13 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
               ? Duration.zero
               : const Duration(milliseconds: 160),
           height: rows * tile + (rows - 1) * gap,
-          child: _grid(rows),
+          // Yükseklik animasyonla değişirken satır sayısı o an sığana göre
+          // artar ya da azalır; kutular sıkışıp taşmaz.
+          child: LayoutBuilder(
+            builder: (context, box) => _grid(
+              ((box.maxHeight + gap) / (tile + gap)).floor().clamp(1, rows),
+            ),
+          ),
         ),
       ],
     );

@@ -47,7 +47,9 @@ Future<bool?> showHintSheet(
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
             child: Text(
-              game.t('hintNone'),
+              game.t(
+                game.found.length >= game.book.total ? 'hintDone' : 'hintNone',
+              ),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 color: AppColors.ink2,

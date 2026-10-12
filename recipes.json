@@ -15396,11 +15396,6 @@
       "result": "cotton"
     },
     {
-      "a": "quicksilver",
-      "b": "salt",
-      "result": "albedo"
-    },
-    {
       "a": "gold",
       "b": "quicksilver",
       "result": "transmutation"

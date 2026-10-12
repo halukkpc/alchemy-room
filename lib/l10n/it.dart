@@ -35,6 +35,8 @@ const it = <String, String>{
   'hintClose': 'Chiudi',
   'hintNone':
       'Al momento non ho suggerimenti. Scopri altri elementi e riprova.',
+  'hintDone':
+      'Hai trovato tutti gli elementi! Non restano combinazioni da suggerire.',
   'hintLeft': 'Suggerimenti rimasti: {n}',
   'hintOut': 'Hai finito i suggerimenti.',
   'hintNext': 'Prossimo suggerimento: {n}/10 scoperte',

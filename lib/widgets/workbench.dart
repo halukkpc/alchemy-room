@@ -386,24 +386,28 @@ class WorkbenchState extends State<Workbench> {
         opacity: _introDone ? 0 : 1,
         duration: Duration(milliseconds: game.reduceMotion ? 1 : 1400),
         curve: Curves.easeOut,
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Opacity(opacity: .7, child: Text('✨', style: emojiStyle(44))),
-                const SizedBox(height: 6),
-                Text(
-                  game.t('hint'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.ink3,
-                    fontSize: 14,
-                    height: 1.5,
+        // Küçük ekranda ya da büyük yazıda alana sığmazsa küçülür.
+        child: LayoutBuilder(
+          builder: (context, box) => FittedBox(
+            fit: BoxFit.scaleDown,
+            child: SizedBox(
+              width: math.max(0, box.maxWidth - 80),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Opacity(opacity: .7, child: Text('✨', style: emojiStyle(44))),
+                  const SizedBox(height: 6),
+                  Text(
+                    game.t('hint'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.ink3,
+                      fontSize: 14,
+                      height: 1.5,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

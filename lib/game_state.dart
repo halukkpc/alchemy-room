@@ -158,6 +158,11 @@ class GameState extends ChangeNotifier {
   int adsSinceOffer = 0;
   bool _offeredThisSession = false;
 
+  /// Arka planda bu kadar kalan uygulamaya dönüş yeni oturum sayılır:
+  /// oturum başı reklamsız geçer ve öneri yeniden yapılabilir.
+  static const newSessionAfter = Duration(minutes: 30);
+  DateTime? _pausedAt;
+
   bool sound = true;
   bool reduceMotion = false;
   HapticLevel haptic = HapticLevel.strong;
@@ -185,10 +190,10 @@ class GameState extends ChangeNotifier {
           defaultTargetPlatform == TargetPlatform.iOS);
 
   /// Mağazayı ve reklamları başlatır. Rıza penceresi açılabileceği için
-  /// ilk kare çizildikten sonra çağrılır.
+  /// ilk kare çizildikten sonra çağrılır. Biri takılırsa öteki beklemez:
+  /// mağaza cevap vermese de ödüllü reklamla ipucu alınabilmeli.
   Future<void> startServices() async {
-    await store.start(grantAdFree);
-    await ads.start();
+    await Future.wait([store.start(grantAdFree), ads.start()]);
   }
 
   /// İlk açılışta oyunun dili: telefonun dili destekleniyorsa o,
@@ -396,6 +401,18 @@ class GameState extends ChangeNotifier {
     _save();
   }
 
+  /// Uygulama arka plana gitti.
+  void paused() => _pausedAt = _clock();
+
+  /// Uygulama öne geldi; uzun süre arka plandaysa yeni oturum başlar.
+  void resumed() {
+    final at = _pausedAt;
+    _pausedAt = null;
+    if (at == null || _clock().difference(at) < newSessionAfter) return;
+    _sessionStart = _clock();
+    _offeredThisSession = false;
+  }
+
   // ---------------- ayarlar ----------------
 
   void update({
@@ -443,8 +460,9 @@ class GameState extends ChangeNotifier {
 
   // ---------------- kalıcılık ----------------
 
-  /// [deviceLanguage] yalnızca kayıt yokken ya da okunamadığında dili
-  /// belirler; sonra oyuncunun seçimi kayıtta kalır.
+  /// [deviceLanguage] dili yalnızca kayıt yokken, okunamadığında
+  /// ya da kayıttaki dil tanınmadığında belirler; sonra oyuncunun seçimi
+  /// kayıtta kalır.
   void _restore(String? deviceLanguage) {
     Map? d;
     try {
@@ -482,7 +500,11 @@ class GameState extends ChangeNotifier {
         final s = _pick<Map>(d['settings']) ?? const {};
         sound = _pick<bool>(s['sound']) ?? sound;
         reduceMotion = _pick<bool>(s['reduce']) ?? reduceMotion;
-        if (languageNames.containsKey(s['lang'])) lang = s['lang'] as String;
+        if (languageNames.containsKey(s['lang'])) {
+          lang = s['lang'] as String;
+        } else if (deviceLanguage != null) {
+          lang = startLanguage(deviceLanguage);
+        }
         size = _byKey(PieceSize.values, s['size'], (v) => v.key) ?? size;
         sort = _byKey(SortOrder.values, s['sort'], (v) => v.name) ?? sort;
         // Eski sürümde titreşim yalnızca aç/kapa idi.

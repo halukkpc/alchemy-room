@@ -58,7 +58,10 @@ class AppStore implements Store {
     _onOwned = onOwned;
     _sub = _iap.purchaseStream.listen(
       _onPurchases,
-      onError: (Object e) => debugPrint('Satın alma akışı: $e'),
+      onError: (Object e) {
+        debugPrint('Satın alma akışı: $e');
+        busy.value = false;
+      },
     );
     try {
       if (!await _iap.isAvailable()) return;

@@ -1,6 +1,9 @@
 // Metinler: çeviriler, Türkçe büyük/küçük harf, arama ve sıralama.
+import 'package:alchemy_room/game_state.dart';
+import 'package:alchemy_room/models.dart';
 import 'package:alchemy_room/strings.dart';
 import 'package:alchemy_room/theme.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers.dart';
@@ -77,5 +80,107 @@ void main() {
     for (final style in [t.bodyMedium!, t.bodyLarge!, t.titleMedium!]) {
       expect(style.fontFamilyFallback ?? const [], isNot(contains(emojiFont)));
     }
+  });
+
+  test('yer tutucular ({n} gibi) her dilde aynı', () {
+    final slot = RegExp(r'\{\w+\}');
+    Set<String> slots(String text) =>
+        slot.allMatches(text).map((m) => m[0]!).toSet();
+    for (final lang in languageNames.keys) {
+      for (final e in translations('tr').entries) {
+        expect(
+          slots(tr(lang, e.key)),
+          slots(e.value),
+          reason: '$lang/${e.key}',
+        );
+      }
+    }
+  });
+
+  test('öğe adlarında baştaki/sondaki ya da çift boşluk yok', () {
+    for (final lang in languageNames.keys) {
+      for (final i in book.itemList) {
+        final name = i.label(lang);
+        expect(name, name.trim(), reason: '$lang/${i.id}');
+        expect(name.contains('  '), isFalse, reason: '$lang/${i.id}');
+      }
+    }
+  });
+
+  /// Envanter ve ansiklopedi aramasının bir öğede baktığı metin.
+  String haystack(Item i, String lang) =>
+      searchKey('${i.name} ${i.nameTr} ${i.label(lang)} ${i.sortKey(lang)}');
+
+  test('her dilde her öğe büyük ya da küçük harfle yazılan adıyla bulunur', () {
+    for (final lang in languageNames.keys) {
+      for (final i in book.itemList) {
+        final name = i.label(lang).replaceAll('⁠', '');
+        for (final q in [upper(lang, name), lowerText(lang, name)]) {
+          expect(
+            haystack(i, lang).contains(searchKey(q)),
+            isTrue,
+            reason: '$lang/${i.id}: "$q"',
+          );
+        }
+      }
+    }
+  });
+
+  test('Yunanca: büyük harf, vurgusuz ve son sigma ile arama', () {
+    expect(searchKey('Νερό').contains(searchKey('ΝΕΡΟ')), isTrue);
+    expect(searchKey('Ατμός').contains(searchKey('ατμοσ')), isTrue);
+    expect(searchKey('ΑΤΜΟΣ').contains(searchKey('ατμός')), isTrue);
+  });
+
+  test('Japonca: hiragana yazarken uzatma işaretli katakana ad bulunur', () {
+    // Klavye "bi-ru" için dönüştürmeden önce "びーる" yazar; arama anlık.
+    for (final (id, q) in [('beer', 'びーる'), ('golem', 'ごーれむ')]) {
+      expect(
+        haystack(book.items[id]!, 'ja').contains(searchKey(q)),
+        isTrue,
+        reason: '$id: $q',
+      );
+    }
+    // Katakana yazınca da bulunur.
+    expect(
+      haystack(book.items['beer']!, 'ja').contains(searchKey('ビー')),
+      isTrue,
+    );
+  });
+
+  testWidgets('oyun açıkken dil değişince ekran ve A–Z sırası yenilenir', (
+    tester,
+  ) async {
+    final game = await newGame(found: ['steam']);
+    game.update(sort: SortOrder.az);
+    await openCraft(tester, game);
+
+    List<String> order() {
+      final ids = ['air', 'earth', 'fire', 'water'];
+      Offset at(String id) =>
+          tester.getCenter(find.byKey(ValueKey('chip-$id')));
+      return ids..sort((a, b) {
+        // Ray yatay kayar: sıra sütun sütun ilerler.
+        final d = at(a).dx.compareTo(at(b).dx);
+        return d != 0 ? d : at(a).dy.compareTo(at(b).dy);
+      });
+    }
+
+    expect(order(), [
+      'fire',
+      'air',
+      'water',
+      'earth',
+    ]); // Ateş, Hava, Su, Toprak
+    game.update(lang: 'en');
+    await tester.pumpAndSettle();
+    expect(order(), ['air', 'earth', 'fire', 'water']);
+    expect(find.text('FIRE'), findsOneWidget);
+    expect(find.text('ATEŞ'), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(upper('en', tr('en', 'cont'))), findsOneWidget);
+    expect(find.textContaining(upper('tr', tr('tr', 'cont'))), findsNothing);
   });
 }

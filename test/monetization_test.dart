@@ -1,9 +1,10 @@
 // İpucu hakları, reklamsız satın alması ve geçiş reklamı kuralları.
+import 'dart:async';
+
 import 'package:alchemy_room/ads.dart';
 import 'package:alchemy_room/game_state.dart';
 import 'package:alchemy_room/store.dart';
 import 'package:alchemy_room/widgets/piece_view.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,15 +16,16 @@ class FakeAds implements Ads {
   FakeAds({this.reward = true});
   final bool reward;
   int rewardedShown = 0, interstitialShown = 0;
+  bool started = false;
 
   @override
-  final rewardedReady = ValueNotifier(true);
+  final ValueNotifier<bool> rewardedReady = ValueNotifier(true);
   @override
-  bool get interstitialReady => true;
+  bool interstitialReady = true;
   @override
   final privacyOptionsRequired = ValueNotifier(false);
   @override
-  Future<void> start() async {}
+  Future<void> start() async => started = true;
   @override
   Future<bool> showRewarded() async {
     rewardedShown++;
@@ -52,6 +54,20 @@ class FakeStore implements Store {
     _onOwned();
   }
 
+  @override
+  Future<void> restore() async {}
+}
+
+/// Başlatılınca hiç cevap vermeyen mağaza (ör. Play hizmetleri takıldı).
+class _SilentStore implements Store {
+  @override
+  final ValueNotifier<String?> price = ValueNotifier(null);
+  @override
+  final busy = ValueNotifier(false);
+  @override
+  Future<void> start(VoidCallback onOwned) => Completer<void>().future;
+  @override
+  Future<void> buy() async {}
   @override
   Future<void> restore() async {}
 }
@@ -209,6 +225,93 @@ void main() {
         expect(game.interstitialDue, isFalse);
       },
     );
+
+    test('sıfırlamadan sonra ilk 30 keşif yine reklamsız', () async {
+      final (game, advance) = await clockedGame(ads: FakeAds());
+      discoverSome(game, GameState.adFreeDiscoveries);
+      advance(const Duration(minutes: 10));
+      expect(game.interstitialDue, isTrue);
+      game.reset();
+      expect(game.interstitialDue, isFalse);
+      discoverSome(game, GameState.adFreeDiscoveries);
+      expect(game.interstitialDue, isTrue);
+    });
+
+    test(
+      'saat geri alınınca reklam gelmez; ileri atılınca aralık geçer',
+      () async {
+        final ads = FakeAds();
+        final (game, advance) = await clockedGame(ads: ads);
+        discoverSome(game, GameState.adFreeDiscoveries);
+        advance(const Duration(minutes: 10));
+        expect(await game.adBreak(), isTrue);
+        advance(const Duration(hours: -2));
+        expect(game.interstitialDue, isFalse);
+        expect(await game.adBreak(), isFalse);
+        advance(const Duration(hours: 2) + GameState.adGap);
+        expect(game.interstitialDue, isTrue);
+        advance(const Duration(days: 1));
+        expect(await game.adBreak(), isTrue);
+        expect(await game.adBreak(), isFalse, reason: 'arka arkaya iki reklam');
+        expect(ads.interstitialShown, 2);
+      },
+    );
+
+    test('reklam yüklü değilse mola sayılmaz, sayaçlar ilerlemez', () async {
+      final ads = FakeAds()..interstitialReady = false;
+      final (game, advance) = await clockedGame(ads: ads, store: FakeStore());
+      discoverSome(game, GameState.adFreeDiscoveries);
+      advance(const Duration(minutes: 10));
+      expect(await game.adBreak(), isFalse);
+      expect(ads.interstitialShown, 0);
+      expect(game.adsSinceOffer, 0);
+      ads.interstitialReady = true;
+      expect(await game.adBreak(), isTrue, reason: 'beklemeye girmez');
+    });
+
+    testWidgets('arka plandan uzun süre sonra dönmek yeni oturum sayılır', (
+      tester,
+    ) async {
+      final ads = FakeAds();
+      final (game, advance) = await clockedGame(ads: ads, store: FakeStore());
+      game.update(reduceMotion: true);
+      await openApp(tester, game);
+      discoverSome(game, GameState.adFreeDiscoveries);
+      advance(const Duration(minutes: 10));
+      expect(game.interstitialDue, isTrue);
+
+      Future<void> background(Duration d) async {
+        for (final s in [
+          AppLifecycleState.inactive,
+          AppLifecycleState.hidden,
+          AppLifecycleState.paused,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+        advance(d);
+        for (final s in [
+          AppLifecycleState.hidden,
+          AppLifecycleState.inactive,
+          AppLifecycleState.resumed,
+        ]) {
+          tester.binding.handleAppLifecycleStateChanged(s);
+        }
+        await tester.pump();
+      }
+
+      // Kısa bir ara (ör. bildirime bakmak) oturumu bölmez.
+      await background(const Duration(minutes: 10));
+      expect(game.interstitialDue, isTrue);
+      // Oyuncu uygulamayı arka plana atıp ertesi gün geri açar.
+      await background(const Duration(hours: 20));
+      expect(
+        game.interstitialDue,
+        isFalse,
+        reason: 'dönüşün ilk 3 dakikası reklamsız olmalı',
+      );
+      advance(GameState.adSessionGrace);
+      expect(game.interstitialDue, isTrue);
+    });
   });
 
   group('reklamsız önerisi', () {
@@ -260,6 +363,59 @@ void main() {
       expect(game.adFreeOfferDue, isTrue);
       game.grantAdFree();
       expect(game.adFreeOfferDue, isFalse);
+    });
+
+    test('yeni oturumda (30 dk arka plan) öneri yeniden yapılabilir', () async {
+      final (game, advance) = await clockedGame(
+        ads: FakeAds(),
+        store: FakeStore(),
+      );
+      discoverSome(game, GameState.adFreeDiscoveries);
+      await showAds(game, advance, GameState.offerEvery);
+      game.markAdFreeOffered();
+      await showAds(game, advance, GameState.offerEvery);
+      game.paused();
+      advance(GameState.newSessionAfter - const Duration(minutes: 1));
+      game.resumed();
+      expect(game.adFreeOfferDue, isFalse, reason: 'aynı oturum');
+      game.paused();
+      advance(GameState.newSessionAfter);
+      game.resumed();
+      expect(game.adFreeOfferDue, isTrue);
+    });
+
+    test('fiyat reklamdan sonra gelirse öneri sonraki molaya kalır', () async {
+      final store = FakeStore()..price.value = null;
+      final (game, advance) = await clockedGame(ads: FakeAds(), store: store);
+      discoverSome(game, GameState.adFreeDiscoveries);
+      await showAds(game, advance, GameState.offerEvery);
+      expect(game.adFreeOfferDue, isFalse);
+      store.price.value = '₺89,99';
+      await showAds(game, advance, 1);
+      expect(game.adFreeOfferDue, isTrue);
+      game.markAdFreeOffered();
+      expect(game.adsSinceOffer, 0);
+      expect((await reload()).adsSinceOffer, 0);
+    });
+  });
+
+  group('mağaza', () {
+    test('mağaza hiç cevap vermezse reklamlar yine başlar', () async {
+      final ads = FakeAds();
+      SharedPreferences.setMockInitialValues({});
+      final game = GameState(
+        book,
+        await SharedPreferences.getInstance(),
+        ads: ads,
+        store: _SilentStore(),
+      );
+      unawaited(game.startServices());
+      await pumpEventQueue();
+      expect(
+        ads.started,
+        isTrue,
+        reason: 'yoksa ödüllü reklam hiç yüklenmez, hakkı biten takılır',
+      );
     });
   });
 
@@ -348,6 +504,42 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Çalışma alanına koy'), findsNothing);
       expect(find.byType(PieceView), findsNothing);
+    });
+
+    testWidgets('ipucuna art arda iki kez basmak tek hak harcar', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      final game = GameState(book, await SharedPreferences.getInstance())
+        ..update(reduceMotion: true);
+      await openCraft(tester, game);
+      final button = find.byKey(const ValueKey('hint-button'));
+      await tester.tap(button);
+      await tester.tap(button, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(game.hintCharges, GameState.startHints - 1);
+      expect(find.text('Çalışma alanına koy'), findsOneWidget);
+    });
+
+    testWidgets('ödüllü reklam yüklenmediyse düğme bekler, gelince açılır', (
+      tester,
+    ) async {
+      final ads = FakeAds()..rewardedReady.value = false;
+      final game = await outOfHints(ads: ads);
+      await openCraft(tester, game);
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('hint-ad')));
+      await tester.pumpAndSettle();
+      expect(ads.rewardedShown, 0);
+      expect(find.text(game.t('hintAdWait')), findsOneWidget);
+      ads.rewardedReady.value = true;
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('hint-ad')));
+      await tester.pumpAndSettle();
+      expect(ads.rewardedShown, 1);
+      expect(find.text('Çalışma alanına koy'), findsOneWidget);
+      expect(game.hintCharges, 0);
     });
   });
 }

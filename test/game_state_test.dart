@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:alchemy_room/game_state.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -206,6 +207,228 @@ void main() {
         },
       );
       expect(game.haptic, HapticLevel.off);
+    });
+
+    test(
+      'yanlış tipler ve uç sayılar varsayılana ya da sınıra döner',
+      () async {
+        final game = await newGame(
+          saved: {
+            'simya.v1': jsonEncode({
+              'found': ['steam'],
+              'opusShown': 99,
+              'hints': {'charges': -5, 'progress': 999},
+              'adsSinceOffer': -1,
+            }),
+          },
+        );
+        expect(game.opusShown, book.opus.length);
+        expect(game.hintCharges, 0);
+        expect(game.hintProgress, GameState.hintEvery - 1);
+        expect(game.adsSinceOffer, 0);
+
+        // Metin ya da kesirli sayı: alan yok sayılır.
+        final other = await newGame(
+          saved: {
+            'simya.v1':
+                '{"found":["steam"],"hints":{"charges":"7","progress":2.0},'
+                '"adsSinceOffer":1e30,"adFree":"true"}',
+          },
+        );
+        expect(other.has('steam'), isTrue);
+        expect(other.hintCharges, GameState.startHints);
+        expect(other.hintProgress, 0);
+        expect(other.adsSinceOffer, 0);
+        expect(other.adFree, isFalse, reason: 'oyunun yazdığı kayıt hep bool');
+      },
+    );
+
+    test('eski sürüm kaydı: yeni alanlar yoksa ilerleme korunur', () async {
+      final game = await newGame(
+        reduceMotion: false,
+        saved: {
+          'simya.v1': jsonEncode({
+            'found': ['fire', 'water', 'nigredo', 'albedo'],
+            'settings': {'lang': 'en', 'sound': false},
+          }),
+        },
+      );
+      expect(game.has('albedo'), isTrue);
+      expect(game.opusShown, 2, reason: 'eski evreler yeniden oynatılmaz');
+      expect(game.hintCharges, GameState.startHints);
+      expect(game.hintProgress, 0);
+      expect(game.adFree, isFalse);
+      expect(game.adsSinceOffer, 0);
+      expect(game.lang, 'en');
+      expect(game.sound, isFalse);
+    });
+
+    test('bozuk alanlar satın almayı götürmez; ilk kayıtta da kalır', () async {
+      final game = await newGame(
+        saved: {
+          'simya.v1': jsonEncode({
+            'found': 'bozuk',
+            'fresh': 7,
+            'hints': [1, 2],
+            'settings': 'bozuk',
+            'adFree': true,
+          }),
+        },
+      );
+      expect(game.adFree, isTrue);
+      expect(game.found.length, book.baseItems.length);
+      game.discover('steam');
+      expect((await reload()).adFree, isTrue);
+    });
+
+    test('kayıttaki dil tanınmıyorsa telefonun dili seçilir', () async {
+      Future<String> langOf(Object? saved, String device) async {
+        SharedPreferences.setMockInitialValues({
+          'simya.v1': jsonEncode({
+            'found': ['steam'],
+            'settings': {'lang': saved},
+          }),
+        });
+        return GameState(
+          book,
+          await SharedPreferences.getInstance(),
+          deviceLanguage: device,
+        ).lang;
+      }
+
+      // Ör. gelecekte eklenip sonra kaldırılan bir dil ya da bozuk değer.
+      expect(await langOf('ko', 'de'), 'de');
+      expect(await langOf('ko', 'ko'), 'en');
+      expect(await langOf(null, 'ja'), 'ja');
+      expect(await langOf('fr', 'ja'), 'fr', reason: 'geçerli seçim korunur');
+    });
+  });
+
+  group('sıfırlama', () {
+    test(
+      'ilerleme ve ipucu durumu baştan, satın alma ve ayarlar kalır',
+      () async {
+        final game = await newGame(found: ['steam', 'nigredo', 'albedo']);
+        for (var i = 0; i < 25; i++) {
+          game.discover(game.findHint()!.result.id);
+        }
+        game
+          ..useHint()
+          ..recordMiss()
+          ..markOpusShown(2)
+          ..celebrate(Celebration(book.items['steam']!))
+          ..grantAdFree()
+          ..update(lang: 'en', sound: false);
+        expect(game.hintCharges, isNot(GameState.startHints));
+
+        game.reset();
+        for (final g in [game, await reload()]) {
+          expect(g.found, [for (final i in book.baseItems) i.id]);
+          expect(g.fresh, isEmpty);
+          expect(g.opusLevel, 0);
+          expect(g.opusShown, 0);
+          expect(g.hintCharges, GameState.startHints);
+          expect(g.hintProgress, 0);
+          expect(g.misses, 0);
+          expect(g.hintAccess, HintAccess.charge, reason: 'açık ipucu kalmaz');
+          expect(g.hasCelebrations, isFalse);
+          expect(g.adFree, isTrue, reason: 'satın alma sıfırlanmaz');
+          expect(g.lang, 'en');
+          expect(g.sound, isFalse);
+        }
+      },
+    );
+  });
+
+  group('Büyük Eser sırası', () {
+    test(
+      'evreler başından kesintisiz bulunur (Albedo, Nigredo olmadan gelmez)',
+      () async {
+        final game = await newGame();
+        // Oyuncunun ilk dakikalarda yapabileceği 10 keşif.
+        for (final id in [
+          'lava', 'stone', 'metal', 'land', 'mountain', //
+          'river', 'quicksilver', 'lake', 'sea', 'salt',
+        ]) {
+          expect(
+            book.recipesFor(id).any((r) => game.has(r.$1) && game.has(r.$2)),
+            isTrue,
+            reason: '$id eldekilerle yapılabilmeli',
+          );
+          game.discover(id);
+        }
+        final res = book.combine('quicksilver', 'salt');
+        if (res != null) game.discover(res);
+        // Küre halkaları bulunan evre sayısına göre dolar.
+        expect(
+          book.opus.take(game.opusLevel).every((i) => game.has(i.id)),
+          isTrue,
+          reason: 'bulunan: ${book.opus.where((i) => game.has(i.id))}',
+        );
+      },
+    );
+  });
+
+  group('oyunun sonu', () {
+    /// Bütün öğeleri birer birer keşfeden (her biri kaydedilen) oyun.
+    Future<GameState> finished() async {
+      final game = await newGame();
+      for (final i in book.itemList) {
+        game.discover(i.id);
+      }
+      return game;
+    }
+
+    test('hepsi bulununca ipucu, sayaçlar ve kayıt tutarlı', () async {
+      final game = await finished();
+      final charges = game.hintCharges;
+      expect(game.found.length, book.total);
+      expect(game.won, isTrue);
+      expect(game.opusLevel, book.opus.length);
+      expect(game.hintProgress, inInclusiveRange(0, GameState.hintEvery - 1));
+      expect(game.unlockDue(), isEmpty);
+      expect(game.discover('steam'), isFalse);
+      expect(game.hintAccess, HintAccess.none);
+      expect(game.useHint(), isNull);
+      expect(game.useHint(rewarded: true), isNull);
+      expect(game.hintCharges, charges);
+      for (var i = 0; i < GameState.nudgeAfter * 2; i++) {
+        game.recordMiss();
+      }
+      expect(game.hintNudge, isFalse);
+
+      final again = await reload();
+      expect(again.found, game.found);
+      expect(again.hintCharges, charges);
+      expect(again.opusShown, 0, reason: 'küre ana ekranda oynatılır');
+    });
+
+    testWidgets('hepsi bulununca ana ekran, tezgâh ve ipucu çalışır', (
+      tester,
+    ) async {
+      final game = await finished();
+      final charges = game.hintCharges;
+      await openCraft(tester, game);
+      expect(find.text('${book.total} / ${book.total}'), findsWidgets);
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      expect(find.text(game.t('hintDone')), findsOneWidget);
+      expect(game.hintCharges, charges);
+      await tester.tap(find.textContaining(game.t('hintClose')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('${book.total}'), findsWidgets);
+    });
+
+    testWidgets('hepsi bulununca ipucu penceresi "yeni öğe keşfet" demez', (
+      tester,
+    ) async {
+      final game = await finished();
+      await openCraft(tester, game);
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('keşfedince'), findsNothing);
     });
   });
 }

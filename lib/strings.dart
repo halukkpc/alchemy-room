@@ -44,6 +44,7 @@ const _tr = <String, String>{
   'hintPlace': 'Çalışma alanına koy',
   'hintClose': 'Kapat',
   'hintNone': 'Şu an önerebileceğim bir birleştirme yok. Yeni öğeler keşfedince tekrar dene.',
+  'hintDone': 'Bütün öğeleri buldun! Önerebileceğim bir birleştirme kalmadı.',
   'hintLeft': 'Kalan ipucu: {n}',
   'hintOut': 'İpucu hakların bitti.',
   'hintNext': 'Yeni hak: {n}/10 keşif',
@@ -175,6 +176,8 @@ const _en = <String, String>{
   'hintClose': 'Close',
   'hintNone':
       "I have no suggestion right now. Discover more items and try again.",
+  'hintDone':
+      'You have found every item! There are no combinations left to suggest.',
   'hintLeft': 'Hints left: {n}',
   'hintOut': "You're out of hints.",
   'hintNext': 'Next hint: {n}/10 discoveries',
@@ -319,14 +322,22 @@ String upper(String lang, String s) => switch (lang) {
 /// bu yüzden I/ı/İ/i aynı harf sayılır: "ışık", "ISIK" ve "Işık" eşleşir;
 /// İngilizce isimler ("Iron") de bozulmaz. Vurgu işaretleri de yok sayılır
 /// ("cafe" → "Café", "νερο" → "Νερό"); Türkçe harfler (ç, ş, ö, ü) kalır.
+///
+/// Katakana hiraganaya döner: klavye dönüştürmeden önce "びーる" yazar,
+/// "ビール" bulunmalı.
 String searchKey(String s) => _fold(
-  s
+  _hiragana(s)
       .replaceAll('İ', 'i')
       .toLowerCase()
       .replaceAll('ı', 'i')
       // Japonca adlarda satırın bölünmesini engelleyen görünmez birleştirici.
       .replaceAll('\u2060', ''),
   _accents,
+);
+
+/// Katakana (ァ–ヶ) harflerini hiragana eşlerine çevirir.
+String _hiragana(String s) => String.fromCharCodes(
+  s.runes.map((c) => c >= 0x30A1 && c <= 0x30F6 ? c - 0x60 : c),
 );
 
 /// Türk alfabesinin sırası; İngilizce isimlerde fazladan q, w, x de var.

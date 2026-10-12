@@ -108,9 +108,6 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
   @override
   Widget build(BuildContext context) {
     final g = widget.game, it = widget.item;
-    final still = g.reduceMotion;
-    final pop = _pop, fade = _fade;
-
     final opus = it.opus;
     final accent = opus ? opusColor(it.id) : AppColors.gold;
     final header = !opus
@@ -122,7 +119,6 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
     final sparks = it.goal
         ? [for (final s in g.book.opus) opusColor(s.id), AppColors.gold2]
         : [accent, Color.lerp(accent, Colors.white, .5)!, AppColors.gold2];
-    final size = opus ? 168.0 : 190.0;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -158,155 +154,186 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
               ),
             ),
             SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Column(
-                  children: [
-                    const Spacer(flex: 3),
-                    FadeTransition(
-                      opacity: fade,
-                      child: Text(
-                        header,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: opus ? accent : AppColors.gold2,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.4,
+              child: LayoutBuilder(
+                builder: (context, box) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Column(
+                    children: [
+                      const Spacer(flex: 3),
+                      // Küçük ekranda, uzun adda ya da büyük yazıda içerik
+                      // sığmazsa orantılı küçülür; alttaki yönerge yerinde
+                      // kalır.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: math.max(0, box.maxHeight - 72),
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 26),
-                    CustomPaint(
-                      painter: opus
-                          ? OpusBurst(progress: _burst, colors: sparks)
-                          : null,
-                      child: ScaleTransition(
-                        scale: still ? const AlwaysStoppedAnimation(1.0) : pop,
-                        child: Container(
-                          width: size,
-                          height: size,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [
-                                Colors.white.withValues(alpha: .2),
-                                Colors.white.withValues(alpha: .04),
-                              ],
-                            ),
-                            border: Border.all(
-                              color: accent.withValues(alpha: .8),
-                              width: opus ? 3 : 2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: accent.withValues(alpha: .55),
-                                blurRadius: 70,
-                                spreadRadius: 4,
-                              ),
-                            ],
-                          ),
-                          child: ItemGlyph(
-                            emoji: it.emoji,
-                            icon: it.icon,
-                            size: size * .5,
-                            maxWidth: size * .79,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: SizedBox(
+                            width: math.max(0, box.maxWidth - 56),
+                            child: _body(context, header, accent, sparks),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 28),
-                    FadeTransition(
-                      opacity: fade,
-                      child: Column(
-                        children: [
-                          Text(
-                            g.label(it),
-                            textAlign: TextAlign.center,
-                            style: serif.copyWith(
-                              fontSize: 34,
-                              color: accent,
-                              letterSpacing: 1.5,
-                              height: 1.15,
-                            ),
+                      const Spacer(flex: 4),
+                      FadeTransition(
+                        opacity: _tapHint,
+                        child: Text(
+                          g.t('discTap'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: AppColors.ink3,
+                            fontSize: 14,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            g.t(opus ? 'opus.${it.id}' : 'layer.${it.layer}'),
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.ink2,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              fontStyle: opus ? FontStyle.italic : null,
-                              height: 1.35,
-                            ),
-                          ),
-                          if (widget.from case (final a, final b)) ...[
-                            SizedBox(height: opus ? 18 : 22),
-                            _Recipe(a: a, b: b, result: it),
-                          ],
-                          if (opus) ...[
-                            const SizedBox(height: 20),
-                            OpusTrack(game: g, current: it.id, size: 38),
-                          ],
-                          const SizedBox(height: 22),
-                          Text(
-                            '${g.found.length} / ${g.book.total}',
-                            style: serif.copyWith(
-                              fontSize: 18,
-                              color: AppColors.gold2,
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => openEntry(context, g, it),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    emojiSpan('📖'),
-                                    TextSpan(text: ' ${g.t('encRead')}'),
-                                  ],
-                                ),
-                                style: const TextStyle(
-                                  color: AppColors.gold2,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor: AppColors.gold2,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Spacer(flex: 4),
-                    FadeTransition(
-                      opacity: _tapHint,
-                      child: Text(
-                        g.t('discTap'),
-                        style: const TextStyle(
-                          color: AppColors.ink3,
-                          fontSize: 14,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 24),
-                  ],
+                      const SizedBox(height: 24),
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  /// Başlık, madalyon, ad, tarif ve ansiklopedi bağlantısı.
+  Widget _body(
+    BuildContext context,
+    String header,
+    Color accent,
+    List<Color> sparks,
+  ) {
+    final g = widget.game, it = widget.item, opus = it.opus;
+    final still = g.reduceMotion;
+    final pop = _pop, fade = _fade;
+    final size = opus ? 168.0 : 190.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FadeTransition(
+          opacity: fade,
+          child: Text(
+            header,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: opus ? accent : AppColors.gold2,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.4,
+            ),
+          ),
+        ),
+        const SizedBox(height: 26),
+        CustomPaint(
+          painter: opus ? OpusBurst(progress: _burst, colors: sparks) : null,
+          child: ScaleTransition(
+            scale: still ? const AlwaysStoppedAnimation(1.0) : pop,
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: .2),
+                    Colors.white.withValues(alpha: .04),
+                  ],
+                ),
+                border: Border.all(
+                  color: accent.withValues(alpha: .8),
+                  width: opus ? 3 : 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: accent.withValues(alpha: .55),
+                    blurRadius: 70,
+                    spreadRadius: 4,
+                  ),
+                ],
+              ),
+              child: ItemGlyph(
+                emoji: it.emoji,
+                icon: it.icon,
+                size: size * .5,
+                maxWidth: size * .79,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 28),
+        FadeTransition(
+          opacity: fade,
+          child: Column(
+            children: [
+              Text(
+                g.label(it),
+                textAlign: TextAlign.center,
+                style: serif.copyWith(
+                  fontSize: 34,
+                  color: accent,
+                  letterSpacing: 1.5,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                g.t(opus ? 'opus.${it.id}' : 'layer.${it.layer}'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: AppColors.ink2,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  fontStyle: opus ? FontStyle.italic : null,
+                  height: 1.35,
+                ),
+              ),
+              if (widget.from case (final a, final b)) ...[
+                SizedBox(height: opus ? 18 : 22),
+                _Recipe(a: a, b: b, result: it),
+              ],
+              if (opus) ...[
+                const SizedBox(height: 20),
+                OpusTrack(game: g, current: it.id, size: 38),
+              ],
+              const SizedBox(height: 22),
+              Text(
+                '${g.found.length} / ${g.book.total}',
+                style: serif.copyWith(fontSize: 18, color: AppColors.gold2),
+              ),
+              const SizedBox(height: 14),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => openEntry(context, g, it),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        emojiSpan('📖'),
+                        TextSpan(text: ' ${g.t('encRead')}'),
+                      ],
+                    ),
+                    style: const TextStyle(
+                      color: AppColors.gold2,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppColors.gold2,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
