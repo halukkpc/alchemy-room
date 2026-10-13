@@ -191,7 +191,9 @@ class SettingsScreen extends StatelessWidget {
         ),
         Center(
           child: Text(
-            game.t('about').replaceAll('{v}', game.book.version),
+            game.appVersion.isEmpty
+                ? 'Alchemy Room'
+                : 'Alchemy Room · v${game.appVersion}',
             style: const TextStyle(
               color: AppColors.ink3,
               fontSize: 12,

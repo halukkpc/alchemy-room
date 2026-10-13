@@ -87,7 +87,6 @@ const es = <String, String>{
       'Los opuestos se unen en el fuego\ny la materia se vuelve carmesí.',
   'opus.philosopher_stone':
       'Eres el maestro de la sala de alquimia.\nSigue explorando si quieres.',
-  'about': 'Alchemy Room · recetario v{v}',
   'enc': 'Enciclopedia',
   'encTitle': 'ENCICLOPEDIA',
   'encSearch': 'Buscar descubrimientos…',

@@ -86,7 +86,6 @@ const pt = <String, String>{
   'opus.rubedo': 'Os opostos se unem no fogo\ne a matéria fica carmesim.',
   'opus.philosopher_stone':
       'Você é o mestre da sala de alquimia.\nContinue explorando, se quiser.',
-  'about': 'Alchemy Room · livro de receitas v{v}',
   'enc': 'Enciclopédia',
   'encTitle': 'ENCICLOPÉDIA',
   'encSearch': 'Buscar nas descobertas…',

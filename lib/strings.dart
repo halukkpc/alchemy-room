@@ -96,7 +96,6 @@ const _tr = <String, String>{
   'opus.rubedo': 'Karşıtlar ateşte birleşir,\nmadde kıpkırmızı kesilir.',
   'opus.philosopher_stone':
       'Simya odasının efendisi sensin.\nKeşfe devam edebilirsin.',
-  'about': 'Alchemy Room · tarif kitabı v{v}',
   'enc': 'Ansiklopedi',
   'encTitle': 'ANSİKLOPEDİ',
   'encSearch': 'Keşfedilenlerde ara…',
@@ -231,7 +230,6 @@ const _en = <String, String>{
       'The opposites unite in the fire\nand the matter turns crimson.',
   'opus.philosopher_stone':
       'You are master of the alchemy room.\nKeep exploring if you like.',
-  'about': 'Alchemy Room · recipe book v{v}',
   'enc': 'Encyclopedia',
   'encTitle': 'ENCYCLOPEDIA',
   'encSearch': 'Search discoveries…',

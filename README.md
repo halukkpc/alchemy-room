@@ -42,12 +42,34 @@ flutter test
   Yeni bir öğe emojisi ya da arayüzde yeni bir emoji eklenince yeniden
   çalıştırılmalı; yoksa o emoji boş görünür. `fonttools` gerektirir.
 - `python tool/store_shot.py [--ios] <ham.png> <çıktı.png> "<satır 1>|<satır 2>" "<alt başlık>"`:
-  1080×1920 ham ekran görüntüsünü başlıklı, telefon çerçeveli Play Store
-  görseline çevirir. `--ios` ile App Store'un 6.9" iPhone boyutu (1290×2796)
-  çıkar. Pillow ve Windows'un Georgia/Segoe UI fontlarını kullanır; Japonca
-  metinde Yu Gothic'e geçer.
+  ham ekran görüntüsünü (oranı fark etmez) başlıklı, telefon çerçeveli
+  1080×1920 Play Store görseline çevirir. `--ios` ile App Store'un 6.9"
+  iPhone boyutu (1290×2796) çıkar. Pillow ve Windows'un Georgia/Segoe UI
+  fontlarını kullanır; Japonca metinde Yu Gothic'e geçer.
 - `python tool/feature_graphic.py <çıktı.png> "<slogan>"`: Play Store'un
   1024×500 öne çıkan görselini üretir; slogan her dil için ayrı verilebilir.
+- `python tool/capture_shots.py <ham klasör> [dil ...]`: 8 mağaza sahnesini
+  her dilde telefondan adb ile çeker (hazır kayıt yazıp birleştirmeleri
+  dokunuşlarla yapar). Hata ayıklanabilir `.shots` sürümü gerekir; adımlar
+  betiğin başında.
+- `python tool/store_batch.py <ham klasör> <çıktı klasörü> [--ios]`: başlık,
+  alt başlık ve sloganları `tool/store_texts.json`'dan alıp bütün dillerin
+  görsellerini ve öne çıkan görsellerini üretir. Play görselleri
+  `screenshots/play/<dil>/`, App Store görselleri `screenshots/appstore/<dil>/`
+  altında.
+- `python tool/capture_video.py <dil> [sahne ...] [--dry]`: ~30 saniyelik
+  oynanış videosunun üç sahnesini telefondan scrcpy ile sesli kaydeder
+  (`build/video/raw/`). `capture_shots.py` ile aynı `.shots` sürümünü
+  gerektirir; kayıttan önce telefonda Rahatsız Etmeyin açılmalı.
+- `python tool/edit_video.py [--sheet] [dil ...]`: kayıtları kurgular,
+  sonuna kapanış kartını (`tool/video_card.py`, resmî rozetler
+  `tool/badges/`) ekler ve Instagram, App Store önizlemesi ve Google
+  Play/YouTube için `videos/` altına yazar. `--sheet` kesim noktalarını
+  seçmek için zaman damgalı kareler üretir; yeni çekimde `CUTS` güncellenmeli.
+  ffmpeg gerektirir.
+- `python tool/store_listing.py <klasör>`: Play ve App Store mağaza
+  metinlerini (ad, kısa/tam açıklama, alt başlık, tanıtım metni, anahtar
+  kelimeler) 10 dilde iki dosyaya yazar; karakter sınırlarını denetler.
 - `python tool/merge_l10n.py <dil> <klasör>`: bir dilin öğe adlarını,
   ansiklopedi metinlerini ve Simya rehberini `recipes.json` ve
   `encyclopedia.json`'a yazar. Yeni dil eklemenin adımları betiğin başında.

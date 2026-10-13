@@ -85,7 +85,6 @@ const ja = <String, String>{
   'opus.citrinitas': '白くなった物質は陽光に黄ばむ。\n夜が明ける。',
   'opus.rubedo': '相反するものが炎の中で結ばれ、\n物質は深紅に染まる。',
   'opus.philosopher_stone': 'あなたこそ錬金術の部屋の主。\n望むなら、探求を続けよう。',
-  'about': 'Alchemy Room · レシピ集 v{v}',
   'enc': '百科事典',
   'encTitle': '百科事典',
   'encSearch': '発見したものを検索…',

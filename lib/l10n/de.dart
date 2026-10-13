@@ -87,7 +87,6 @@ const de = <String, String>{
   'opus.rubedo': 'Die Gegensätze vereinen sich im Feuer,\ndie Materie färbt sich purpurrot.',
   'opus.philosopher_stone':
       'Du bist Meister des Alchemieraums.\nForsche gern weiter.',
-  'about': 'Alchemy Room · Rezeptbuch v{v}',
   'enc': 'Enzyklopädie',
   'encTitle': 'ENZYKLOPÄDIE',
   'encSearch': 'Entdeckungen durchsuchen…',
