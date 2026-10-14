@@ -147,6 +147,7 @@ class _CraftScreenState extends State<CraftScreen> {
     game: game,
     maxRows: InventoryDrawer.rowsThatFit(
       _areaHeight - _workTop - _minWorkHeight,
+      MediaQuery.textScalerOf(context),
     ),
     zone: _zone,
     onTap: (id) => _benchState?.spawnCenter(id),

@@ -38,6 +38,7 @@ const ja = <String, String>{
   'hintLeft': '残りのヒント：{n}',
   'hintOut': 'ヒントがなくなりました。',
   'hintNext': '次のヒントまで：{n}/10 発見',
+  'tooEarly': 'まだ早い：この変成には{n}回の発見が必要',
   'hintAd': '広告を見てヒントをもらう',
   'hintAdWait': '広告を読み込み中…',
   'gShop': 'ショップ',

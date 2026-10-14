@@ -17,6 +17,7 @@ class Item {
     this.catalyst = false,
     this.goal = false,
     this.autoUnlockAt,
+    this.craftMinFound,
   });
 
   final String id;
@@ -39,6 +40,10 @@ class Item {
   final bool catalyst;
   final bool goal;
   final int? autoUnlockAt;
+
+  /// Tarifle yapılabilmesi için gereken en az keşif sayısı. Altındayken
+  /// tarif sonuç vermez; Büyük Eser'in kısa yoldan erken açılmasını önler.
+  final int? craftMinFound;
 
   /// Dildeki adı; çevirisi yoksa İngilizcesi.
   String label(String lang) => switch (lang) {
@@ -149,6 +154,7 @@ class RecipeBook {
           catalyst: raw['catalyst'] == true,
           goal: raw['goal'] == true,
           autoUnlockAt: raw['auto_unlock_at'] as int?,
+          craftMinFound: raw['craft_min_found'] as int?,
         ),
     ];
     return RecipeBook._(

@@ -11,7 +11,7 @@ import 'l10n/ja.dart';
 
 const _tr = <String, String>{
   'title': 'ALCHEMY\nROOM',
-  'tag': "FELSEFE TAŞI'NI KEŞFET",
+  'tag': 'FELSEFE TAŞI’NI KEŞFET',
   'disc': 'Keşfedilen',
   'play': 'OYNA',
   'cont': 'DEVAM ET',
@@ -48,6 +48,7 @@ const _tr = <String, String>{
   'hintLeft': 'Kalan ipucu: {n}',
   'hintOut': 'İpucu hakların bitti.',
   'hintNext': 'Yeni hak: {n}/10 keşif',
+  'tooEarly': 'Henüz erken: bu dönüşüm {n} keşiften sonra mümkün',
   'hintAd': 'Reklam izle, ipucu al',
   'hintAdWait': 'Reklam hazırlanıyor…',
   'gShop': 'Mağaza',
@@ -180,6 +181,7 @@ const _en = <String, String>{
   'hintLeft': 'Hints left: {n}',
   'hintOut': "You're out of hints.",
   'hintNext': 'Next hint: {n}/10 discoveries',
+  'tooEarly': 'Too early: this transformation needs {n} discoveries',
   'hintAd': 'Watch an ad for a hint',
   'hintAdWait': 'Loading ad…',
   'gShop': 'Store',
@@ -187,7 +189,7 @@ const _en = <String, String>{
   'buyDesc': 'One-time purchase',
   'buyOwned': 'Purchased. Thank you!',
   'offerTitle': 'Play without ads',
-  'offerText': 'A one-time purchase removes the ads between play. Hint videos stay optional.',
+  'offerText': 'A one-time purchase removes the ads during breaks in play. Hint videos stay optional.',
   'offerLater': 'Not now',
   'removeAds': 'Remove ads',
   'restore': 'Restore purchases',

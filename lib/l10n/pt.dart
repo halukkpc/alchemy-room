@@ -38,6 +38,7 @@ const pt = <String, String>{
   'hintLeft': 'Dicas restantes: {n}',
   'hintOut': 'Suas dicas acabaram.',
   'hintNext': 'Próxima dica: {n}/10 descobertas',
+  'tooEarly': 'Ainda é cedo: esta transformação exige {n} descobertas',
   'hintAd': 'Assista a um anúncio e ganhe uma dica',
   'hintAdWait': 'Carregando anúncio…',
   'gShop': 'Loja',

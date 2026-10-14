@@ -153,18 +153,22 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
       key: ValueKey('enc-${it.id}'),
       behavior: HitTestBehavior.opaque,
       onTap: known ? () => openEntry(context, game, it) : null,
+      // Üstten hizalı: iki satırlı ad madalyonu yukarı itmesin, satır düz kalsın.
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const SizedBox(height: 3),
           known
               ? Medallion(emoji: it.emoji, icon: it.icon, diameter: 54)
               : const _Unknown(diameter: 54),
           const SizedBox(height: 4),
-          MedallionLabel(
-            known ? game.label(it) : '???',
-            lang: game.lang,
-            fontSize: 10.5,
-            color: known ? AppColors.ink2 : AppColors.ink3,
+          Flexible(
+            child: MedallionLabel(
+              known ? game.label(it) : '???',
+              lang: game.lang,
+              fontSize: 10.5,
+              color: known ? AppColors.ink2 : AppColors.ink3,
+              maxLines: 2,
+            ),
           ),
         ],
       ),
@@ -361,6 +365,7 @@ class _EntryScreenState extends State<EntryScreen> {
               lang: g.lang,
               fontSize: 9.5,
               color: AppColors.ink2,
+              maxLines: 2,
             ),
           ],
         ),

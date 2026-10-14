@@ -38,6 +38,7 @@ const de = <String, String>{
   'hintLeft': 'Übrige Tipps: {n}',
   'hintOut': 'Deine Tipps sind aufgebraucht.',
   'hintNext': 'Nächster Tipp: {n}/10 Entdeckungen',
+  'tooEarly': 'Noch zu früh: Diese Verwandlung braucht {n} Entdeckungen',
   'hintAd': 'Werbung ansehen, Tipp erhalten',
   'hintAdWait': 'Werbung wird geladen…',
   'gShop': 'Shop',

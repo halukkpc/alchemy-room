@@ -38,6 +38,7 @@ const es = <String, String>{
   'hintLeft': 'Pistas restantes: {n}',
   'hintOut': 'Te has quedado sin pistas.',
   'hintNext': 'Próxima pista: {n}/10 descubrimientos',
+  'tooEarly': 'Aún es pronto: esta transformación requiere {n} descubrimientos',
   'hintAd': 'Mira un anuncio y obtén una pista',
   'hintAdWait': 'Cargando anuncio…',
   'gShop': 'Tienda',

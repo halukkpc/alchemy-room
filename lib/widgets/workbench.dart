@@ -77,6 +77,11 @@ class WorkbenchState extends State<Workbench> {
   // yönerge yazısı: ekran açılınca görünür, ilk öğe konunca söner
   bool _introDone = false;
 
+  // kısa bilgi notu (ör. "henüz erken"); birkaç saniye sonra söner
+  String? _notice;
+  bool _noticeOn = false;
+  int _noticeId = 0;
+
   final _timers = <Timer>[];
 
   @override
@@ -313,19 +318,26 @@ class WorkbenchState extends State<Workbench> {
   // ---------------- birleştirme ----------------
 
   void _combine(PieceData a, PieceData b) {
-    final res = game.book.combine(a.id, b.id);
+    final res = game.combine(a.id, b.id);
+    final wait = res == null ? game.lockedUntil(a.id, b.id) : null;
+    if (wait != null) {
+      // Tarif doğru ama sonuç keşif sayısı kilidinde: başarısızlık gibi
+      // sallanmaz, boş deneme sayılmaz; oyuncuya ne zaman açılacağı söylenir.
+      game.buzz(Haptic.soft);
+      _say(game.t('tooEarly').replaceAll('{n}', '$wait'));
+      setState(
+        () => a.pos = _clamp(b.pos + _away(a, b) * game.pieceSize * 1.05),
+      );
+      return;
+    }
     if (res == null) {
       game.recordMiss();
       game.sfx(Sfx.fail);
       game.buzz(Haptic.hard);
-      final dir = a.pos - b.pos;
-      final unit = dir.distance == 0
-          ? const Offset(1, 1) / math.sqrt2
-          : dir / dir.distance;
       setState(() {
         a.shake++;
         b.shake++;
-        a.pos = _clamp(b.pos + unit * game.pieceSize * 1.05);
+        a.pos = _clamp(b.pos + _away(a, b) * game.pieceSize * 1.05);
       });
       return;
     }
@@ -353,6 +365,27 @@ class WorkbenchState extends State<Workbench> {
     if (isNew) _unlockDue();
   }
 
+  /// [a]'yı [b]'den uzaklaştıran birim yön; üst üsteyse çapraz.
+  Offset _away(PieceData a, PieceData b) {
+    final dir = a.pos - b.pos;
+    return dir.distance == 0
+        ? const Offset(1, 1) / math.sqrt2
+        : dir / dir.distance;
+  }
+
+  /// Çalışma alanının üstünde kısa bir not gösterir; yenisi eskisinin
+  /// yerini alır.
+  void _say(String text) {
+    final id = ++_noticeId;
+    setState(() {
+      _notice = text;
+      _noticeOn = true;
+    });
+    _later(const Duration(milliseconds: 2800), () {
+      if (id == _noticeId) setState(() => _noticeOn = false);
+    });
+  }
+
   /// Eşiği geçilen öğeler (ör. Zaman) hemen kaydedilir ve kutlamaları
   /// sıraya girer; ekran biraz sonra gelir.
   void _unlockDue() {
@@ -372,7 +405,55 @@ class WorkbenchState extends State<Workbench> {
   @override
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
-    children: [_intro(), for (final p in List.of(_pieces)) _pieceWidget(p)],
+    children: [
+      _intro(),
+      for (final p in List.of(_pieces)) _pieceWidget(p),
+      _noticeBox(),
+    ],
+  );
+
+  /// "Henüz erken" gibi kısa notlar: çalışma alanının tepesinde, dokunmayı
+  /// engellemeden belirip söner.
+  Widget _noticeBox() => Positioned(
+    top: widget.top + 12,
+    left: 24,
+    right: 24,
+    child: IgnorePointer(
+      child: AnimatedOpacity(
+        opacity: _noticeOn ? 1 : 0,
+        duration: Duration(milliseconds: game.reduceMotion ? 1 : 220),
+        child: Center(
+          child: _notice == null
+              ? const SizedBox.shrink()
+              : Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 9,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.bg1.withValues(alpha: .92),
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: AppColors.gold.withValues(alpha: .55),
+                      ),
+                    ),
+                    child: Text(
+                      _notice!,
+                      key: const ValueKey('workbench-notice'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.ink,
+                        fontSize: 13.5,
+                        height: 1.3,
+                      ),
+                    ),
+                  ),
+                ),
+        ),
+      ),
+    ),
   );
 
   /// Başlık ile çekmece arasındaki çalışma alanının tam ortasında durur.

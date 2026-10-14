@@ -235,6 +235,20 @@ class GameState extends ChangeNotifier {
     return true;
   }
 
+  /// İki öğenin birleşimi; tarif yoksa ya da sonucun keşif sayısı kilidi
+  /// henüz açılmadıysa null. Daha önce bulunmuş sonuç her zaman çıkar.
+  String? combine(String a, String b) =>
+      lockedUntil(a, b) == null ? book.combine(a, b) : null;
+
+  /// Tarif doğru ama sonuç keşif sayısı kilidinde bekliyorsa gereken keşif
+  /// sayısı; değilse null. Oyuncuya "henüz erken" demek için.
+  int? lockedUntil(String a, String b) {
+    final res = book.combine(a, b);
+    if (res == null || has(res)) return null;
+    final min = book.items[res]!.craftMinFound;
+    return min != null && found.length < min ? min : null;
+  }
+
   /// Keşif sayısı eşiğe ulaştığı için (ör. Zaman) açılması gereken öğeler.
   List<Item> get dueAutoUnlocks => book.autoUnlocks
       .where((i) => !has(i.id) && found.length >= i.autoUnlockAt!)

@@ -40,6 +40,7 @@ const it = <String, String>{
   'hintLeft': 'Suggerimenti rimasti: {n}',
   'hintOut': 'Hai finito i suggerimenti.',
   'hintNext': 'Prossimo suggerimento: {n}/10 scoperte',
+  'tooEarly': 'È ancora presto: questa trasformazione richiede {n} scoperte',
   'hintAd': 'Guarda un annuncio per un suggerimento',
   'hintAdWait': 'Caricamento annuncio…',
   'gShop': 'Negozio',

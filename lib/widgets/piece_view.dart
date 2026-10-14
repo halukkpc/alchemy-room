@@ -114,25 +114,36 @@ class _PieceViewState extends State<PieceView>
           child: AnimatedOpacity(
             opacity: d.gone ? 0 : 1,
             duration: dur,
+            // Ad, parçanın kutusundan taşabilir: biraz daha geniş yazılır ve
+            // gerekirse alta ikinci satıra iner. Dokunma alanı kutu kadar kalır.
             child: SizedBox(
               width: s,
               height: s,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
                 children: [
-                  Medallion(
-                    emoji: widget.emoji,
-                    icon: widget.icon,
-                    diameter: s * .72,
-                    glow: glow,
-                    removing: widget.removing,
-                    lifted: widget.dragging,
+                  Positioned(
+                    top: s * .05,
+                    child: Medallion(
+                      emoji: widget.emoji,
+                      icon: widget.icon,
+                      diameter: s * .72,
+                      glow: glow,
+                      removing: widget.removing,
+                      lifted: widget.dragging,
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  MedallionLabel(
-                    widget.label,
-                    lang: widget.lang,
-                    fontSize: s * .14,
+                  Positioned(
+                    top: s * .77 + 2,
+                    left: -s * .2,
+                    width: s * 1.4,
+                    child: MedallionLabel(
+                      widget.label,
+                      lang: widget.lang,
+                      fontSize: s * .14,
+                      maxLines: 2,
+                    ),
                   ),
                 ],
               ),

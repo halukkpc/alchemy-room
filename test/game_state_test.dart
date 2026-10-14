@@ -57,6 +57,19 @@ void main() {
       expect((await reload()).has('time'), isTrue);
     });
 
+    test('Kararma tarifi 50 keşiften önce sonuç vermez', () async {
+      final game = await newGame(found: ['coal', 'crucible']);
+      expect(book.combine('coal', 'crucible'), 'nigredo');
+      expect(game.combine('coal', 'crucible'), isNull);
+      // Kilitsiz tarifler etkilenmez.
+      expect(game.combine('fire', 'water'), book.combine('fire', 'water'));
+      for (final i in book.itemList) {
+        if (game.found.length >= 50) break;
+        if (i.autoUnlockAt == null && !i.goal) game.discover(i.id);
+      }
+      expect(game.combine('coal', 'crucible'), 'nigredo');
+    });
+
     test('kutlamalar sırayla verilir, sıfırlamada silinir', () async {
       final game = await newGame();
       final steam = book.items['steam']!, time = book.items['time']!;

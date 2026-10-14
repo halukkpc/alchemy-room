@@ -45,14 +45,20 @@ class InventoryDrawer extends StatefulWidget {
   final void Function(String id, {required bool cancelled}) onDragEnd;
 
   static const minRows = 2;
-  static const _tile = 80.0, _gap = 8.0;
+  static const _gap = 8.0;
+
+  /// Kutu yüksekliği: madalyon (3 + 54 + 4 px) ve ad için 19 px. Ad payı
+  /// yazıyla büyür; büyük yazıda iki satırlık ad "…" ile kesilmeden sığar.
+  static double tileHeight(TextScaler scaler) => 61 + scaler.scale(19);
 
   /// Tutamaç, arama ve süzgeç satırlarının ve iç boşlukların toplam yüksekliği.
   static const _chrome = 200.0;
 
   /// [height] piksel yüksekliğe sığan satır sayısı; en az [minRows].
-  static int rowsThatFit(double height) =>
-      math.max(minRows, ((height - _chrome + _gap) / (_tile + _gap)).floor());
+  static int rowsThatFit(double height, TextScaler scaler) => math.max(
+    minRows,
+    ((height - _chrome + _gap) / (tileHeight(scaler) + _gap)).floor(),
+  );
 
   @override
   State<InventoryDrawer> createState() => _InventoryDrawerState();
@@ -101,7 +107,8 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
 
   @override
   Widget build(BuildContext context) {
-    const tile = InventoryDrawer._tile, gap = InventoryDrawer._gap;
+    final tile = InventoryDrawer.tileHeight(MediaQuery.textScalerOf(context));
+    const gap = InventoryDrawer._gap;
     // Klavye açıkken (arama) tek satır: çekmece başlığın üstüne taşmasın.
     final rows = MediaQuery.viewInsetsOf(context).bottom > 0
         ? 1
@@ -192,7 +199,9 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
     },
     onVerticalDragUpdate: (d) {
       _handleDy += d.delta.dy;
-      const step = InventoryDrawer._tile + InventoryDrawer._gap;
+      final step =
+          InventoryDrawer.tileHeight(MediaQuery.textScalerOf(context)) +
+          InventoryDrawer._gap;
       _setRows(_rowsAtDragStart + (-_handleDy / step).round());
     },
     child: SizedBox(
@@ -250,9 +259,10 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
       onVerticalDragUpdate: (d) => widget.onDragUpdate(it.id, d.globalPosition),
       onVerticalDragEnd: (_) => widget.onDragEnd(it.id, cancelled: false),
       onVerticalDragCancel: () => widget.onDragEnd(it.id, cancelled: true),
+      // Üstten hizalı: iki satırlı ad madalyonu yukarı itmesin, satır düz kalsın.
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          const SizedBox(height: 3),
           Stack(
             clipBehavior: Clip.none,
             children: [
@@ -274,11 +284,14 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
             ],
           ),
           const SizedBox(height: 4),
-          MedallionLabel(
-            game.label(it),
-            lang: game.lang,
-            fontSize: 10.5,
-            color: AppColors.ink2,
+          Flexible(
+            child: MedallionLabel(
+              game.label(it),
+              lang: game.lang,
+              fontSize: 10.5,
+              color: AppColors.ink2,
+              maxLines: 2,
+            ),
           ),
         ],
       ),

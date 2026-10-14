@@ -265,11 +265,12 @@ class _Tile extends StatelessWidget {
         child: Text(
           game.label(item),
           textAlign: TextAlign.center,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: AppColors.ink2,
             fontSize: 12,
+            height: 1.15,
             fontWeight: FontWeight.w600,
           ),
         ),

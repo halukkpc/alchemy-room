@@ -243,6 +243,29 @@ void main() {
     expect(find.byKey(const ValueKey('hint-nudge')), findsNothing);
   });
 
+  testWidgets('kilitli tarif "henüz erken" der, boş deneme sayılmaz', (
+    tester,
+  ) async {
+    final game = await newGame(found: ['coal', 'crucible']);
+    await openCraft(tester, game);
+    await dragOut(tester, 'coal', const Offset(0, -350));
+    await dragOut(tester, 'crucible', const Offset(0, -350));
+
+    final a = tester.getCenter(piece('coal'));
+    final b = tester.getCenter(piece('crucible'));
+    await tester.dragFrom(b, a - b);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(game.has('nigredo'), isFalse);
+    expect(game.misses, 0);
+    expect(find.byType(PieceView), findsNWidgets(2));
+    expect(
+      find.text('Henüz erken: bu dönüşüm 50 keşiften sonra mümkün'),
+      findsOneWidget,
+    );
+    await tester.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('parça başarısız birleştirmede sallanır', (tester) async {
     final data = PieceData(uid: 0, id: 'fire', pos: Offset.zero);
     Widget view() => MaterialApp(

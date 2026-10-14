@@ -1847,7 +1847,7 @@
     },
     {
       "id": "fertilizer",
-      "name": "Fertilizer",
+      "name": "Fertiliser",
       "name_tr": "Gübre",
       "name_de": "Dünger",
       "name_es": "Abono",
@@ -2156,6 +2156,23 @@
       "phase": "E3"
     },
     {
+      "id": "sulfur",
+      "name": "Sulphur",
+      "name_tr": "Kükürt",
+      "name_de": "Schwefel",
+      "name_es": "Azufre",
+      "name_ru": "Сера",
+      "name_it": "Zolfo",
+      "name_el": "Θείο",
+      "name_fr": "Soufre",
+      "name_pt": "Enxofre",
+      "name_ja": "硫黄",
+      "sort_ja": "いおう",
+      "emoji": "🟡🌋",
+      "category": "rocks_minerals",
+      "phase": "E3"
+    },
+    {
       "id": "ash",
       "name": "Ash",
       "name_tr": "Kül",
@@ -2278,7 +2295,7 @@
     },
     {
       "id": "plow",
-      "name": "Plow",
+      "name": "Plough",
       "name_tr": "Saban",
       "name_de": "Pflug",
       "name_es": "Arado",
@@ -2986,7 +3003,7 @@
     },
     {
       "id": "yogurt",
-      "name": "Yogurt",
+      "name": "Yoghurt",
       "name_tr": "Yoğurt",
       "name_de": "Joghurt",
       "name_es": "Yogur",
@@ -3243,7 +3260,7 @@
     },
     {
       "id": "harbor",
-      "name": "Harbor",
+      "name": "Harbour",
       "name_tr": "Liman",
       "name_de": "Hafen",
       "name_es": "Puerto",
@@ -3484,7 +3501,7 @@
     },
     {
       "id": "flute",
-      "name": "Flute",
+      "name": "Ney",
       "name_tr": "Ney",
       "name_de": "Ney-Flöte",
       "name_es": "Ney",
@@ -3586,7 +3603,7 @@
     },
     {
       "id": "theater",
-      "name": "Theater",
+      "name": "Theatre",
       "name_tr": "Tiyatro",
       "name_de": "Theater",
       "name_es": "Teatro",
@@ -3718,7 +3735,7 @@
       "name_pt": "Marinheiro",
       "name_ja": "船乗り",
       "sort_ja": "ふなのり",
-      "emoji": "🧑‍✈️",
+      "emoji": "🧑⚓",
       "category": "professions_skills",
       "phase": "E3"
     },
@@ -4015,7 +4032,7 @@
     },
     {
       "id": "armor",
-      "name": "Armor",
+      "name": "Armour",
       "name_tr": "Zırh",
       "name_de": "Rüstung",
       "name_es": "Armadura",
@@ -4684,7 +4701,7 @@
     },
     {
       "id": "cell_phone",
-      "name": "Cell Phone",
+      "name": "Mobile Phone",
       "name_tr": "Cep Telefonu",
       "name_de": "Handy",
       "name_es": "Móvil",
@@ -5105,7 +5122,7 @@
       "name_pt": "Piloto",
       "name_ja": "パイロット",
       "sort_ja": "ぱいろっと",
-      "emoji": "🛩️",
+      "emoji": "🧑‍✈️",
       "category": "professions_skills",
       "phase": "E3"
     },
@@ -5258,7 +5275,7 @@
       "name_pt": "Döner",
       "name_ja": "ドネルケバブ",
       "sort_ja": "どねるけばぶ",
-      "emoji": "🌯",
+      "emoji": "🥙",
       "category": "food_gastronomy",
       "phase": "E3"
     },
@@ -5602,7 +5619,7 @@
       "name_pt": "Maldição",
       "name_ja": "呪い",
       "sort_ja": "のろい",
-      "emoji": "🧿",
+      "emoji": "🐈‍⬛",
       "category": "supernatural_magic",
       "phase": "E4"
     },
@@ -6322,7 +6339,7 @@
       "name_pt": "Dia",
       "name_ja": "昼",
       "sort_ja": "ひる",
-      "emoji": "🌅",
+      "emoji": "🌞",
       "category": "cosmos_space",
       "phase": "E4"
     },
@@ -6620,6 +6637,7 @@
       "icon": "assets/items/nigredo.png",
       "category": "magnum_opus",
       "phase": "E4",
+      "craft_min_found": 50,
       "auto_unlock_at": 75
     },
     {
@@ -7547,11 +7565,6 @@
       "a": "dinosaur",
       "b": "time",
       "result": "bird"
-    },
-    {
-      "a": "earth",
-      "b": "lizard",
-      "result": "beast"
     },
     {
       "a": "forest",
@@ -9114,8 +9127,8 @@
       "result": "clothing"
     },
     {
-      "a": "fire",
-      "b": "hammer",
+      "a": "human",
+      "b": "oven",
       "result": "blacksmith"
     },
     {
@@ -9137,11 +9150,6 @@
       "a": "honey",
       "b": "life",
       "result": "bee"
-    },
-    {
-      "a": "hammer",
-      "b": "oven",
-      "result": "blacksmith"
     },
     {
       "a": "hunter",
@@ -10565,12 +10573,12 @@
     },
     {
       "a": "coal",
-      "b": "salt",
+      "b": "sulfur",
       "result": "gunpowder"
     },
     {
       "a": "ash",
-      "b": "salt",
+      "b": "sulfur",
       "result": "gunpowder"
     },
     {
@@ -10609,8 +10617,8 @@
       "result": "virus"
     },
     {
-      "a": "amoeba",
-      "b": "bacteria",
+      "a": "disease",
+      "b": "life",
       "result": "virus"
     },
     {
@@ -11532,7 +11540,7 @@
       "a": "philosophy",
       "b": "stone",
       "result": "atom",
-      "note_tr": "Felsefe Taşı'nı mı bekliyordun? Önce Demokritos'u dinle: Bir taşı bölmeye devam edersen sonunda bölünemeyen bir parçaya ulaşırsın. O buna \"atomos\", yani bölünemez dedi. Felsefe Taşı ise Büyük Eser'in sonunda seni bekliyor.",
+      "note_tr": "Felsefe Taşı’nı mı bekliyordun? Önce Demokritos’u dinle: Bir taşı bölmeye devam edersen sonunda bölünemeyen bir parçaya ulaşırsın. O buna ‘atomos’, yani bölünemez dedi. Felsefe Taşı ise Büyük Eser’in sonunda seni bekliyor.",
       "note": "Expecting the Philosopher's Stone? First, hear Democritus: keep splitting a stone and you reach a piece that cannot be split. He called it \"atomos\", the indivisible. The Philosopher's Stone still awaits you at the end of the Great Work."
     },
     {
@@ -12586,11 +12594,6 @@
       "result": "philosopher_stone"
     },
     {
-      "a": "rubedo",
-      "b": "stone",
-      "result": "philosopher_stone"
-    },
-    {
       "a": "philosophy",
       "b": "rubedo",
       "result": "philosopher_stone"
@@ -13037,7 +13040,7 @@
     },
     {
       "a": "bacteria",
-      "b": "microscope",
+      "b": "disease",
       "result": "virus"
     },
     {
@@ -13806,8 +13809,8 @@
       "result": "robot"
     },
     {
-      "a": "hammer",
-      "b": "metal",
+      "a": "human",
+      "b": "steel",
       "result": "blacksmith"
     },
     {
@@ -14603,12 +14606,6 @@
       "a": "gold",
       "b": "philosophy",
       "result": "alchemist",
-      "src": "la2"
-    },
-    {
-      "a": "dust",
-      "b": "fire",
-      "result": "gunpowder",
       "src": "la2"
     },
     {
@@ -15499,6 +15496,56 @@
       "a": "wand",
       "b": "wizard",
       "result": "spell"
+    },
+    {
+      "a": "human",
+      "b": "virus",
+      "result": "disease"
+    },
+    {
+      "a": "doctor",
+      "b": "disease",
+      "result": "medicine"
+    },
+    {
+      "a": "alembic",
+      "b": "human",
+      "result": "alchemist"
+    },
+    {
+      "a": "fire",
+      "b": "ice",
+      "result": "steam"
+    },
+    {
+      "a": "fish",
+      "b": "sea",
+      "result": "shark"
+    },
+    {
+      "a": "egg",
+      "b": "sun",
+      "result": "chicken"
+    },
+    {
+      "a": "crucible",
+      "b": "eclipse",
+      "result": "nigredo"
+    },
+    {
+      "a": "steam",
+      "b": "volcano",
+      "result": "sulfur"
+    },
+    {
+      "a": "ore",
+      "b": "volcano",
+      "result": "sulfur"
+    },
+    {
+      "a": "quicksilver",
+      "b": "sulfur",
+      "result": "gold"
     }
   ]
 }
