@@ -84,6 +84,10 @@ class WorkbenchState extends State<Workbench> {
 
   final _timers = <Timer>[];
 
+  /// Kaç kez temizlendi. Birleşmenin sonucu biraz gecikerek konur; arada
+  /// temizlenen tezgâha gelmesin.
+  int _clears = 0;
+
   @override
   void initState() {
     super.initState();
@@ -133,11 +137,13 @@ class WorkbenchState extends State<Workbench> {
   double get _width => _box.size.width;
   Offset get _middle => Offset(_width / 2, (widget.top + widget.bottom) / 2);
 
-  Offset _clamp(Offset p) {
+  /// [width] verilmezse alanın şimdiki genişliği.
+  Offset _clamp(Offset p, [double? width]) {
     final h = game.pieceSize / 2 + 6;
     final top = widget.top + h;
+    final w = width ?? _width;
     return Offset(
-      p.dx.clamp(h, math.max(h, _width - h)),
+      p.dx.clamp(h, math.max(h, w - h)),
       p.dy.clamp(top, math.max(top, widget.bottom - h - 4)),
     );
   }
@@ -197,6 +203,7 @@ class WorkbenchState extends State<Workbench> {
   void clear() {
     game.sfx(Sfx.delete);
     game.buzz(Haptic.soft);
+    _clears++;
     for (final p in List.of(_pieces)) {
       _remove(p);
     }
@@ -354,8 +361,10 @@ class WorkbenchState extends State<Workbench> {
       game.recordMiss();
     }
     game.buzz(Haptic.soft);
+    final clears = _clears;
     _later(const Duration(milliseconds: 120), () {
-      _spawn(res, _clamp(mid), fresh: isNew);
+      // Keşif kaydedildi; kutlama yine gelir, yalnızca parça konmaz.
+      if (clears == _clears) _spawn(res, _clamp(mid), fresh: isNew);
       if (isNew) {
         showCelebrations(context, game);
       } else {
@@ -402,14 +411,29 @@ class WorkbenchState extends State<Workbench> {
 
   // ---------------- arayüz ----------------
 
+  /// Parçaların en son sığdırıldığı genişlik.
+  double? _fitWidth;
+
   @override
-  Widget build(BuildContext context) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      _intro(),
-      for (final p in List.of(_pieces)) _pieceWidget(p),
-      _noticeBox(),
-    ],
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // Ekran daralınca (döndürme, katlanabilir, bölünmüş ekran) sağda kalan
+      // parçalar içeri alınır. Yeni genişlik yalnızca burada bilinir.
+      if (_fitWidth != box.maxWidth) {
+        _fitWidth = box.maxWidth;
+        for (final p in _pieces) {
+          if (!identical(p, _dragging)) p.pos = _clamp(p.pos, box.maxWidth);
+        }
+      }
+      return Stack(
+        clipBehavior: Clip.none,
+        children: [
+          _intro(),
+          for (final p in List.of(_pieces)) _pieceWidget(p),
+          _noticeBox(),
+        ],
+      );
+    },
   );
 
   /// "Henüz erken" gibi kısa notlar: çalışma alanının tepesinde, dokunmayı

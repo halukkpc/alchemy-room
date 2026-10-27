@@ -54,11 +54,20 @@ class InventoryDrawer extends StatefulWidget {
   /// Tutamaç, arama ve süzgeç satırlarının ve iç boşlukların toplam yüksekliği.
   static const _chrome = 200.0;
 
-  /// [height] piksel yüksekliğe sığan satır sayısı; en az [minRows].
-  static int rowsThatFit(double height, TextScaler scaler) => math.max(
-    minRows,
-    ((height - _chrome + _gap) / (tileHeight(scaler) + _gap)).floor(),
-  );
+  /// [height] piksel yüksekliğe sığan satır sayısı; en az [minRows]. [room]
+  /// tezgâha bir parça sığdıktan sonra çekmeceye kalan yer: [minRows] satır
+  /// ona da sığmıyorsa (bölünmüş ekran gibi çok kısa ekranda) tek satır.
+  static int rowsThatFit(double height, TextScaler scaler, {double? room}) {
+    final tile = tileHeight(scaler);
+    final fewest =
+        room != null && room < _chrome + minRows * tile + (minRows - 1) * _gap
+        ? 1
+        : minRows;
+    return math.max(
+      fewest,
+      ((height - _chrome + _gap) / (tile + _gap)).floor(),
+    );
+  }
 
   @override
   State<InventoryDrawer> createState() => _InventoryDrawerState();
@@ -74,7 +83,11 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
   Set<int> _layers = {}; // boşsa hepsi
 
   void _setRows(int r) {
-    final rows = r.clamp(InventoryDrawer.minRows, widget.maxRows);
+    // Çok kısa ekranda en çok satır [InventoryDrawer.minRows]'dan az olabilir.
+    final rows = r.clamp(
+      math.min<int>(InventoryDrawer.minRows, widget.maxRows),
+      widget.maxRows,
+    );
     if (rows == _rows) return;
     game.buzz(Haptic.tick);
     setState(() => _rows = rows);

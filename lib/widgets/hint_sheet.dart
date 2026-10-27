@@ -130,43 +130,46 @@ class _Frame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SafeArea(
-    child: Container(
-      margin: const EdgeInsets.all(12),
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xFF2A1A5E), Color(0xFF160D38)],
+    // Kısa ekranda (bölünmüş ekran) pencere sığmazsa kaydırılır.
+    child: SingleChildScrollView(
+      child: Container(
+        margin: const EdgeInsets.all(12),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF2A1A5E), Color(0xFF160D38)],
+          ),
+          border: Border.all(color: AppColors.cardBorder),
         ),
-        border: Border.all(color: AppColors.cardBorder),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(9),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(9),
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text('💡', style: emojiStyle(40)),
-          const SizedBox(height: 4),
-          Text(
-            game.t('hintTitle'),
-            style: serif.copyWith(
-              fontSize: 22,
-              color: AppColors.gold2,
-              letterSpacing: 1,
+            const SizedBox(height: 16),
+            Text('💡', style: emojiStyle(40)),
+            const SizedBox(height: 4),
+            Text(
+              game.t('hintTitle'),
+              style: serif.copyWith(
+                fontSize: 22,
+                color: AppColors.gold2,
+                letterSpacing: 1,
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          ...children,
-        ],
+            const SizedBox(height: 14),
+            ...children,
+          ],
+        ),
       ),
     ),
   );

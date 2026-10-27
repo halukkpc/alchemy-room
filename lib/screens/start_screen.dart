@@ -29,13 +29,32 @@ class StartScreen extends StatelessWidget {
           SafeArea(
             child: ListenableBuilder(
               listenable: game,
-              builder: (context, _) => _content(context),
+              builder: (context, _) => LayoutBuilder(
+                builder: (context, box) => _fit(box, _content(context)),
+              ),
             ),
           ),
         ],
       ),
     ),
   );
+
+  /// Ekranın sığdığı en kısa boy (320×568 telefonda büyük yazıyla denendi).
+  static const _minHeight = 568.0;
+
+  /// Daha kısa alanda (bölünmüş ekran) ekran bu boyda kurulur ve orantılı
+  /// küçültülür; düğmeler kesilmez. Normal telefonlarda hiçbir şey değişmez.
+  Widget _fit(BoxConstraints box, Widget content) {
+    if (box.maxHeight >= _minHeight) return content;
+    final scale = box.maxHeight / _minHeight;
+    return FittedBox(
+      child: SizedBox(
+        width: box.maxWidth / scale,
+        height: _minHeight,
+        child: content,
+      ),
+    );
+  }
 
   Widget _content(BuildContext context) {
     final n = game.found.length, total = game.book.total;

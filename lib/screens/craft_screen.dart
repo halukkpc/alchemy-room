@@ -148,6 +148,11 @@ class _CraftScreenState extends State<CraftScreen> {
     maxRows: InventoryDrawer.rowsThatFit(
       _areaHeight - _workTop - _minWorkHeight,
       MediaQuery.textScalerOf(context),
+      // Tezgâha en az bir parça sığmalı (üst/alt payıyla); ölçülmeden önce
+      // sınır yok.
+      room: _areaHeight > 0
+          ? _areaHeight - _workTop - game.pieceSize - 16
+          : null,
     ),
     zone: _zone,
     onTap: (id) => _benchState?.spawnCenter(id),

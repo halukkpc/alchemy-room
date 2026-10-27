@@ -513,9 +513,11 @@ class GameState extends ChangeNotifier {
             if (id is String && has(id)) id,
         };
         // Bu alandan önceki kayıtlar: bulunanlar zaten görülmüş sayılır.
+        // Bulunandan fazlası gösterilmiş olamaz; yoksa sonraki evrelerin
+        // açılışı oynatılmaz.
         opusShown = (_pick<int>(d['opusShown']) ?? opusLevel).clamp(
           0,
-          book.opus.length,
+          opusLevel,
         );
         final h = _pick<Map>(d['hints']) ?? const {};
         hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(0, 9999);

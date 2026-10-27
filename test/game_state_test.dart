@@ -235,7 +235,10 @@ void main() {
             }),
           },
         );
-        expect(game.opusShown, book.opus.length);
+        // Gösterilen evre, bulunan evreden (burada hiç) fazla olamaz;
+        // 5'e kırpılsaydı sonraki evrelerin açılışı hiç oynatılmazdı.
+        expect(game.opusShown, game.opusLevel);
+        expect(game.opusShown, 0);
         expect(game.hintCharges, 0);
         expect(game.hintProgress, GameState.hintEvery - 1);
         expect(game.adsSinceOffer, 0);
