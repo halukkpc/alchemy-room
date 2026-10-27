@@ -11,6 +11,9 @@
 | B7 | 3 | Disk doluyken yazma `false` döner, okunmuyor; oyuncu bilmeden ilerleme kaybedebilir | Düşük | save_attack "disk dolu" (geçiyor; davranış raporlandı) |
 | B8 | 3 | Kayıtta sürüm alanı yok: yeni biçimli kaydı eski sürüm (geri dönüş, yedekten geri yükleme) yeni oyun sanıp ezer | Orta | save_attack "sürüm" (raporlandı) |
 | B9 | 3 | Elle düzenlenen kayıt denetlenmiyor: bütün öğeler / reklamsız açılabiliyor | Düşük (öğeler: kullanıcı kararıyla serbest) | save_attack "elle düzenlenmiş" |
+| B10 | 4 | 280 dp genişlikte (Galaxy Z Fold 1 kapak ekranı) Sarartma ve Taş kutlamasında beş evre sırası 18 px taşıyor (her dil); ×1.3 yazıda ayarlar 12 px, tarif satırı 1.6 px, ru ana ekran düğmesi 20 px | Orta | ui_stress "Galaxy Z Fold kapak" |
+| B11 | 4 | 240×320 dp (Android'in en küçük desteklediği 320 dp'nin altı): ayarlar, madde sayfası, tezgâh başlığı, kutlama, evre sırası, reklamsız önerisi taşıyor | Düşük | ui_stress "çok küçük telefon", "240×320 ×1.3" |
+| B12 | 4 | Birleşmenin sonucu, 120 ms içinde aynı yere bırakılmış parçanın 27 px yakınında beliriyor (üst üste biniyor); `_spawn(res, _clamp(mid))` boş yer aramıyor | Düşük | ui_stress "sonuç belirmeden" (raporlandı) |
 | D1 | 1 | 32 öğe hiçbir tarife girmiyor (çıkmaz) | Düşük (tasarım) | graph_test |
 | D2 | 1 | Taş'tan sonra açılan içerik yok | Düşük (tasarım) | graph_test |
 | D3 | 1 | Zamanla açılan evreler (Kararma…) hiç ipucu olarak önerilmiyor | Düşük (tasarım) | graph_test |
@@ -45,3 +48,17 @@
 - Öğeler: elle açılan öğeler kabul edilir (kullanıcı kararı, 2026-10-27: engellenmeyecek).
 - Reklamsız: `simya.adFree` ya da kayıttaki `adFree` elle `true` yapılınca reklamlar kalkar; mağaza sorulmaz. `store.start` yalnızca hak verir, geri almaz.
 - Önerilen çözüm: açılışta mağazadan satın alma geçmişi sorgulansın (Android `queryPurchases` / iOS `restorePurchases` sessiz); mağaza yanıt verir ve `remove_ads` sahipliği yoksa yerel `adFree` kaldırılsın. Mağazaya ulaşılamazsa (çevrimdışı) yerel değer korunsun ki gerçek alıcı reklam görmesin. Zorluk: orta (iOS'ta sessiz geri yükleme oturum açma istemi çıkarabilir; StoreKit 2 `Transaction.currentEntitlements` tercih edilmeli).
+
+## B10 ayrıntı
+- Tekrar: `flutter test test/qa/ui_stress_test.dart --plain-name "Galaxy Z Fold"`. Taşan yerler: `lib/widgets/opus.dart:47` (evre sırası, 18 px), `lib/screens/settings_screen.dart:296` (12 px, ×1.3), `lib/screens/discovery_screen.dart:354` (1.6 px, ×1.3), `lib/screens/start_screen.dart:542` (ru, 20 px, ×1.3).
+- Öneri: evre sırasını `FittedBox`/`Wrap` ile ya da durak çapını genişliğe göre küçülterek sığdır; ayar satırında başlığı `Flexible` yap. Zorluk: kolay.
+
+## Aşama 4'te sorunsuz çıkanlar
+- İki parmak aynı karede aynı hedefe: yalnızca ilk parmak birleştirir.
+- Kutlama açılırken süren sürükleme alttaki tezgâhta birleştirme yapmaz.
+- Birleşmenin ortasında / sürüklerken arka plana alma: keşif kaydedilir, kutlama bir kez gelir, sürükleme kilitli kalmaz.
+- Evre açan birleştirme (75. keşifte Kararma) + 40 kez geri tuşu: iki kutlama da açılıp kapanır, kuyruk boşalır.
+- 120 ms dolmadan tezgâhtan çıkış: kutlama ana ekranda bir kez.
+- 260 parça: çökme yok, parçalar ekranda, temizleme çalışır.
+- 320×568 ×1.3, 10 dil: evre unvanları ve en uzun 5 ad kesilmiyor, taşmıyor. 1600×1000 / 1000×1600 tablet: taşma yok (oyun 480 genişliğe sıkışıyor).
+- Goldenlar: test/qa/goldens/ (tr 375×812, de 320×568; 9'ar ekran). Renkli emoji test motorunda çizilmiyor.
