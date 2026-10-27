@@ -14,6 +14,10 @@
 | B10 | 4 | 280 dp genişlikte (Galaxy Z Fold 1 kapak ekranı) Sarartma ve Taş kutlamasında beş evre sırası 18 px taşıyor (her dil); ×1.3 yazıda ayarlar 12 px, tarif satırı 1.6 px, ru ana ekran düğmesi 20 px | Orta | ui_stress "Galaxy Z Fold kapak" |
 | B11 | 4 | 240×320 dp (Android'in en küçük desteklediği 320 dp'nin altı): ayarlar, madde sayfası, tezgâh başlığı, kutlama, evre sırası, reklamsız önerisi taşıyor | Düşük | ui_stress "çok küçük telefon", "240×320 ×1.3" |
 | B12 | 4 | Birleşmenin sonucu, 120 ms içinde aynı yere bırakılmış parçanın 27 px yakınında beliriyor (üst üste biniyor); `_spawn(res, _clamp(mid))` boş yer aramıyor | Düşük | ui_stress "sonuç belirmeden" (raporlandı) |
+| B13 | 5 | Uzun oturumda bellek büyüyor (test ortamı): ansiklopediyi aç/kapat ≈4 MB, tezgâh ≈2 MB; 1 saatlik karışık oturum 284→1043 MB. Ağaç sabit, görüntü önbelleği sınırlı, leak_tracker temiz | Orta (cihazda doğrulanmadı) | session_test + qa/asama5_oturum.md |
+| B14 | 5 | Sürüklerken tezgâh her karede bütün parçaları yeniden kuruyor: parça başına ≈17 widget; 100 parçada kare başına 1707 kurulum | Düşük–Orta | perf_test "parça sayısıyla" |
+| B15 | 5 | Emoji önbelleğinden çıkan `ui.Image` dispose edilmiyor; yerel bellek GC'ye bırakılıyor | Düşük | kod denetimi (emoji_text.dart:62) |
+| B16 | 5 | 990 KB'lık ansiklopedi ilk kareden önce okunup ayrıştırılıyor (açılışı uzatır) | Düşük | perf_test "açılışın parçaları" |
 | D1 | 1 | 32 öğe hiçbir tarife girmiyor (çıkmaz) | Düşük (tasarım) | graph_test |
 | D2 | 1 | Taş'tan sonra açılan içerik yok | Düşük (tasarım) | graph_test |
 | D3 | 1 | Zamanla açılan evreler (Kararma…) hiç ipucu olarak önerilmiyor | Düşük (tasarım) | graph_test |
@@ -62,3 +66,24 @@
 - 260 parça: çökme yok, parçalar ekranda, temizleme çalışır.
 - 320×568 ×1.3, 10 dil: evre unvanları ve en uzun 5 ad kesilmiyor, taşmıyor. 1600×1000 / 1000×1600 tablet: taşma yok (oyun 480 genişliğe sıkışıyor).
 - Goldenlar: test/qa/goldens/ (tr 375×812, de 320×568; 9'ar ekran). Renkli emoji test motorunda çizilmiyor.
+
+## B13 ayrıntı (deneyler, test ortamı, 300 kez aç/kapat)
+| Sayfa | RSS başı → sonu |
+|---|---|
+| Ansiklopedi | 188 → 1383 MB |
+| Tezgâh | 190 → 810 MB |
+| Ayarlar | 189 → 254 MB |
+| 383 EmojiText / ItemGlyph / Medallion / gölgeli daire listesi | ≈188 → 240 MB |
+| Tek `TextField` | 188 → 323 MB |
+| Düz metin listesi (kontrol) | 188 → 242 MB |
+| Hiç hamle yok, 1 saat kare çizimi | 217 → 222 MB |
+- Emoji, madalyon ve gölge tek başına büyütmüyor. Ansiklopedi ve tezgâhın ortak yanı arama kutusu (`TextField`); sade bir TextField da test motorunda büyüyor. Yani kısmen test ortamı kaynaklı olabilir, ama ansiklopedideki 4 MB'ın tamamını açıklamıyor.
+- Öneri: profil modunda cihazda DevTools Memory ile ansiklopediyi 50 kez aç/kapat, Dart yığını + yerel bellek izlenmeli. Doğrulanırsa kaynağı ikiye bölerek bul (liste, arama kutusu, madde sayfası).
+
+## B14 ayrıntı
+- Öneri: sürüklenen parçayı ayrı bir katmanda (kendi `ValueNotifier`'ıyla) çiz; duran parçaların widget'larını önbelleğe al ya da her parçayı `RepaintBoundary` ile sar. Önce cihazda 100 parçayla kare süresini ölç; 16 ms altındaysa gerek yok.
+
+## Kod denetimi: dispose / dinleyici
+- Bütün AnimationController'lar (craft, discovery ×3, orrery ×2, piece) ve CurvedAnimation'lar dispose ediliyor; ValueNotifier `_zone` dispose; AppLifecycleListener dispose; tezgâh Timer'ları dispose'da iptal, `_later` mounted denetliyor.
+- Uygulama ömrü boyunca yaşayanlar (sorun değil): AdMobAds/Store ValueNotifier'ları, `Store._sub` (dispose hiç çağrılmıyor ama tek örnek), reklam yeniden deneme Timer'ları (üstel geri çekilme, üst sınırlı).
+- leak_tracker (bütün ekran turu + 40 birleştirme, animasyonlar açık): sızıntı yok.
