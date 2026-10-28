@@ -383,15 +383,19 @@ class _EntryScreenState extends State<EntryScreen> {
             if (i > 0) Divider(height: 1, color: AppColors.cardBorder),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  tile(a),
-                  const Text('+', style: op),
-                  tile(b),
-                  const Text('→', style: op),
-                  tile(r),
-                ],
+              // Çok dar ekranda tarif satırı orantılı küçülür.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    tile(a),
+                    const Text('+', style: op),
+                    tile(b),
+                    const Text('→', style: op),
+                    tile(r),
+                  ],
+                ),
               ),
             ),
           ],

@@ -219,31 +219,40 @@ class _CraftScreenState extends State<CraftScreen> {
           Expanded(
             child: Column(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
-                  children: [
-                    // Dar ekranda yer sayaca kalsın, etiket kısalır.
-                    Flexible(
-                      child: Text(
-                        game.t('found'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.ink2,
-                          fontSize: 12,
+                LayoutBuilder(
+                  builder: (context, box) => Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      // Dar ekranda yer sayaca kalsın, etiket kısalır.
+                      Flexible(
+                        child: Text(
+                          game.t('found'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.ink2,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
-                    ),
-                    Text(
-                      '$n / $total',
-                      style: serif.copyWith(
-                        color: AppColors.gold2,
-                        fontSize: 15,
+                      // Sayaç bile sığmıyorsa (çok dar ekran) küçülür.
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: box.maxWidth),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            '$n / $total',
+                            style: serif.copyWith(
+                              color: AppColors.gold2,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 5),
                 GoldBar(value: n / total),

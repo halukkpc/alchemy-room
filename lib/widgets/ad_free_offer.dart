@@ -17,6 +17,9 @@ Future<void> showAdFreeOffer(BuildContext context, GameState game) =>
           final busy = game.store.busy.value;
           return AlertDialog(
             key: const ValueKey('ad-free-offer'),
+            // Kısa ekranda (bölünmüş ekran, büyük yazı) metin kaydırılır,
+            // düğmeler ekranın altına taşmaz.
+            scrollable: true,
             icon: Text('✨', style: emojiStyle(44)),
             title: Text(
               game.t('offerTitle'),
