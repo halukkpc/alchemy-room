@@ -55,6 +55,7 @@ const it = <String, String>{
   'privacy': 'Opzioni privacy',
   'dPrivacy': 'Modifica il consenso agli annunci',
   'policy': 'Informativa sulla privacy',
+  'saveFail': 'La memoria potrebbe essere piena: i progressi non possono essere salvati. Libera un po’ di spazio.',
   'saveLost':
       'Impossibile leggere il salvataggio: è iniziata una nuova partita.',
   'saveRecovered': 'Il salvataggio era danneggiato; sono state recuperate {n} delle tue scoperte.',

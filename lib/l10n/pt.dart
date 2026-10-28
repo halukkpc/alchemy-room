@@ -53,6 +53,7 @@ const pt = <String, String>{
   'privacy': 'Opções de privacidade',
   'dPrivacy': 'Alterar consentimento de anúncios',
   'policy': 'Política de privacidade',
+  'saveFail': 'O armazenamento pode estar cheio: seu progresso não pode ser salvo. Libere algum espaço.',
   'saveLost': 'Não foi possível ler seu progresso, então um novo jogo começou.',
   'saveRecovered': 'Seu progresso estava danificado; {n} das suas descobertas foram recuperadas.',
   'saveNewer': 'Este progresso vem de uma versão mais nova do jogo. Ele está seguro, mas esta versão não vai salvá-lo — atualize o jogo.',

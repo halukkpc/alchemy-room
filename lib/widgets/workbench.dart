@@ -91,6 +91,7 @@ class WorkbenchState extends State<Workbench> {
   @override
   void initState() {
     super.initState();
+    game.addListener(_onGame);
     // Önceki oturumda eşik geçilip açılış yarım kaldıysa şimdi açılır. İlk
     // kareden sonra: keşif dinleyicileri uyarır, build sırasında olamaz.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -113,8 +114,16 @@ class WorkbenchState extends State<Workbench> {
     }
   }
 
+  /// Oyun sırasında düşen kayıt notu (ör. depolama dolu) tezgâhın üstünde.
+  void _onGame() {
+    if (game.saveNotice != 'saveFail') return;
+    game.saveNotice = null;
+    _say(game.t('saveFail'));
+  }
+
   @override
   void dispose() {
+    game.removeListener(_onGame);
     for (final t in _timers) {
       t.cancel();
     }

@@ -600,6 +600,18 @@ class GameState extends ChangeNotifier {
     adFree = adFree || backedUp;
   }
 
+  /// Yazma sonucu. Başarısızsa (ör. depolama dolu) oyuncu oturumda bir kez
+  /// uyarılır; sonraki her kayıt yine bütün durumu yazar, yer açılınca hiçbir
+  /// şey kaybolmaz.
+  void _saved(bool ok) {
+    if (ok || _warnedSaveFail) return;
+    _warnedSaveFail = true;
+    saveNotice = 'saveFail';
+    notifyListeners();
+  }
+
+  bool _warnedSaveFail = false;
+
   /// Okunamayan kayıt: ilk kayıtta ezilmeden önce [_brokenKey]'e saklanır,
   /// yarım kalmış JSON'daki tam kimlikler kurtarılır ve oyuncuya not düşer.
   void _salvage(Object stored) {
@@ -629,29 +641,37 @@ class GameState extends ChangeNotifier {
 
   void _save() {
     if (_readOnly) return;
-    _prefs.setString(
-      _prefsKey,
-      jsonEncode({
-        'v': saveVersion,
-        'found': found,
-        'fresh': fresh.toList(),
-        'opusShown': opusShown,
-        'hints': {
-          'charges': hintCharges,
-          'progress': hintProgress,
-          'active': _activeHintKey,
-        },
-        'adFree': adFree,
-        'adsSinceOffer': adsSinceOffer,
-        'settings': {
-          'sound': sound,
-          'haptic': haptic.name,
-          'reduce': reduceMotion,
-          'lang': lang,
-          'size': size.key,
-          'sort': sort.name,
-        },
-      }),
-    );
+    _prefs
+        .setString(
+          _prefsKey,
+          jsonEncode({
+            'v': saveVersion,
+            'found': found,
+            'fresh': fresh.toList(),
+            'opusShown': opusShown,
+            'hints': {
+              'charges': hintCharges,
+              'progress': hintProgress,
+              'active': _activeHintKey,
+            },
+            'adFree': adFree,
+            'adsSinceOffer': adsSinceOffer,
+            'settings': {
+              'sound': sound,
+              'haptic': haptic.name,
+              'reduce': reduceMotion,
+              'lang': lang,
+              'size': size.key,
+              'sort': sort.name,
+            },
+          }),
+        )
+        .then(
+          _saved,
+          onError: (Object e) {
+            debugPrint('Kayıt yazılamadı: $e');
+            _saved(false);
+          },
+        );
   }
 }

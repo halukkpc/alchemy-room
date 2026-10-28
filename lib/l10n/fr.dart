@@ -53,6 +53,7 @@ const fr = <String, String>{
   'privacy': 'Options de confidentialité',
   'dPrivacy': 'Modifier le consentement publicitaire',
   'policy': 'Politique de confidentialité',
+  'saveFail': 'Le stockage est peut-être plein : ta progression ne peut pas être enregistrée. Libère un peu d’espace.',
   'saveLost':
       'Ta sauvegarde n’a pas pu être lue, une nouvelle partie a commencé.',
   'saveRecovered': 'Ta sauvegarde était endommagée ; {n} de tes découvertes ont été récupérées.',

@@ -63,6 +63,7 @@ const _tr = <String, String>{
   'privacy': 'Gizlilik seçenekleri',
   'dPrivacy': 'Reklam izinlerini değiştir',
   'policy': 'Gizlilik politikası',
+  'saveFail': 'Depolama dolu olabilir: ilerleme kaydedilemiyor. Biraz yer aç.',
   'saveLost': 'Kayıt okunamadı, yeni bir oyun başladı.',
   'saveRecovered': 'Kayıt bozulmuştu; keşiflerinden {n} tanesi kurtarıldı.',
   'saveNewer': 'Bu kayıt oyunun daha yeni bir sürümünden. İlerlemen korunuyor ama bu sürüm onu kaydetmeyecek; lütfen oyunu güncelle.',
@@ -199,6 +200,7 @@ const _en = <String, String>{
   'privacy': 'Privacy options',
   'dPrivacy': 'Change ad consent',
   'policy': 'Privacy policy',
+  'saveFail': 'Storage may be full: your progress can’t be saved. Please free up some space.',
   'saveLost': 'Your save couldn’t be read, so a new game has started.',
   'saveRecovered':
       'Your save was damaged; {n} of your discoveries were recovered.',

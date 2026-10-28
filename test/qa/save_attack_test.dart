@@ -310,15 +310,35 @@ void main() {
       expect(g.found, containsAll(['steam', 'lava']));
       // Uygulama şimdi ölürse diskte bu iki keşif yok.
       expect(store.disk['flutter.$key'], isNull);
+      // Oyuncu bir kez uyarılır (B7).
+      expect(g.saveNotice, 'saveFail');
       rows.add(
-        '| disk dolu, sonra öldü | hayır | 4 (2 keşif kayıp) | - | oyuncuya '
-        'bir şey söylenmiyor; yazma sonucu (`false`) okunmuyor |',
+        '| disk dolu, sonra öldü | hayır | 4 (2 keşif kayıp) | - | oyuncu '
+        'tezgâhta bir kez uyarılıyor ("saveFail"); yer açılınca her şey yazılır |',
       );
       store.mode = WriteMode.ok;
       g.discover('mud');
       await pumpEventQueue();
       final again = await reopen(store);
       expect(again.found, containsAll(['steam', 'lava', 'mud']));
+    });
+
+    testWidgets('disk dolu: tezgâhta bir kez uyarı görünür', (tester) async {
+      final game = GameState(book, await SharedPreferences.getInstance())
+        ..update(reduceMotion: true);
+      await openCraft(tester, game);
+      store.mode = WriteMode.fail;
+      game.discover('steam');
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(game.t('saveFail')), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      game.discover('lava');
+      await tester.pump();
+      await tester.pump();
+      // Söndükten sonra metin saydam olarak ağaçta kalır; ikinci hata yeni
+      // bir not üretmemeli.
+      expect(game.saveNotice, isNull, reason: 'oturumda bir kez');
     });
 
     test('yazma istisna fırlatır: yakalanmamış hata oluşmaz', () async {

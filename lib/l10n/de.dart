@@ -53,6 +53,7 @@ const de = <String, String>{
   'privacy': 'Datenschutzoptionen',
   'dPrivacy': 'Werbeeinwilligung ändern',
   'policy': 'Datenschutzerklärung',
+  'saveFail': 'Der Speicher ist möglicherweise voll: Dein Fortschritt kann nicht gespeichert werden. Bitte gib etwas Speicherplatz frei.',
   'saveLost': 'Dein Spielstand konnte nicht gelesen werden, ein neues Spiel wurde gestartet.',
   'saveRecovered': 'Dein Spielstand war beschädigt; {n} deiner Entdeckungen wurden wiederhergestellt.',
   'saveNewer': 'Dieser Spielstand stammt aus einer neueren Version des Spiels. Dein Fortschritt bleibt erhalten, wird von dieser Version aber nicht gespeichert – bitte aktualisiere das Spiel.',
