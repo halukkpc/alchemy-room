@@ -30,6 +30,22 @@ enum DragZone {
 /// Ekranın sol/sağ kenarına bu kadar yaklaşan (piksel) sürükleme öğeyi siler.
 const _edgeZone = 26.0;
 
+/// İki parçanın birleşmesi için merkezleri arasındaki en büyük uzaklık (parça
+/// boyu cinsinden). Oynanışın en hassas ayarı.
+const _mergeReach = .75;
+
+/// Birleşmeyen ya da henüz erken olan parça hedefin bu kadar uzağına itilir.
+const _pushAway = 1.05;
+
+/// Birleşmenin sonucu bu kadar sonra belirir (girdiler kaybolurken).
+const _resultDelay = Duration(milliseconds: 120);
+
+/// Zamanla açılan öğenin kutlaması bu kadar sonra gelir.
+const _unlockDelay = Duration(milliseconds: 720);
+
+/// Tezgâhın üstündeki kısa notun ekranda kalma süresi.
+const _noticeTime = Duration(milliseconds: 2800);
+
 /// Çalışma alanı: parçalar, sürükleme ve birleştirme.
 ///
 /// Ekranın tamamını kaplar ve başlığın da çekmecenin de üstünde çizilir:
@@ -287,10 +303,7 @@ class WorkbenchState extends State<Workbench> {
 
   void _remove(PieceData p) {
     setState(() => p.gone = true);
-    _later(
-      const Duration(milliseconds: 240),
-      () => setState(() => _pieces.remove(p)),
-    );
+    _later(pieceFade, () => setState(() => _pieces.remove(p)));
   }
 
   void _beginDrag(PieceData p, {required Object owner}) {
@@ -313,7 +326,7 @@ class WorkbenchState extends State<Workbench> {
 
   PieceData? _nearest(PieceData p) {
     PieceData? best;
-    var bd = game.pieceSize * .75;
+    var bd = game.pieceSize * _mergeReach;
     for (final o in _pieces) {
       if (o == p || o.gone) continue;
       final d = (o.pos - p.pos).distance;
@@ -342,7 +355,7 @@ class WorkbenchState extends State<Workbench> {
       game.buzz(Haptic.soft);
       _say(game.t('tooEarly').replaceAll('{n}', '$wait'));
       setState(
-        () => a.pos = _clamp(b.pos + _away(a, b) * game.pieceSize * 1.05),
+        () => a.pos = _clamp(b.pos + _away(a, b) * game.pieceSize * _pushAway),
       );
       return;
     }
@@ -353,7 +366,7 @@ class WorkbenchState extends State<Workbench> {
       setState(() {
         a.shake++;
         b.shake++;
-        a.pos = _clamp(b.pos + _away(a, b) * game.pieceSize * 1.05);
+        a.pos = _clamp(b.pos + _away(a, b) * game.pieceSize * _pushAway);
       });
       return;
     }
@@ -371,7 +384,7 @@ class WorkbenchState extends State<Workbench> {
     }
     game.buzz(Haptic.soft);
     final clears = _clears;
-    _later(const Duration(milliseconds: 120), () {
+    _later(_resultDelay, () {
       // Keşif kaydedildi; kutlama yine gelir, yalnızca parça konmaz.
       // Arada aynı yere başka parça bırakılmış olabilir: üstüne binmesin.
       if (clears == _clears) _spawn(res, _freeSpot(mid), fresh: isNew);
@@ -400,7 +413,7 @@ class WorkbenchState extends State<Workbench> {
       _notice = text;
       _noticeOn = true;
     });
-    _later(const Duration(milliseconds: 2800), () {
+    _later(_noticeTime, () {
       if (id == _noticeId) setState(() => _noticeOn = false);
     });
   }
@@ -413,10 +426,7 @@ class WorkbenchState extends State<Workbench> {
     for (final u in due) {
       game.celebrate(Celebration(u, byTime: true));
     }
-    _later(
-      const Duration(milliseconds: 720),
-      () => showCelebrations(context, game),
-    );
+    _later(_unlockDelay, () => showCelebrations(context, game));
   }
 
   // ---------------- arayüz ----------------

@@ -602,7 +602,10 @@ class GameState extends ChangeNotifier {
           opusLevel,
         );
         final h = _pick<Map>(d['hints']) ?? const {};
-        hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(0, 9999);
+        hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(
+          0,
+          _counterCap,
+        );
         hintProgress = (_pick<int>(h['progress']) ?? 0).clamp(0, hintEvery - 1);
         // Gösterilmiş ama çözülmemiş ipucu yeniden hak istemesin.
         final active = _pick<String>(h['active']);
@@ -611,7 +614,10 @@ class GameState extends ChangeNotifier {
           _activeHintKey = active;
         }
         adFree = _pick<bool>(d['adFree']) ?? false;
-        adsSinceOffer = (_pick<int>(d['adsSinceOffer']) ?? 0).clamp(0, 9999);
+        adsSinceOffer = (_pick<int>(d['adsSinceOffer']) ?? 0).clamp(
+          0,
+          _counterCap,
+        );
         final s = _pick<Map>(d['settings']) ?? const {};
         sound = _pick<bool>(s['sound']) ?? sound;
         reduceMotion = _pick<bool>(s['reduce']) ?? reduceMotion;
@@ -674,6 +680,9 @@ class GameState extends ChangeNotifier {
     saveNotice = salvaged > 0 ? 'saveRecovered' : 'saveLost';
     debugPrint('Bozuk kayıt saklandı; $salvaged keşif kurtarıldı.');
   }
+
+  /// Kayıttan okunan sayaçların üst sınırı (elle bozulmuş devasa değerler).
+  static const _counterCap = 9999;
 
   static T? _pick<T>(Object? v) => v is T ? v : null;
 

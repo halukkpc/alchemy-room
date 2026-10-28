@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 
 import 'medallion.dart';
 
+/// Parçanın belirme / kaybolma geçişi; tezgâh silinen parçayı bu kadar sonra
+/// kaldırır.
+const pieceFade = Duration(milliseconds: 250);
+
 /// Çalışma alanındaki tek bir öğe.
 class PieceData {
   PieceData({
@@ -82,9 +86,7 @@ class _PieceViewState extends State<PieceView>
   Widget build(BuildContext context) {
     final d = widget.data, s = widget.size;
     final glow = widget.hot || d.fresh;
-    final dur = widget.reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 250);
+    final dur = widget.reduceMotion ? Duration.zero : pieceFade;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: widget.reduceMotion ? 1 : .2, end: 1),
