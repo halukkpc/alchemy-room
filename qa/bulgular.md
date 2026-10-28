@@ -21,6 +21,9 @@
 | B17 | 6 | Çevrimdışı ilk açılışta rıza bilgisi alınamayınca reklamlar o oturum hiç başlamıyor (`AdMobAds.start` bir kez çağrılıyor, yeniden denenmiyor): hakkı biten oyuncu ipucu reklamını uygulamayı yeniden başlatana dek izleyemez | Orta (cihazda doğrulandı) | kod denetimi + qa/cihaz_olcumleri.md |
 | B18 | 6 | Cihaz saati geri alınınca geçiş reklamı aralığı ve oturum süresi duvar saatiyle ölçüldüğü için reklamlar saat geri gelene dek (ör. 1 gün) hiç gösterilmiyor | Düşük (gelir) | lifecycle "saat 1 gün geri" |
 | B19 | 6 | Reklam/mağaza hataları yakalanmıyor: `startServices` (Future.wait, beklenmeden çağrılıyor), `adBreak` (aralığı da başlatmış sayıyor), ipucu reklamı (`_onHint`) hata fırlatırsa yakalanmamış hata | Düşük (gerçek SDK geri çağrı kullanıyor, nadiren fırlatır) | lifecycle "çevrimdışı ve hizmet hataları" (3 test) |
+| B20 | 7 | `Lore.load` hatayı hiç kaydetmeden yutuyor; ansiklopedi metinleri sessizce boş kalır | Düşük | asama7 §2 |
+| B21 | 7 | Global hata yakalayıcı ve hata raporlama yok: yayından sonra Dart hataları hiçbir yerde görünmez | Orta | asama7 §2 |
+| B22 | 7 | Oynanışı etkileyen adsız sayılar (birleşme mesafesi .75, 120/720/240 ms, 9999) | Düşük (bakım) | asama7 §5 |
 | D1 | 1 | 32 öğe hiçbir tarife girmiyor (çıkmaz) | Düşük (tasarım) | graph_test |
 | D2 | 1 | Taş'tan sonra açılan içerik yok | Düşük (tasarım) | graph_test |
 | D3 | 1 | Zamanla açılan evreler (Kararma…) hiç ipucu olarak önerilmiyor | Düşük (tasarım) | graph_test |
@@ -41,6 +44,7 @@
 
 ## B5 ayrıntı
 - Tekrar: depoda `simya.adFree` = `"true"` (metin) → `GameState(...)` → `type 'String' is not a subtype of type 'bool?'`. `main()` içinde `GameState.create()` hata verirse `runApp` çağrılmaz; uygulama açılış ekranında kalır, veriler silinene kadar.
+- Genel hali (Aşama 7): `main()` `GameState.create()`'i korumasız bekliyor; içindeki herhangi bir hata uygulamayı açılışta kilitler.
 - Olasılık: yalnızca elle düzenleme / root. Öneri: `_pick<bool>(_prefs.get(_adFreeKey))`; ayrıca `create()` hatasında boş kayıtla açılış. Zorluk: çok kolay.
 
 ## B8 ayrıntı
