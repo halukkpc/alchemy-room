@@ -18,6 +18,9 @@
 | B14 | 5 | Sürüklerken tezgâh her karede bütün parçaları yeniden kuruyor: parça başına ≈17 widget; 100 parçada kare başına 1707 kurulum | Düşük–Orta | perf_test "parça sayısıyla" |
 | B15 | 5 | Emoji önbelleğinden çıkan `ui.Image` dispose edilmiyor; yerel bellek GC'ye bırakılıyor | Düşük | kod denetimi (emoji_text.dart:62) |
 | B16 | 5 | 990 KB'lık ansiklopedi ilk kareden önce okunup ayrıştırılıyor (açılışı uzatır) | Düşük | perf_test "açılışın parçaları" |
+| B17 | 6 | Çevrimdışı ilk açılışta rıza bilgisi alınamayınca reklamlar o oturum hiç başlamıyor (`AdMobAds.start` bir kez çağrılıyor, yeniden denenmiyor): hakkı biten oyuncu ipucu reklamını uygulamayı yeniden başlatana dek izleyemez | Orta | kod denetimi (ads.dart:107–127, main.dart:27) |
+| B18 | 6 | Cihaz saati geri alınınca geçiş reklamı aralığı ve oturum süresi duvar saatiyle ölçüldüğü için reklamlar saat geri gelene dek (ör. 1 gün) hiç gösterilmiyor | Düşük (gelir) | lifecycle "saat 1 gün geri" |
+| B19 | 6 | Reklam/mağaza hataları yakalanmıyor: `startServices` (Future.wait, beklenmeden çağrılıyor), `adBreak` (aralığı da başlatmış sayıyor), ipucu reklamı (`_onHint`) hata fırlatırsa yakalanmamış hata | Düşük (gerçek SDK geri çağrı kullanıyor, nadiren fırlatır) | lifecycle "çevrimdışı ve hizmet hataları" (3 test) |
 | D1 | 1 | 32 öğe hiçbir tarife girmiyor (çıkmaz) | Düşük (tasarım) | graph_test |
 | D2 | 1 | Taş'tan sonra açılan içerik yok | Düşük (tasarım) | graph_test |
 | D3 | 1 | Zamanla açılan evreler (Kararma…) hiç ipucu olarak önerilmiyor | Düşük (tasarım) | graph_test |
@@ -87,3 +90,26 @@
 - Bütün AnimationController'lar (craft, discovery ×3, orrery ×2, piece) ve CurvedAnimation'lar dispose ediliyor; ValueNotifier `_zone` dispose; AppLifecycleListener dispose; tezgâh Timer'ları dispose'da iptal, `_later` mounted denetliyor.
 - Uygulama ömrü boyunca yaşayanlar (sorun değil): AdMobAds/Store ValueNotifier'ları, `Store._sub` (dispose hiç çağrılmıyor ama tek örnek), reklam yeniden deneme Timer'ları (üstel geri çekilme, üst sınırlı).
 - leak_tracker (bütün ekran turu + 40 birleştirme, animasyonlar açık): sızıntı yok.
+
+## B17 ayrıntı
+- Akış: `main` → ilk kareden sonra `startServices` → `AdMobAds.start` → `requestConsentInfoUpdate` çevrimdışıyken hata geri çağrısı → `canRequestAds()` ilk kurulumda false → `_begin()` hiç çağrılmaz. Bağlantı gelince yeniden denenmez; `showPrivacyOptions` dışında `_begin`'e giden yol yok.
+- Etki: ödüllü reklam hiç yüklenmez; ipucu penceresi "bekle" der ve oturum boyunca açılmaz. Geçiş reklamı da yok (gelir).
+- Öneri: uygulama öne gelince (`resumed`) ve ipucu penceresi açılınca `_started` false ise `start()`'ı yeniden dene. Zorluk: kolay. Cihazda doğrulanmalı (uçak modunda ilk kurulum).
+
+## B18 ayrıntı
+- Tekrar: 31 keşif, 4 dk, reklam gösterildi → saat 1 gün geri → 6 dk oyna → `interstitialDue` false.
+- Öneri: aralıkları `Stopwatch` (monoton saat) ile ölç; duvar saati yalnızca arka plan süresi için. Zorluk: kolay.
+
+## Aşama 6'da sorunsuz çıkanlar
+- Saat ileri alma: zamana bağlı ödül yok, durum bozulmuyor.
+- Taş: kutlama bir kez, ana ekranda evre açılışı bir kez; sonrasında Altın/İksir için ipucu çalışıyor.
+- Sıfırlama: Vazgeç korur; art arda iki kez sorunsuz; reklamsız ve ayarlar korunur; kayıt sıfırlanır; yeniden oynayınca Taş tekrar yapılır, evreler sırayla gelir. Bekleyen kutlama ve eski parça kalmaz.
+- Güncelleme sonrası ilk açılış (eski alanlar, silinmiş öğeler, eklenen temel öğe, eksik evreler): mevcut testler kapsıyor (game_state_test "eski sürüm…", edge_state_test "eski kayıtta evreler eksikse…").
+- Düşük depolama: Aşama 3 B7.
+
+## Cihaz oturumunda yapılacaklar (telefon bağlıyken)
+- Temiz kurulum (Play dahili test) → ilk açılış süresi (`adb shell am start -W`), dil seçimi.
+- Uçak modunda ilk kurulum → B17 doğrulaması; bağlantı gelince ipucu reklamı.
+- Üstüne güncelleme (+2 → yeni derleme) → kayıt korunuyor mu.
+- `pm clear` → reklamsız mağazadan geri geliyor mu (2026-10-13'te doğrulanmıştı; yeniden).
+- Profil modu: 100 parçada kare süresi (B14), ansiklopedi 50× aç/kapat bellek (B13).
