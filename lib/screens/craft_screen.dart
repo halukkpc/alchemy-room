@@ -78,6 +78,8 @@ class _CraftScreenState extends State<CraftScreen> {
     game.sfx(Sfx.hint);
     final Hint? hint;
     if (game.hintAccess == HintAccess.locked) {
+      // Ödüllü reklam yüklenmemişse (ör. çevrimdışı açılış) şimdi yeniden dene.
+      game.retryAds();
       game.ackHint();
       game.buzz(Haptic.tick);
       final watch = await showHintOutSheet(context, game);

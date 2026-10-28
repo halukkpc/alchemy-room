@@ -53,6 +53,16 @@ class BrokenStore extends FakeStore {
   }
 }
 
+/// [start] çağrılarını sayan reklamlar.
+class CountingAds extends BrokenAds {
+  int starts = 0;
+  @override
+  Future<void> start() {
+    starts++;
+    return super.start();
+  }
+}
+
 /// Hepsi bulunmuş ama Taş'ı ve Taş'lı tariflerin sonuçlarını bulmamış oyun.
 Future<GameState> almostWon() async {
   final full = await newGame();
@@ -203,6 +213,49 @@ void main() {
         'gelince ikinci deneme ${retried ? 'çalıştı, ekran takılmadı' : 'ÇALIŞMADI'}.',
       );
       expect(find.text('Çalışma alanına koy'), findsOneWidget);
+    });
+  });
+
+  group('B17: reklamlar başlatılamadıysa yeniden denenir', () {
+    test('uygulama öne gelince reklam başlatma yeniden çağrılır, hatası '
+        'yakalanır', () async {
+      final ads = CountingAds()..startThrows = true;
+      final (game, _) = await clockedGame(ads: ads);
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        game
+          ..paused()
+          ..resumed();
+        await pumpEventQueue();
+      }, (e, _) => errors.add(e));
+      expect(ads.starts, 1);
+      expect(errors, isEmpty);
+    });
+
+    testWidgets('hakkı biten oyuncu ipucuna basınca reklam yeniden istenir', (
+      tester,
+    ) async {
+      final ads = CountingAds()..rewardedReady.value = false;
+      SharedPreferences.setMockInitialValues({});
+      final game = GameState(
+        book,
+        await SharedPreferences.getInstance(),
+        ads: ads,
+        store: FakeStore(),
+      )..update(reduceMotion: true);
+      for (var i = 0; i < GameState.startHints; i++) {
+        game.discover(game.useHint()!.result.id);
+      }
+      await openCraft(tester, game);
+      final before = ads.starts;
+      await tester.tap(find.byKey(const ValueKey('hint-button')));
+      await tester.pumpAndSettle();
+      expect(ads.starts, before + 1);
+      notes.add(
+        'B17 düzeltmesi: öne gelişte ve hakkı biten oyuncu ipucuna basınca '
+        'reklam başlatma yeniden çağrılıyor (AdMobAds: başlamadıysa rıza '
+        'sorgusu, başladıysa eksik reklamı hemen yükleme).',
+      );
     });
   });
 

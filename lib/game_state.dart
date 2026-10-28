@@ -448,8 +448,17 @@ class GameState extends ChangeNotifier {
   /// Uygulama arka plana gitti.
   void paused() => _pausedAt = _clock();
 
+  /// Reklamları yeniden başlatmayı dener: ilk açılış çevrimdışıysa hiç
+  /// başlamamış olabilirler; yüklenmemiş reklam varsa hemen yeniden istenir.
+  void retryAds() {
+    ads.start().catchError(
+      (Object e) => debugPrint('Reklamlar başlatılamadı: $e'),
+    );
+  }
+
   /// Uygulama öne geldi; uzun süre arka plandaysa yeni oturum başlar.
   void resumed() {
+    retryAds();
     final at = _pausedAt;
     _pausedAt = null;
     if (at == null || _clock().difference(at) < newSessionAfter) return;

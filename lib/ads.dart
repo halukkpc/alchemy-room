@@ -17,6 +17,8 @@ abstract class Ads {
   ValueListenable<bool> get privacyOptionsRequired;
 
   /// Rızayı sorar (gerekiyorsa), SDK'yı başlatır ve reklamları yükler.
+  /// Yeniden çağrılabilir: başlatılamadıysa (ör. ilk açılış çevrimdışıydı)
+  /// yeniden dener, başladıysa yüklenmemiş reklamı hemen yeniden ister.
   Future<void> start();
 
   /// Ödüllü reklamı gösterir; oyuncu ödülü hak ettiyse true döner.
@@ -98,6 +100,10 @@ class AdMobAds implements Ads {
   InterstitialAd? _interstitial;
   bool _started = false;
 
+  /// Rıza sorgusu sürüyor; ikinci bir [start] beklemeden döner.
+  bool _starting = false;
+  bool _rewardedLoading = false, _interstitialLoading = false;
+
   /// Yükleme başarısız olunca bir sonraki denemeye kadar beklenen süre;
   /// her hatada ikiye katlanır (çevrimdışıyken boşuna denemesin).
   Duration _rewardedRetry = _minRetry, _interstitialRetry = _minRetry;
@@ -109,6 +115,22 @@ class AdMobAds implements Ads {
 
   @override
   Future<void> start() async {
+    if (_started) {
+      // Bağlantı geri gelmiş olabilir: geri çekilme süresini beklemeden dene.
+      _loadRewarded();
+      _loadInterstitial();
+      return;
+    }
+    if (_starting) return;
+    _starting = true;
+    try {
+      await _requestConsent();
+    } finally {
+      _starting = false;
+    }
+  }
+
+  Future<void> _requestConsent() async {
     final done = Completer<void>();
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
@@ -138,38 +160,50 @@ class AdMobAds implements Ads {
     _loadInterstitial();
   }
 
-  void _loadRewarded() => RewardedAd.load(
-    adUnitId: units.rewarded,
-    request: const AdRequest(),
-    rewardedAdLoadCallback: RewardedAdLoadCallback(
-      onAdLoaded: (ad) {
-        _rewarded = ad;
-        _rewardedRetry = _minRetry;
-        rewardedReady.value = true;
-      },
-      onAdFailedToLoad: (error) {
-        debugPrint('Ödüllü reklam yüklenemedi: ${error.message}');
-        Timer(_rewardedRetry, _loadRewarded);
-        _rewardedRetry = _backoff(_rewardedRetry);
-      },
-    ),
-  );
+  void _loadRewarded() {
+    if (_rewarded != null || _rewardedLoading) return;
+    _rewardedLoading = true;
+    RewardedAd.load(
+      adUnitId: units.rewarded,
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) {
+          _rewardedLoading = false;
+          _rewarded = ad;
+          _rewardedRetry = _minRetry;
+          rewardedReady.value = true;
+        },
+        onAdFailedToLoad: (error) {
+          _rewardedLoading = false;
+          debugPrint('Ödüllü reklam yüklenemedi: ${error.message}');
+          Timer(_rewardedRetry, _loadRewarded);
+          _rewardedRetry = _backoff(_rewardedRetry);
+        },
+      ),
+    );
+  }
 
-  void _loadInterstitial() => InterstitialAd.load(
-    adUnitId: units.interstitial,
-    request: const AdRequest(),
-    adLoadCallback: InterstitialAdLoadCallback(
-      onAdLoaded: (ad) {
-        _interstitial = ad;
-        _interstitialRetry = _minRetry;
-      },
-      onAdFailedToLoad: (error) {
-        debugPrint('Geçiş reklamı yüklenemedi: ${error.message}');
-        Timer(_interstitialRetry, _loadInterstitial);
-        _interstitialRetry = _backoff(_interstitialRetry);
-      },
-    ),
-  );
+  void _loadInterstitial() {
+    if (_interstitial != null || _interstitialLoading) return;
+    _interstitialLoading = true;
+    InterstitialAd.load(
+      adUnitId: units.interstitial,
+      request: const AdRequest(),
+      adLoadCallback: InterstitialAdLoadCallback(
+        onAdLoaded: (ad) {
+          _interstitialLoading = false;
+          _interstitial = ad;
+          _interstitialRetry = _minRetry;
+        },
+        onAdFailedToLoad: (error) {
+          _interstitialLoading = false;
+          debugPrint('Geçiş reklamı yüklenemedi: ${error.message}');
+          Timer(_interstitialRetry, _loadInterstitial);
+          _interstitialRetry = _backoff(_interstitialRetry);
+        },
+      ),
+    );
+  }
 
   static Duration _backoff(Duration d) => d * 2 > _maxRetry ? _maxRetry : d * 2;
 
