@@ -147,6 +147,13 @@ void main() {
         '${(ps[0] - ps[1]).distance.toStringAsFixed(0)} px aralıkla '
         'duruyor (üst üste binme ${(ps[0] - ps[1]).distance < 30 ? 'VAR' : 'yok'}).',
       );
+      // Tezgâhın boş yer ölçüsü: yatayda 1.4, dikeyde 1.6 parça boyu.
+      final d = ps[0] - ps[1], s = game.pieceSize;
+      expect(
+        d.dx.abs() > s * 1.4 || d.dy.abs() > s * 1.6,
+        isTrue,
+        reason: 'sonuç bırakılan parçanın üstünde belirdi ($d)',
+      );
     });
 
     testWidgets('kutlama ekranı açılırken süren sürükleme alttaki tezgâhta '

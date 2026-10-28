@@ -373,7 +373,8 @@ class WorkbenchState extends State<Workbench> {
     final clears = _clears;
     _later(const Duration(milliseconds: 120), () {
       // Keşif kaydedildi; kutlama yine gelir, yalnızca parça konmaz.
-      if (clears == _clears) _spawn(res, _clamp(mid), fresh: isNew);
+      // Arada aynı yere başka parça bırakılmış olabilir: üstüne binmesin.
+      if (clears == _clears) _spawn(res, _freeSpot(mid), fresh: isNew);
       if (isNew) {
         showCelebrations(context, game);
       } else {
