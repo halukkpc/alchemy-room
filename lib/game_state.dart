@@ -279,10 +279,11 @@ class GameState extends ChangeNotifier {
     return true;
   }
 
-  /// İki öğenin birleşimi; tarif yoksa ya da sonucun keşif sayısı kilidi
-  /// henüz açılmadıysa null. Daha önce bulunmuş sonuç her zaman çıkar.
+  /// İki öğenin birleşimi; tarif yoksa, öğelerden biri henüz bulunmamışsa
+  /// ya da sonucun keşif sayısı kilidi açılmadıysa null. Daha önce bulunmuş
+  /// sonuç her zaman çıkar.
   String? combine(String a, String b) =>
-      lockedUntil(a, b) == null ? book.combine(a, b) : null;
+      has(a) && has(b) && lockedUntil(a, b) == null ? book.combine(a, b) : null;
 
   /// Tarif doğru ama sonuç keşif sayısı kilidinde bekliyorsa gereken keşif
   /// sayısı; değilse null. Oyuncuya "henüz erken" demek için.
