@@ -184,7 +184,11 @@ class GameState extends ChangeNotifier {
       null => const NoAds(),
     },
     store: _mobile ? AppStore() : const NoStore(),
-    appVersion: (await PackageInfo.fromPlatform()).version,
+    // Sürüm yalnızca ayarlarda gösterilir; okunamazsa açılış durmasın.
+    appVersion: await PackageInfo.fromPlatform().then(
+      (i) => i.version,
+      onError: (_) => '',
+    ),
     deviceLanguage: PlatformDispatcher.instance.locale.languageCode,
   );
 
@@ -546,7 +550,9 @@ class GameState extends ChangeNotifier {
     final missing = book.baseItems.where((i) => !has(i.id)).map((i) => i.id);
     found = [...missing, ...found];
 
-    final backedUp = _prefs.getBool(_adFreeKey) ?? false;
+    // Bool değilse (elle bozulmuş) yok sayılır; ana kayıtta reklamsız varsa
+    // aşağıda doğru tipte yeniden yazılır. getBool burada fırlatırdı.
+    final backedUp = _pick<bool>(_prefs.get(_adFreeKey)) ?? false;
     // Bu anahtardan önceki kayıtlarda satın alma yalnızca ana kayıttaydı.
     if (adFree && !backedUp) _prefs.setBool(_adFreeKey, true);
     adFree = adFree || backedUp;
