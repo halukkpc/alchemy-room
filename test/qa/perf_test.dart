@@ -9,6 +9,7 @@ import 'package:alchemy_room/game_state.dart';
 import 'package:alchemy_room/main.dart';
 import 'package:alchemy_room/models.dart';
 import 'package:alchemy_room/screens/discovery_screen.dart';
+import 'package:alchemy_room/widgets/emoji_text.dart';
 import 'package:alchemy_room/widgets/workbench.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -255,5 +256,32 @@ void main() {
     out.add('Sürüklerken kare başına kurulum (B14): ${rows.join('; ')}.');
     // Duran parçalar yeniden kurulmamalı: 100 parçada da 2 parçadaki kadar.
     expect(perFrame[100]!, lessThanOrEqualTo(perFrame[2]! + 20));
+  });
+
+  testWidgets('B15: emoji önbelleği taşınca eskiyenler bırakılır, ekrandakiler '
+      'bozulmaz', (tester) async {
+    // 383 öğe × iki çözünürlük = 766 > 480: önbellek baştan boşaltır.
+    Widget grid(double size) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: Wrap(
+        children: [
+          for (final i in book.itemList) EmojiText(i.emoji, size: size),
+        ],
+      ),
+    );
+    await tester.pumpWidget(
+      Column(
+        children: [
+          Expanded(child: grid(20)),
+          Expanded(child: grid(120)),
+        ],
+      ),
+    );
+    await tester.pump();
+    // İlk (artık önbellekte olmayan) emojiler yeniden çizilir ve istenir.
+    await tester.pumpWidget(grid(20));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.takeException(), isNull);
   });
 }

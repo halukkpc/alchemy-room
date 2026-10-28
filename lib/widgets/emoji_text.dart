@@ -58,8 +58,11 @@ class _EmojiRaster {
     pic.dispose();
 
     _cache[key] = raster;
-    // Eskiyenler GC ile serbest kalır; ekranda olan RawImage referansı tutar.
-    if (_cache.length > _maxEntries) _cache.remove(_cache.keys.first);
+    // Eskiyen görüntü hemen bırakılır: ekrandaki RawImage kendi kopyasını
+    // (clone) tuttuğu için çizim etkilenmez.
+    if (_cache.length > _maxEntries) {
+      _cache.remove(_cache.keys.first)?.image.dispose();
+    }
     return raster;
   }
 }
