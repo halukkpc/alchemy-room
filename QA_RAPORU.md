@@ -3,11 +3,13 @@
 Tarih: 2026-10-28 · Branch: `qa/stress-test` · Sürüm: 1.0.0+2 (tarif kitabı 0.9.0)
 Kapsam: 7 aşama (tarif grafı, özellik/fuzz, kayıt saldırısı, arayüz stresi, performans, yaşam döngüsü, kod denetimi) + Galaxy S23 üzerinde cihaz ölçümleri.
 
+> **Güncelleme (2026-10-28, düzeltmelerden sonra):** 22 bulgudan 18'i düzeltildi, B21 kısmen; B9 ve B16 gerekçesiyle bırakıldı, B13 cihazda tekrarlanmadığı için kapandı. Her düzeltme ayrı commit, ardından tam test paketi. Paket **364 test, hepsi geçiyor** (QA öncesi 195 + QA 169). Açık kalanlar ve gerekçeleri en altta, "Düzeltmeler" bölümünde. Cihazda yeniden doğrulama (B17 uçak modu, B14 kare süresi) telefon bağlıyken yapılacak.
+
 **Kritik bulgu yok.** Oyunun çekirdeği sağlam: hiçbir durumda kilitlenme yok (matematiksel olarak kanıtlandı), 5 milyon rastgele hamlede hiçbir değişmez bozulmadı, kayıt atomik ve bozuk kayıtların neredeyse hepsinde çökme yok. Bulguların ağırlığı reklam/ipucu akışında, kayıt sağlamlığının kenarlarında ve küçük ekranlarda.
 
 ---
 
-## Yayından önce mutlaka düzeltilmesi gerekenler
+## Yayından önce mutlaka düzeltilmesi gerekenler (hepsi düzeltildi)
 
 | # | Başlık | Önem | Zorluk |
 |---|---|---|---|
@@ -33,27 +35,27 @@ Yayından önce **önerilen** (karar senin):
 
 | # | Aşama | Başlık | Önem | Zorluk | Durum |
 |---|---|---|---|---|---|
-| B17 | 6 | Çevrimdışı ilk açılışta reklamlar başlamıyor | Yüksek | Kolay | Cihazda doğrulandı |
-| B1 | 2 | Gösterilen ipucu kaydedilmiyor, yeniden hak harcanıyor | Yüksek | Kolay | Test düşüyor |
-| B2 | 2 | Reklamla alınan ipucu için yeniden reklam (B1'in sonucu) | Yüksek | (B1 ile) | Test düşüyor |
-| B8 | 3 | Kayıtta sürüm yok; eski sürüm yeni kaydı ezer | Yüksek | Kolay | Raporlandı |
-| B5 | 3, 7 | Açılışta herhangi bir hata uygulamayı kilitler | Yüksek | Çok kolay | Test düşüyor |
-| B21 | 7 | Global hata yakalayıcı / hata raporlama yok | Orta | Kolay | Kod denetimi |
-| B10 | 4 | 280 dp genişlikte taşmalar | Orta | Kolay | 20 test düşüyor |
-| B4 | 3 | Bozuk kayıt sessizce eziliyor | Orta | Kolay–orta | Test düşüyor |
-| B14 | 5 | Sürüklerken bütün parçalar yeniden kuruluyor | Orta | Orta | Cihazda doğrulandı |
-| B19 | 6 | Reklam/mağaza hataları yakalanmıyor | Düşük | Kolay | 3 test düşüyor |
-| B18 | 6 | Saat geri alınınca geçiş reklamı susuyor | Düşük | Kolay | Test düşüyor |
-| B7 | 3 | Disk doluyken yazma hatası okunmuyor | Düşük | Kolay | Raporlandı |
-| B6 | 3 | Yazma istisnası yakalanmıyor | Düşük | Çok kolay | Test düşüyor |
-| B3 | 2 | `combine` girdilerin bulunmuş olduğunu denetlemiyor | Düşük | Çok kolay | Test düşüyor |
-| B9 | 3 | Elle düzenlenen kayıtla reklamsız açılabiliyor | Düşük | Orta | Raporlandı |
-| B11 | 4 | 240×320 dp'de taşmalar (Android en küçüğünün altı) | Düşük | Orta | 30 test düşüyor |
-| B12 | 4 | Sonuç parçası yeni bırakılan parçanın üstünde beliriyor | Düşük | Kolay | Raporlandı |
-| B15 | 5 | Emoji önbelleğinden çıkan görüntü dispose edilmiyor | Düşük | Çok kolay | Kod denetimi |
-| B16 | 5 | Ansiklopedi ilk kareden önce yükleniyor | Düşük | Kolay | Ölçüldü |
-| B20 | 7 | `Lore.load` hatayı kaydetmeden yutuyor | Düşük | Çok kolay | Kod denetimi |
-| B22 | 7 | Oynanışı etkileyen adsız sayılar | Düşük | Çok kolay | Kod denetimi |
+| B17 | 6 | Çevrimdışı ilk açılışta reklamlar başlamıyor | Yüksek | Kolay | Düzeltildi (80c231a) · cihazda yeniden doğrulanacak |
+| B1 | 2 | Gösterilen ipucu kaydedilmiyor, yeniden hak harcanıyor | Yüksek | Kolay | Düzeltildi (c42dea2) |
+| B2 | 2 | Reklamla alınan ipucu için yeniden reklam (B1'in sonucu) | Yüksek | (B1 ile) | Düzeltildi (c42dea2) |
+| B8 | 3 | Kayıtta sürüm yok; eski sürüm yeni kaydı ezer | Yüksek | Kolay | Düzeltildi (30aabf6) |
+| B5 | 3, 7 | Açılışta herhangi bir hata uygulamayı kilitler | Yüksek | Çok kolay | Düzeltildi (4ffc677) |
+| B21 | 7 | Global hata yakalayıcı / hata raporlama yok | Orta | Kolay | Kısmen (ec8ac89): yakalayıcı var; servis kararı sende |
+| B10 | 4 | 280 dp genişlikte taşmalar | Orta | Kolay | Düzeltildi (b82bfff) |
+| B4 | 3 | Bozuk kayıt sessizce eziliyor | Orta | Kolay–orta | Düzeltildi (c89e930) |
+| B14 | 5 | Sürüklerken bütün parçalar yeniden kuruluyor | Orta | Orta | Düzeltildi (551603b) · cihazda yeniden ölçülecek |
+| B19 | 6 | Reklam/mağaza hataları yakalanmıyor | Düşük | Kolay | Düzeltildi (8a78fdc) |
+| B18 | 6 | Saat geri alınınca geçiş reklamı susuyor | Düşük | Kolay | Düzeltildi (116e4e3) |
+| B7 | 3 | Disk doluyken yazma hatası okunmuyor | Düşük | Kolay | Düzeltildi (11bf178) |
+| B6 | 3 | Yazma istisnası yakalanmıyor | Düşük | Çok kolay | Düzeltildi (11bf178) |
+| B3 | 2 | `combine` girdilerin bulunmuş olduğunu denetlemiyor | Düşük | Çok kolay | Düzeltildi (964e87e) |
+| B9 | 3 | Elle düzenlenen kayıtla reklamsız açılabiliyor | Düşük | Orta | Değiştirilmedi (gerekçe en altta) |
+| B11 | 4 | 240×320 dp'de taşmalar (Android en küçüğünün altı) | Düşük | Orta | Düzeltildi (a8b3789) |
+| B12 | 4 | Sonuç parçası yeni bırakılan parçanın üstünde beliriyor | Düşük | Kolay | Düzeltildi (82824a1) |
+| B15 | 5 | Emoji önbelleğinden çıkan görüntü dispose edilmiyor | Düşük | Çok kolay | Düzeltildi (7bc97d7) |
+| B16 | 5 | Ansiklopedi ilk kareden önce yükleniyor | Düşük | Kolay | Değiştirilmedi (gerekçe en altta) |
+| B20 | 7 | `Lore.load` hatayı kaydetmeden yutuyor | Düşük | Çok kolay | Düzeltildi (ec8ac89) |
+| B22 | 7 | Oynanışı etkileyen adsız sayılar | Düşük | Çok kolay | Düzeltildi (bee87a2) |
 | B13 | 5 | Uzun oturumda bellek büyümesi | — | — | **Kapandı**: cihazda yok, test motoruna özgü |
 | D1–D4 | 1 | Tasarım notları (çıkmaz öğeler, Taş sonrası içerik…) | Düşük | — | Karar senin |
 
@@ -195,7 +197,9 @@ Yayından önce **önerilen** (karar senin):
 
 Ayrıntılı çıktılar `qa/` altında (`asama1_graf.md` … `asama7_kod_denetimi.md`, `cihaz_olcumleri.md`, `bulgular.md`).
 
-**Son çalıştırma (2026-10-28, `flutter test`): 350 test, 290 geçti, 60 düştü.**
+**Düzeltmelerden sonra (2026-10-28, `flutter test`): 364 test, hepsi geçiyor.**
+
+Düzeltmelerden önceki çalıştırma: 350 test, 290 geçti, 60 düştü.
 - Mevcut 195 test (QA öncesi): hepsi geçiyor.
 - QA testleri: 155 testten 60'ı bilerek düşüyor ve hepsi bir bulguya karşılık geliyor:
   - ui_stress 50 → B10 (20), B11 (30)
@@ -204,3 +208,38 @@ Ayrıntılı çıktılar `qa/` altında (`asama1_graf.md` … `asama7_kod_deneti
   - property 3 → B1, B2, B3
 
 Düşen testlerin hepsi yukarıdaki bulgulardır; hiçbir test gevşetilmedi, hiçbir hata susturulmadı. Düzeltmeler yalnızca bu listeden seçtiğin sırayla, tek tek yapılacak ve her birinden sonra bütün paket yeniden çalıştırılacak.
+
+---
+
+## Düzeltmeler (2026-10-28)
+
+Her bulgu ayrı commit; her commit'ten sonra bütün paket çalıştırıldı. Düzeltmeden önce düşen testler (60) şimdi geçiyor; yeni testler eklendi (B4, B8, B12, B14, B15, B17, B18, B20, B21).
+
+| # | Commit | Ne yapıldı |
+|---|---|---|
+| B5 | 4ffc677 | `simya.adFree` bool değilse yok sayılır; PackageInfo hatasında sürüm boş kalır. |
+| B1/B2 | c42dea2 | Gösterilen ipucu (`hints.active`) kayda yazılır, açılışta geçerliyse geri yüklenir; çözülünce temizlenir. |
+| B8 | 30aabf6 | Kayıt `"v": 1` yazar; daha yeni sürümün kaydı salt okunur açılır, ezilmez, oyuncuya bir kez not (10 dil). |
+| B17 | 80c231a | `Ads.start` yeniden çağrılabilir; uygulama öne gelince ve hakkı biten oyuncu ipucuna basınca yeniden denenir; başladıysa eksik reklam hemen yüklenir. |
+| B4 | c89e930 | Okunamayan kayıt `simya.v1.bozuk`'a saklanır; yarım JSON'daki tam kimlikler kurtarılır; "n keşif kurtarıldı" / "kayıt okunamadı" notu (10 dil). |
+| B6/B7 | 11bf178 | Yazma sonucu okunur; başarısızsa oturumda bir kez tezgâhta "depolama dolu olabilir" notu (10 dil). |
+| B20/B21 | ec8ac89 | `installErrorHandlers()`: FlutterError ve PlatformDispatcher hataları günlüğe; `Lore.load` hatası yazılır. |
+| B19 | 8a78fdc | `startServices`, geçiş ve ödüllü reklam hataları yakalanır; hata reklam aralığını başlatmaz. |
+| B18 | 116e4e3 | Oturum ve reklam aralığı monoton saatle; arka plan süresi cihaz saati ile monoton saatin büyüğü. |
+| B3 | 964e87e | `combine` iki öğenin de bulunmuş olmasını şart koşar. |
+| B10 | b82bfff | Evre sırası, tarif satırı, kutlama notu, ana düğme dar ekranda küçülür; ayar satırının sağ öğesi en çok yarım satır. |
+| B11 | a8b3789 | Reklamsız önerisi kaydırılabilir; tezgâh sayacı ve madde tarif satırı çok dar ekranda küçülür. |
+| B12 | 82824a1 | Sonuç parçası boş yere konur. |
+| B14 | 551603b | Tezgâh parça widget'larını durumlarıyla saklar: 100 parçada kare başına 1707 → 30 kurulum. |
+| B15 | 7bc97d7 | Emoji önbelleğinden çıkan görüntü dispose edilir. |
+| B22 | bee87a2 | Birleşme mesafesi, gecikmeler, sayaç sınırı adlı sabitler; silinen parça kaybolma geçişi (250 ms) bitince kaldırılır. |
+
+### Değiştirilmeyenler ve gerekçesi
+- **B9 (reklamsız mağazadan doğrulansın):** Yapılmadı. Yanlış bir "sahip değil" cevabı (mağaza gecikmesi, hesap değişimi, aile paylaşımı) **parasını ödemiş oyuncunun** reklamsızını silerdi; bunun riski, yalnızca root'lu cihazda yapılabilen hileden büyük. Yapılacaksa Play/App Store faturalandırmasıyla cihazda test edilerek ayrı bir iş olmalı.
+- **B16 (ansiklopediyi geç yükle):** Yapılmadı. Cihazda ilk kare 255 ms, soğuk açılış ≈650 ms; kazanç birkaç on ms olur, ansiklopedinin boş açılma riski eklenirdi.
+- **B21 (hata raporlama servisi):** Yakalayıcı kuruldu; Crashlytics gibi bir servis senin Firebase projeni ve mağaza gizlilik formlarının güncellenmesini gerektirir. Karar senin; eklenirse `installErrorHandlers()` içinden beslenir.
+- **D1–D4:** Tasarım notları; oyun tasarımı kararı.
+
+### Cihazda yeniden doğrulanacaklar (telefon bağlıyken)
+- **B17:** Temiz kurulum + uçak modu → aç → uçak modunu kapat → uygulamayı arka plana alıp öne getir: reklam SDK'sı başlamalı (günlükte "Ads" satırları).
+- **B14:** `flutter drive --profile --no-dds -d <cihaz> --driver=test_driver/perf_driver.dart --target=integration_test/device_perf_test.dart` → 100 parçada %90 kare kurulumu 16 ms altında olmalı.
