@@ -57,6 +57,34 @@ class BrokenStore extends FakeStore {
   }
 }
 
+/// Cihaz saati ([setWall]) ile gerçekten geçen süre ([pass]) ayrı sürülen oyun.
+Future<
+  ({
+    GameState game,
+    void Function(Duration) pass,
+    void Function(Duration) setWall,
+  })
+>
+twoClockGame() async {
+  SharedPreferences.setMockInitialValues({});
+  var wall = DateTime(2026, 10, 8, 12), steady = wall;
+  final game = GameState(
+    book,
+    await SharedPreferences.getInstance(),
+    ads: FakeAds(),
+    clock: () => wall,
+    steady: () => steady,
+  );
+  return (
+    game: game,
+    pass: (Duration d) {
+      wall = wall.add(d);
+      steady = steady.add(d);
+    },
+    setWall: (Duration d) => wall = wall.add(d),
+  );
+}
+
 /// [start] çağrılarını sayan reklamlar.
 class CountingAds extends BrokenAds {
   int starts = 0;
@@ -92,28 +120,58 @@ void main() {
   });
 
   group('cihaz saati', () {
+    // Oyun reklam aralıklarını cihaz saatinden bağımsız (monoton) bir saatle
+    // ölçer. Test ikisini ayrı sürer: [wall] oyuncunun ayarlayabildiği saat,
+    // [steady] gerçekten geçen süre.
     test('saat 1 gün geri alınınca geçiş reklamı bir gün susmaz', () async {
-      final ads = FakeAds();
-      final (game, tick) = await clockedGame(ads: ads);
+      final c = await twoClockGame();
+      final game = c.game;
       for (var i = 0; i < GameState.adFreeDiscoveries + 1; i++) {
         game.discover(game.findHint()!.result.id);
       }
-      tick(const Duration(minutes: 4));
+      c.pass(const Duration(minutes: 4));
       expect(await game.adBreak(), isTrue);
-      tick(const Duration(days: -1)); // oyuncu saati geri aldı
-      tick(const Duration(minutes: 6)); // gerçekte 6 dk oynadı
+      c.setWall(const Duration(days: -1)); // oyuncu saati geri aldı
+      c.pass(const Duration(minutes: 6)); // gerçekte 6 dk oynadı
       notes.add(
         'Saat 1 gün geri alındı, 6 dk oynandı: geçiş reklamı '
-        '${game.interstitialDue ? 'gösterilebilir' : '**bir gün boyunca gösterilmez** (aralık duvar saatiyle ölçülüyor)'}.',
+        '${game.interstitialDue ? 'gösterilebilir (B18 düzeltildi: aralık monoton saatle)' : '**bir gün boyunca gösterilmez**'}.',
       );
-      expect(
-        game.interstitialDue,
-        isTrue,
-        reason:
-            'reklam aralığı duvar saatiyle ölçülüyor; saat geri alınınca '
-            'son reklam "gelecekte" kalıyor',
-      );
+      expect(game.interstitialDue, isTrue);
     });
+
+    test(
+      'arka plandayken saat geri alınsa da 40 dk sonra dönüş yeni oturum',
+      () async {
+        final c = await twoClockGame();
+        final game = c.game;
+        for (var i = 0; i < GameState.adFreeDiscoveries + 1; i++) {
+          game.discover(game.findHint()!.result.id);
+        }
+        c.pass(const Duration(minutes: 10));
+        expect(game.interstitialDue, isTrue);
+        game.paused();
+        c.setWall(const Duration(days: -1));
+        c.pass(const Duration(minutes: 40));
+        game.resumed();
+        expect(game.interstitialDue, isFalse, reason: 'yeni oturumun başı');
+        c.pass(const Duration(minutes: 3));
+        expect(game.interstitialDue, isTrue);
+      },
+    );
+
+    test(
+      'telefon uyurken monoton saat dursa da 40 dk sonra dönüş yeni oturum',
+      () async {
+        final c = await twoClockGame();
+        final game = c.game;
+        c.pass(const Duration(minutes: 10));
+        game.paused();
+        c.setWall(const Duration(minutes: 40)); // uykuda: yalnız cihaz saati
+        game.resumed();
+        expect(game.interstitialDue, isFalse, reason: 'yeni oturumun başı');
+      },
+    );
 
     test('saat 1 yıl ileri alınınca: zamana bağlı ödül yok, bir şey '
         'bozulmaz', () async {

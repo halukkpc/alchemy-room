@@ -87,9 +87,11 @@ class GameState extends ChangeNotifier {
     this.store = const NoStore(),
     this.appVersion = '',
     DateTime Function()? clock,
+    DateTime Function()? steady,
     String? deviceLanguage,
-  }) : _clock = clock ?? DateTime.now {
-    _sessionStart = _clock();
+  }) : _clock = clock ?? DateTime.now,
+       _steady = steady ?? clock ?? _monotonic() {
+    _sessionStart = _steady();
     _restore(deviceLanguage);
   }
 
@@ -103,6 +105,17 @@ class GameState extends ChangeNotifier {
   /// Uygulamanın mağaza sürümü (pubspec'teki); testlerde boş.
   final String appVersion;
   final DateTime Function() _clock;
+
+  /// Cihaz saatinden bağımsız ilerleyen saat: reklam aralıkları ve oturum
+  /// süresi bununla ölçülür, oyuncu saati geri alınca susmaz. Testlerde
+  /// verilmezse [_clock] kullanılır.
+  final DateTime Function() _steady;
+
+  static DateTime Function() _monotonic() {
+    final start = DateTime.now();
+    final watch = Stopwatch()..start();
+    return () => start.add(watch.elapsed);
+  }
 
   /// Keşif sırasıyla bulunan öğeler; yalnızca okunur, eklemek için
   /// [discover]. Üyelik [has] ile, kümeden sorulur: ipucu araması tüm
@@ -411,7 +424,7 @@ class GameState extends ChangeNotifier {
   Future<bool> watchRewarded() async {
     try {
       final earned = await ads.showRewarded();
-      _lastAd = _clock();
+      _lastAd = _steady();
       return earned;
     } catch (e) {
       // Reklam gösterilemedi: ödül yok, aralık başlamaz.
@@ -422,7 +435,7 @@ class GameState extends ChangeNotifier {
 
   /// Şimdi bir geçiş reklamı gösterilebilir mi.
   bool get interstitialDue {
-    final now = _clock();
+    final now = _steady();
     final last = _lastAd;
     return !adFree &&
         found.length - book.baseItems.length >= adFreeDiscoveries &&
@@ -439,7 +452,7 @@ class GameState extends ChangeNotifier {
     // Gösterim sürerken ikinci bir mola reklam açmasın; gösterilemezse
     // aralık başlamamış sayılır.
     final previous = _lastAd;
-    _lastAd = _clock();
+    _lastAd = _steady();
     var shown = false;
     try {
       shown = await ads.showInterstitial();
@@ -470,7 +483,12 @@ class GameState extends ChangeNotifier {
   }
 
   /// Uygulama arka plana gitti.
-  void paused() => _pausedAt = _clock();
+  void paused() {
+    _pausedAt = _clock();
+    _pausedSteady = _steady();
+  }
+
+  DateTime? _pausedSteady;
 
   /// Reklamları yeniden başlatmayı dener: ilk açılış çevrimdışıysa hiç
   /// başlamamış olabilirler; yüklenmemiş reklam varsa hemen yeniden istenir.
@@ -483,10 +501,15 @@ class GameState extends ChangeNotifier {
   /// Uygulama öne geldi; uzun süre arka plandaysa yeni oturum başlar.
   void resumed() {
     retryAds();
-    final at = _pausedAt;
-    _pausedAt = null;
-    if (at == null || _clock().difference(at) < newSessionAfter) return;
-    _sessionStart = _clock();
+    final at = _pausedAt, atSteady = _pausedSteady;
+    _pausedAt = _pausedSteady = null;
+    if (at == null || atSteady == null) return;
+    // Uyuyan telefonda monoton saat durur, cihaz saati geri alınabilir:
+    // ikisinin büyüğü arka planda geçen süredir.
+    final wall = _clock().difference(at),
+        steady = _steady().difference(atSteady);
+    if ((wall > steady ? wall : steady) < newSessionAfter) return;
+    _sessionStart = _steady();
     _offeredThisSession = false;
   }
 
