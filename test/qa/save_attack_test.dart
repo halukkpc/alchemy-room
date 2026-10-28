@@ -359,6 +359,58 @@ void main() {
     });
   });
 
+  group('kayıt sürümü (B8)', () {
+    test(
+      'kayıt sürümünü yazar; sürümsüz eski kayıt 1 sayılıp okunur',
+      () async {
+        final o = await open({key: mid});
+        expect(o.found, clean, reason: 'sürümsüz kayıt okunmalı');
+        final saved = jsonDecode(
+          (await SharedPreferences.getInstance()).getString(key)!,
+        ) as Map;
+        expect(saved['v'], saveVersion);
+      },
+    );
+
+    test('daha yeni sürümün kaydı ezilmez, oyuncuya not düşer', () async {
+      final newer = jsonEncode({
+        ...jsonDecode(mid) as Map,
+        'v': saveVersion + 1,
+        'yeniAlan': [1, 2, 3],
+      });
+      final o = await open({key: newer});
+      final g = o.game!;
+      expect(g.saveNotice, 'saveNewer');
+      g
+        ..discover(g.findHint()!.result.id)
+        ..update(sound: true)
+        ..reset();
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString(key), newer, reason: 'yeni kayıt ezildi');
+      rows.add(
+        '| kayıt sürümü v${saveVersion + 1} (gelecek) | hayır | ${o.found} | '
+        'evet | okundu, salt okunur; oyuncuya "saveNewer" notu |',
+      );
+    });
+
+    testWidgets('not ana ekranda bir kez gösterilir ve kapanır', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        key: jsonEncode({'v': saveVersion + 1, 'found': <String>[]}),
+      });
+      final game = GameState(book, await SharedPreferences.getInstance())
+        ..update(reduceMotion: true);
+      await openApp(tester, game);
+      await tester.pump();
+      expect(find.text(game.t('saveNewer')), findsOneWidget);
+      await tester.tap(find.text(game.t('hintClose')));
+      await tester.pumpAndSettle();
+      expect(find.text(game.t('saveNewer')), findsNothing);
+      expect(game.saveNotice, isNull);
+    });
+  });
+
   group('elle düzenlenmiş kayıt', () {
     test('bütün öğeler açık: oyun kabul eder', () async {
       final m = Map<String, Object?>.from(jsonDecode(mid) as Map)

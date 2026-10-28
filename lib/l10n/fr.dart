@@ -53,6 +53,7 @@ const fr = <String, String>{
   'privacy': 'Options de confidentialité',
   'dPrivacy': 'Modifier le consentement publicitaire',
   'policy': 'Politique de confidentialité',
+  'saveNewer': 'Cette sauvegarde provient d’une version plus récente du jeu. Ta progression est protégée, mais cette version ne l’enregistrera pas : mets le jeu à jour.',
   'discTitle': 'NOUVEL ÉLÉMENT DÉCOUVERT',
   'discTap': 'Touche pour continuer',
   'discAuto': 'DÉBLOQUÉ AVEC LE TEMPS',

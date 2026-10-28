@@ -53,6 +53,7 @@ const pt = <String, String>{
   'privacy': 'Opções de privacidade',
   'dPrivacy': 'Alterar consentimento de anúncios',
   'policy': 'Política de privacidade',
+  'saveNewer': 'Este progresso vem de uma versão mais nova do jogo. Ele está seguro, mas esta versão não vai salvá-lo — atualize o jogo.',
   'discTitle': 'NOVO ELEMENTO DESCOBERTO',
   'discTap': 'Toque para continuar',
   'discAuto': 'DESBLOQUEADO COM O TEMPO',

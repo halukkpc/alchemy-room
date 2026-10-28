@@ -55,6 +55,7 @@ const it = <String, String>{
   'privacy': 'Opzioni privacy',
   'dPrivacy': 'Modifica il consenso agli annunci',
   'policy': 'Informativa sulla privacy',
+  'saveNewer': 'Questo salvataggio proviene da una versione più recente del gioco. I tuoi progressi sono al sicuro, ma questa versione non li salverà: aggiorna il gioco.',
   'discTitle': 'NUOVO ELEMENTO SCOPERTO',
   'discTap': 'Tocca per continuare',
   'discAuto': 'SBLOCCATO COL TEMPO',

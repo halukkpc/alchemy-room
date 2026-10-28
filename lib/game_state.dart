@@ -14,6 +14,9 @@ import 'strings.dart';
 
 const _prefsKey = 'simya.v1';
 
+/// Kayıt biçiminin sürümü; biçim değişince artırılır. Kayıtta yoksa 1.
+const saveVersion = 1;
+
 /// Satın alma ayrıca burada da tutulur: ana kayıt bozulsa ya da silinse de
 /// reklamsız hakkı kaybolmaz (iOS'ta ancak oyuncu geri yükleyince dönerdi).
 const _adFreeKey = 'simya.adFree';
@@ -125,6 +128,14 @@ class GameState extends ChangeNotifier {
   bool celebrating = false;
 
   String? _activeHintKey; // gösterilmiş ama henüz çözülmemiş ipucu
+
+  /// Açılışta oyuncuya gösterilecek kayıt notu (metin anahtarı), ör.
+  /// `saveNewer`. Ana ekran bir kez gösterip [saveNotice]'ı temizler.
+  String? saveNotice;
+
+  /// Kayıt bu sürümden daha yeni bir biçimde: okunduğu kadar okunur ama
+  /// üzerine yazılmaz (eski sürüme dönen oyuncunun ilerlemesi silinmesin).
+  bool _readOnly = false;
 
   /// Üst üste yeni öğe çıkarmayan birleştirme sayısı (tarifsiz çift ya da
   /// zaten bilinen sonuç). Kaydedilmez; keşifte ve ipucunda sıfırlanır.
@@ -501,6 +512,10 @@ class GameState extends ChangeNotifier {
     try {
       final raw = _prefs.getString(_prefsKey);
       if (raw != null) d = _pick<Map>(jsonDecode(raw));
+      if ((_pick<int>(d?['v']) ?? 1) > saveVersion) {
+        _readOnly = true;
+        saveNotice = 'saveNewer';
+      }
     } catch (e) {
       debugPrint('Kayıt okunamadı: $e');
     }
@@ -575,9 +590,11 @@ class GameState extends ChangeNotifier {
       values.where((v) => keyOf(v) == key).firstOrNull;
 
   void _save() {
+    if (_readOnly) return;
     _prefs.setString(
       _prefsKey,
       jsonEncode({
+        'v': saveVersion,
         'found': found,
         'fresh': fresh.toList(),
         'opusShown': opusShown,

@@ -26,6 +26,7 @@ class StartScreen extends StatelessWidget {
         children: [
           const RepaintBoundary(child: CustomPaint(painter: _StarField())),
           _PendingCelebrations(game: game),
+          _SaveNotice(game: game),
           SafeArea(
             child: ListenableBuilder(
               listenable: game,
@@ -241,6 +242,49 @@ class _PendingCelebrationsState extends State<_PendingCelebrations> {
     if (!widget.game.hasCelebrations) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) showCelebrations(context, widget.game);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// Kayıtla ilgili bir not varsa (ör. kayıt daha yeni bir sürümden) açılışta
+/// bir kez gösterir.
+class _SaveNotice extends StatefulWidget {
+  const _SaveNotice({required this.game});
+  final GameState game;
+
+  @override
+  State<_SaveNotice> createState() => _SaveNoticeState();
+}
+
+class _SaveNoticeState extends State<_SaveNotice> {
+  @override
+  void initState() {
+    super.initState();
+    final key = widget.game.saveNotice;
+    if (key == null) return;
+    widget.game.saveNotice = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final g = widget.game;
+      showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(
+            g.t(key),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.ink2),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(g.t('hintClose')),
+            ),
+          ],
+        ),
+      );
     });
   }
 

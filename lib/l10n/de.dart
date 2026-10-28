@@ -53,6 +53,7 @@ const de = <String, String>{
   'privacy': 'Datenschutzoptionen',
   'dPrivacy': 'Werbeeinwilligung ändern',
   'policy': 'Datenschutzerklärung',
+  'saveNewer': 'Dieser Spielstand stammt aus einer neueren Version des Spiels. Dein Fortschritt bleibt erhalten, wird von dieser Version aber nicht gespeichert – bitte aktualisiere das Spiel.',
   'discTitle': 'NEUES ELEMENT ENTDECKT',
   'discTap': 'Tippen zum Fortfahren',
   'discAuto': 'MIT DER ZEIT FREIGESCHALTET',
