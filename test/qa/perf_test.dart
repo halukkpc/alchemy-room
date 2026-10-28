@@ -225,6 +225,7 @@ void main() {
     }
     final bench = tester.state<WorkbenchState>(find.byType(Workbench));
     final rows = <String>[];
+    final perFrame = <int, int>{};
     for (final n in [2, 25, 50, 100]) {
       bench.clear();
       await tester.pump(const Duration(seconds: 1));
@@ -245,14 +246,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
       });
       final total = counts.values.fold(0, (a, b) => a + b);
+      perFrame[n] = total ~/ 32;
       rows.add(
         '$n parça → kare başına ${total ~/ 32} widget kurulumu '
         '(PieceView ${(counts['PieceView'] ?? 0) ~/ 32})',
       );
     }
-    out.add(
-      'Sürüklerken tezgâh her karede bütün parçaları yeniden kurar: '
-      '${rows.join('; ')}.',
-    );
+    out.add('Sürüklerken kare başına kurulum (B14): ${rows.join('; ')}.');
+    // Duran parçalar yeniden kurulmamalı: 100 parçada da 2 parçadaki kadar.
+    expect(perFrame[100]!, lessThanOrEqualTo(perFrame[2]! + 20));
   });
 }

@@ -439,7 +439,7 @@ class WorkbenchState extends State<Workbench> {
         clipBehavior: Clip.none,
         children: [
           _intro(),
-          for (final p in List.of(_pieces)) _pieceWidget(p),
+          for (final p in List.of(_pieces)) _cachedPiece(p),
           _noticeBox(),
         ],
       );
@@ -529,6 +529,38 @@ class WorkbenchState extends State<Workbench> {
       ),
     ),
   );
+
+  /// Son kurulan parça widget'ları ve kurulurken baktıkları durum. Sürüklerken
+  /// tezgâh her karede yeniden kurulur; durumu değişmeyen parçanın aynı widget
+  /// nesnesi döndüğü için Flutter onu baştan kurmaz (100 parçada kare başına
+  /// 1700 kurulum yerine yalnızca sürüklenen ve vurgulanan parça).
+  final _built = <int, (Object, Widget)>{};
+
+  Widget _cachedPiece(PieceData p) {
+    final dragged = identical(_dragging, p);
+    final state = (
+      p.id,
+      p.pos,
+      p.gone,
+      p.fresh,
+      p.shake,
+      identical(_hot, p),
+      dragged,
+      dragged && widget.zone.value.removing,
+      game.lang,
+      game.pieceSize,
+      game.reduceMotion,
+    );
+    final hit = _built[p.uid];
+    if (hit != null && hit.$1 == state) return hit.$2;
+    if (_built.length > _pieces.length * 2) {
+      final live = {for (final q in _pieces) q.uid};
+      _built.removeWhere((uid, _) => !live.contains(uid));
+    }
+    final w = _pieceWidget(p);
+    _built[p.uid] = (state, w);
+    return w;
+  }
 
   Widget _pieceWidget(PieceData p) {
     final it = game.book.items[p.id]!;
