@@ -3,7 +3,7 @@
 Tarih: 2026-10-28 · Branch: `qa/stress-test` · Sürüm: 1.0.0+2 (tarif kitabı 0.9.0)
 Kapsam: 7 aşama (tarif grafı, özellik/fuzz, kayıt saldırısı, arayüz stresi, performans, yaşam döngüsü, kod denetimi) + Galaxy S23 üzerinde cihaz ölçümleri.
 
-> **Güncelleme (2026-10-28, düzeltmelerden sonra):** 22 bulgudan 18'i düzeltildi, B21 kısmen; B9 ve B16 gerekçesiyle bırakıldı, B13 cihazda tekrarlanmadığı için kapandı. Her düzeltme ayrı commit, ardından tam test paketi. Paket **364 test, hepsi geçiyor** (QA öncesi 195 + QA 169). Açık kalanlar ve gerekçeleri en altta, "Düzeltmeler" bölümünde. Cihazda yeniden doğrulama (B17 uçak modu, B14 kare süresi) telefon bağlıyken yapılacak.
+> **Güncelleme (2026-10-28, düzeltmelerden sonra):** 22 bulgudan 18'i düzeltildi, B21 kısmen; B9 ve B16 gerekçesiyle bırakıldı, B13 cihazda tekrarlanmadığı için kapandı. Her düzeltme ayrı commit, ardından tam test paketi. Paket **364 test, hepsi geçiyor** (QA öncesi 195 + QA 169). Açık kalanlar ve gerekçeleri en altta, "Düzeltmeler" bölümünde. B17 ve B14 düzeltmeleri cihazda doğrulandı (qa/cihaz_olcumleri.md).
 
 **Kritik bulgu yok.** Oyunun çekirdeği sağlam: hiçbir durumda kilitlenme yok (matematiksel olarak kanıtlandı), 5 milyon rastgele hamlede hiçbir değişmez bozulmadı, kayıt atomik ve bozuk kayıtların neredeyse hepsinde çökme yok. Bulguların ağırlığı reklam/ipucu akışında, kayıt sağlamlığının kenarlarında ve küçük ekranlarda.
 
@@ -35,7 +35,7 @@ Yayından önce **önerilen** (karar senin):
 
 | # | Aşama | Başlık | Önem | Zorluk | Durum |
 |---|---|---|---|---|---|
-| B17 | 6 | Çevrimdışı ilk açılışta reklamlar başlamıyor | Yüksek | Kolay | Düzeltildi (80c231a) · cihazda yeniden doğrulanacak |
+| B17 | 6 | Çevrimdışı ilk açılışta reklamlar başlamıyor | Yüksek | Kolay | Düzeltildi (80c231a), cihazda doğrulandı |
 | B1 | 2 | Gösterilen ipucu kaydedilmiyor, yeniden hak harcanıyor | Yüksek | Kolay | Düzeltildi (c42dea2) |
 | B2 | 2 | Reklamla alınan ipucu için yeniden reklam (B1'in sonucu) | Yüksek | (B1 ile) | Düzeltildi (c42dea2) |
 | B8 | 3 | Kayıtta sürüm yok; eski sürüm yeni kaydı ezer | Yüksek | Kolay | Düzeltildi (30aabf6) |
@@ -43,7 +43,7 @@ Yayından önce **önerilen** (karar senin):
 | B21 | 7 | Global hata yakalayıcı / hata raporlama yok | Orta | Kolay | Kısmen (ec8ac89): yakalayıcı var; servis kararı sende |
 | B10 | 4 | 280 dp genişlikte taşmalar | Orta | Kolay | Düzeltildi (b82bfff) |
 | B4 | 3 | Bozuk kayıt sessizce eziliyor | Orta | Kolay–orta | Düzeltildi (c89e930) |
-| B14 | 5 | Sürüklerken bütün parçalar yeniden kuruluyor | Orta | Orta | Düzeltildi (551603b) · cihazda yeniden ölçülecek |
+| B14 | 5 | Sürüklerken bütün parçalar yeniden kuruluyor | Orta | Orta | Düzeltildi (551603b), cihazda doğrulandı |
 | B19 | 6 | Reklam/mağaza hataları yakalanmıyor | Düşük | Kolay | Düzeltildi (8a78fdc) |
 | B18 | 6 | Saat geri alınınca geçiş reklamı susuyor | Düşük | Kolay | Düzeltildi (116e4e3) |
 | B7 | 3 | Disk doluyken yazma hatası okunmuyor | Düşük | Kolay | Düzeltildi (11bf178) |
@@ -240,6 +240,6 @@ Her bulgu ayrı commit; her commit'ten sonra bütün paket çalıştırıldı. D
 - **B21 (hata raporlama servisi):** Yakalayıcı kuruldu; Crashlytics gibi bir servis senin Firebase projeni ve mağaza gizlilik formlarının güncellenmesini gerektirir. Karar senin; eklenirse `installErrorHandlers()` içinden beslenir.
 - **D1–D4:** Tasarım notları; oyun tasarımı kararı.
 
-### Cihazda yeniden doğrulanacaklar (telefon bağlıyken)
-- **B17:** Temiz kurulum + uçak modu → aç → uçak modunu kapat → uygulamayı arka plana alıp öne getir: reklam SDK'sı başlamalı (günlükte "Ads" satırları).
-- **B14:** `flutter drive --profile --no-dds -d <cihaz> --driver=test_driver/perf_driver.dart --target=integration_test/device_perf_test.dart` → 100 parçada %90 kare kurulumu 16 ms altında olmalı.
+### Cihazda doğrulama (Galaxy S23, profil)
+- **B17:** Uçak modunda temiz açılış → bağlantı geldi → uygulama arka plana alınıp öne getirildi (aynı süreç): 30 sn içinde reklam SDK'sı başladı (14 kayıt; düzeltmeden önce 0).
+- **B14:** 100 parçada kare kurulumu %90'da 23,1 → 3,0 ms; bütçeyi aşan kare 15 → 0; 3 sn'de 87 → 258 kare.

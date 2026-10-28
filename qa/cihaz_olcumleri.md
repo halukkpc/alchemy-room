@@ -32,3 +32,19 @@ Sürüm: profil derlemesi (Google test reklam birimleri), temiz kurulum.
 ## Yapılmadı
 - Güncelleme sonrası ilk açılış: bu branch'te oyun kodu ve kayıt biçimi değişmedi; birim testleri kapsıyor.
 - `pm clear` sonrası reklamsızın mağazadan dönmesi: yan yüklenen profil derlemesinde Play faturalandırma çalışmaz; 2026-10-13'te Play sürümüyle doğrulanmıştı.
+
+## Düzeltmelerden sonra yeniden doğrulama (2026-10-28 akşam, aynı cihaz)
+
+### B14 (551603b)
+| Parça | Kare kurulumu %90 (önce → sonra) | En kötü | Bütçeyi aşan | 3 sn'de kare | Raster %90 |
+|---|---|---|---|---|---|
+| 2 | 4,8 → 4,7 ms | 8,5 ms | 0 → 0 | 255 → 260 | 4,2 ms |
+| 50 | 17,5 → 3,4 ms | 4,4 ms | 21 → 0 | 112 → 258 | 6,3 ms |
+| 100 | 23,1 → 3,0 ms | 3,9 ms | 15 → 0 | 87 → 258 | 6,8 ms |
+
+Ansiklopedi 100× aç/kapat: RSS 252 → 338 → 330 → 335 → 342 MB (düz).
+
+### B17 (80c231a)
+1. Temiz veri, uçak modu, uygulama açıldı → `Rıza bilgisi alınamadı`; reklam SDK kaydı 0.
+2. Uçak modu kapatıldı, uygulamaya dokunmadan 10 sn → 0 (yeniden deneme öne gelişte ve ipucunda).
+3. Arka plana alıp öne getirme, aynı süreç (pid 13618) → 30 sn içinde 14 SDK kaydı: **reklamlar başladı**. Düzeltmeden önce bu adımda 0'dı.
