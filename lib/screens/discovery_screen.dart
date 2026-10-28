@@ -178,12 +178,16 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                       const Spacer(flex: 4),
                       FadeTransition(
                         opacity: _tapHint,
-                        child: Text(
-                          g.t('discTap'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: AppColors.ink3,
-                            fontSize: 14,
+                        // Tek satır: alta ayrılan yer (72) iki satıra yetmez.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            g.t('discTap'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.ink3,
+                              fontSize: 14,
+                            ),
                           ),
                         ),
                       ),
@@ -351,21 +355,25 @@ class _Recipe extends StatelessWidget {
       fontSize: 20,
       fontWeight: FontWeight.w700,
     );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        tile(a),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          child: Text('+', style: op),
-        ),
-        tile(b),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          child: Text('=', style: op),
-        ),
-        tile(result),
-      ],
+    // Dar ekranda büyük yazıyla sığmazsa orantılı küçülür.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          tile(a),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10),
+            child: Text('+', style: op),
+          ),
+          tile(b),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10),
+            child: Text('=', style: op),
+          ),
+          tile(result),
+        ],
+      ),
     );
   }
 }

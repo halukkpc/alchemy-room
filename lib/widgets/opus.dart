@@ -44,30 +44,34 @@ class OpusTrack extends StatelessWidget {
           if (game.has(s.id)) game.label(s),
       ].join(', '),
       container: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (i, s) in stages.indexed) ...[
-            if (i > 0)
-              Container(
-                width: gap,
-                height: 2,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(1),
-                  gradient: game.has(stages[i - 1].id) && game.has(s.id)
-                      ? LinearGradient(
-                          colors: [
-                            opusColor(stages[i - 1].id).withValues(alpha: .7),
-                            opusColor(s.id).withValues(alpha: .7),
-                          ],
-                        )
-                      : null,
-                  color: Colors.white.withValues(alpha: .1),
+      // Dar ekranda (katlanabilir kapak ekranı) sıra sığmazsa orantılı küçülür.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, s) in stages.indexed) ...[
+              if (i > 0)
+                Container(
+                  width: gap,
+                  height: 2,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(1),
+                    gradient: game.has(stages[i - 1].id) && game.has(s.id)
+                        ? LinearGradient(
+                            colors: [
+                              opusColor(stages[i - 1].id).withValues(alpha: .7),
+                              opusColor(s.id).withValues(alpha: .7),
+                            ],
+                          )
+                        : null,
+                    color: Colors.white.withValues(alpha: .1),
+                  ),
                 ),
-              ),
-            _Stage(game: game, item: s, size: size, current: s.id == current),
+              _Stage(game: game, item: s, size: size, current: s.id == current),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

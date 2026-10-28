@@ -583,20 +583,25 @@ class _PrimaryButton extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, size: 26, color: const Color(0xFF2B1A00)),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: serif.copyWith(
-              color: const Color(0xFF2B1A00),
-              fontSize: 19,
-              letterSpacing: 1.2,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      // Uzun çeviri dar ekranda büyük yazıyla sığmazsa orantılı küçülür.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 26, color: const Color(0xFF2B1A00)),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: serif.copyWith(
+                color: const Color(0xFF2B1A00),
+                fontSize: 19,
+                letterSpacing: 1.2,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

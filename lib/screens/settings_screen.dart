@@ -293,7 +293,10 @@ class _RowHead extends StatelessWidget {
   final Widget? trailing;
 
   @override
-  Widget build(BuildContext context) => Row(
+  Widget build(BuildContext context) =>
+      LayoutBuilder(builder: (context, box) => _row(box.maxWidth));
+
+  Widget _row(double width) => Row(
     children: [
       SizedBox(
         width: 28,
@@ -319,7 +322,17 @@ class _RowHead extends StatelessWidget {
           ],
         ),
       ),
-      ?trailing,
+      // Dar ekranda büyük yazıyla (fiyat düğmesi) başlığı itmesin: en çok
+      // satırın yarısı, sığmazsa orantılı küçülür.
+      if (trailing case final t?)
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width / 2),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
+            child: t,
+          ),
+        ),
     ],
   );
 }
