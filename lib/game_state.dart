@@ -218,7 +218,13 @@ class GameState extends ChangeNotifier {
   /// ilk kare çizildikten sonra çağrılır. Biri takılırsa öteki beklemez:
   /// mağaza cevap vermese de ödüllü reklamla ipucu alınabilmeli.
   Future<void> startServices() async {
-    await Future.wait([store.start(grantAdFree), ads.start()]);
+    // Hata yukarı çıkmaz: main bunu beklemeden çağırır.
+    Future<void> guard(String what, Future<void> f) =>
+        f.catchError((Object e) => debugPrint('$what başlatılamadı: $e'));
+    await Future.wait([
+      guard('Mağaza', store.start(grantAdFree)),
+      guard('Reklamlar', ads.start()),
+    ]);
   }
 
   /// İlk açılışta oyunun dili: telefonun dili destekleniyorsa o,
@@ -403,9 +409,15 @@ class GameState extends ChangeNotifier {
 
   /// Ödüllü reklam izletir; ödül hak edildiyse true.
   Future<bool> watchRewarded() async {
-    final earned = await ads.showRewarded();
-    _lastAd = _clock();
-    return earned;
+    try {
+      final earned = await ads.showRewarded();
+      _lastAd = _clock();
+      return earned;
+    } catch (e) {
+      // Reklam gösterilemedi: ödül yok, aralık başlamaz.
+      debugPrint('Ödüllü reklam gösterilemedi: $e');
+      return false;
+    }
   }
 
   /// Şimdi bir geçiş reklamı gösterilebilir mi.
@@ -428,7 +440,13 @@ class GameState extends ChangeNotifier {
     // aralık başlamamış sayılır.
     final previous = _lastAd;
     _lastAd = _clock();
-    if (!await ads.showInterstitial()) {
+    var shown = false;
+    try {
+      shown = await ads.showInterstitial();
+    } catch (e) {
+      debugPrint('Geçiş reklamı gösterilemedi: $e');
+    }
+    if (!shown) {
       _lastAd = previous;
       return false;
     }
