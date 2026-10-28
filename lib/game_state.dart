@@ -229,6 +229,10 @@ class GameState extends ChangeNotifier {
     _found.add(id);
     _foundSet.add(id);
     fresh.add(id);
+    // Çözülen ipucu artık gösterilen ipucu değil; kayda da eskisi yazılmasın.
+    if (_activeHintKey case final k? when book.recipes[k] == id) {
+      _activeHintKey = null;
+    }
     misses = 0;
     if (++hintProgress >= hintEvery) {
       hintProgress = 0;
@@ -526,6 +530,12 @@ class GameState extends ChangeNotifier {
         final h = _pick<Map>(d['hints']) ?? const {};
         hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(0, 9999);
         hintProgress = (_pick<int>(h['progress']) ?? 0).clamp(0, hintEvery - 1);
+        // Gösterilmiş ama çözülmemiş ipucu yeniden hak istemesin.
+        final active = _pick<String>(h['active']);
+        final res = book.recipes[active];
+        if (res != null && !has(res) && active!.split('|').every(has)) {
+          _activeHintKey = active;
+        }
         adFree = _pick<bool>(d['adFree']) ?? false;
         adsSinceOffer = (_pick<int>(d['adsSinceOffer']) ?? 0).clamp(0, 9999);
         final s = _pick<Map>(d['settings']) ?? const {};
@@ -571,7 +581,11 @@ class GameState extends ChangeNotifier {
         'found': found,
         'fresh': fresh.toList(),
         'opusShown': opusShown,
-        'hints': {'charges': hintCharges, 'progress': hintProgress},
+        'hints': {
+          'charges': hintCharges,
+          'progress': hintProgress,
+          'active': _activeHintKey,
+        },
         'adFree': adFree,
         'adsSinceOffer': adsSinceOffer,
         'settings': {
