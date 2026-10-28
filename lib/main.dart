@@ -1,3 +1,5 @@
+import 'dart:ui' show PlatformDispatcher;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,6 +9,7 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  installErrorHandlers();
   SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Yeni Android sürümleri uygulamayı kenardan kenara çizer ve gezinme
   // çubuğu rengini yok sayar; 3 tuşlu gezinmede üstüne gri bir kontrast
@@ -25,6 +28,22 @@ Future<void> main() async {
   final game = await GameState.create();
   runApp(AlchemyApp(game: game));
   WidgetsBinding.instance.addPostFrameCallback((_) => game.startServices());
+}
+
+/// Yakalanmamış bütün hatalar tek yerden günlüğe yazılır (yayın sürümünde
+/// de logcat / Xcode konsolunda görünür). Bir hata raporlama servisi
+/// eklenirse buradan beslenir.
+void installErrorHandlers() {
+  final present = FlutterError.onError;
+  FlutterError.onError = (details) {
+    present?.call(details);
+    debugPrint('Yakalanmamış hata (çizim): ${details.exceptionAsString()}');
+  };
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Yakalanmamış hata: $error\n$stack');
+    // İşlendi: uygulama sürer (Dart hataları zaten süreci öldürmez).
+    return true;
+  };
 }
 
 /// Oyunun izin verdiği en büyük yazı ölçeği (sistem ayarı daha büyük olsa da).

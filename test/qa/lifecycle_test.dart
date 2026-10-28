@@ -3,9 +3,13 @@
 // yeniden oynama. Cihaz gerektirenler (temiz kurulum, güncelleme, veri silme)
 // raporda ayrıca listelenir. Notlar qa/asama6_yasam.md'ye yazılır.
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:alchemy_room/game_state.dart';
+import 'package:alchemy_room/main.dart' show installErrorHandlers;
+import 'package:alchemy_room/models.dart';
 import 'package:alchemy_room/screens/discovery_screen.dart';
 import 'package:alchemy_room/screens/start_screen.dart';
 import 'package:alchemy_room/widgets/workbench.dart';
@@ -256,6 +260,55 @@ void main() {
         'reklam başlatma yeniden çağrılıyor (AdMobAds: başlamadıysa rıza '
         'sorgusu, başladıysa eksik reklamı hemen yükleme).',
       );
+    });
+  });
+
+  group('hata kaydı (B20, B21)', () {
+    late List<String> logs;
+    setUp(() {
+      logs = [];
+      final old = debugPrint;
+      debugPrint = (m, {wrapWidth}) => logs.add('$m');
+      addTearDown(() => debugPrint = old);
+    });
+
+    test('yakalanmamış hatalar günlüğe yazılır, uygulama sürer', () {
+      final oldFlutter = FlutterError.onError;
+      final oldPlatform = PlatformDispatcher.instance.onError;
+      addTearDown(() {
+        FlutterError.onError = oldFlutter;
+        PlatformDispatcher.instance.onError = oldPlatform;
+      });
+      FlutterError.onError = (_) {}; // test çerçevesinin işleyicisi yerine
+      installErrorHandlers();
+      expect(
+        PlatformDispatcher.instance.onError!(
+          StateError('asenkron'),
+          StackTrace.empty,
+        ),
+        isTrue,
+      );
+      FlutterError.onError!(
+        FlutterErrorDetails(exception: StateError('çizim')),
+      );
+      expect(logs.join(' '), allOf(contains('asenkron'), contains('çizim')));
+    });
+
+    test('ansiklopedi okunamazsa metinsiz açılır ve hata yazılır', () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMessageHandler('flutter/assets', (key) async {
+        final name = utf8.decode(key!.buffer.asUint8List());
+        return name.contains('encyclopedia.json')
+            ? ByteData.sublistView(utf8.encode('{bozuk'))
+            : null;
+      });
+      addTearDown(
+        () => messenger.setMockMessageHandler('flutter/assets', null),
+      );
+      final lore = await Lore.load();
+      expect(lore.ids, isEmpty);
+      expect(logs.join(), contains('Ansiklopedi okunamadı'));
     });
   });
 

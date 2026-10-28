@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
 
 class Item {
@@ -202,7 +203,9 @@ class Lore {
         jsonDecode(await rootBundle.loadString('encyclopedia.json'))
             as Map<String, dynamic>,
       );
-    } catch (_) {
+    } catch (e) {
+      // Ansiklopedi metinsiz açılır; oyun sürer ama hata görünür olsun.
+      debugPrint('Ansiklopedi okunamadı: $e');
       return const Lore.empty();
     }
   }
