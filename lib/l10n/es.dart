@@ -53,6 +53,9 @@ const es = <String, String>{
   'privacy': 'Opciones de privacidad',
   'dPrivacy': 'Cambiar el consentimiento de anuncios',
   'policy': 'Política de privacidad',
+  'saveLost': 'No se pudo leer tu partida, así que ha empezado una nueva.',
+  'saveRecovered':
+      'Tu partida estaba dañada; se recuperaron {n} de tus descubrimientos.',
   'saveNewer': 'Esta partida viene de una versión más reciente del juego. Tu progreso está a salvo, pero esta versión no lo guardará: actualiza el juego.',
   'discTitle': 'NUEVO ELEMENTO DESCUBIERTO',
   'discTap': 'Toca para continuar',

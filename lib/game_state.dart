@@ -21,6 +21,9 @@ const saveVersion = 1;
 /// reklamsız hakkı kaybolmaz (iOS'ta ancak oyuncu geri yükleyince dönerdi).
 const _adFreeKey = 'simya.adFree';
 
+/// Okunamayan ana kayıt, üzerine yeni oyun yazılmadan önce buraya taşınır.
+const _brokenKey = 'simya.v1.bozuk';
+
 /// Dokunsal geri bildirim şiddeti; ayarlardaki seviyeye göre gerçek titreşime çevrilir.
 enum Haptic { tick, soft, hard }
 
@@ -132,6 +135,9 @@ class GameState extends ChangeNotifier {
   /// Açılışta oyuncuya gösterilecek kayıt notu (metin anahtarı), ör.
   /// `saveNewer`. Ana ekran bir kez gösterip [saveNotice]'ı temizler.
   String? saveNotice;
+
+  /// Bozuk kayıttan kurtarılan keşif sayısı (temel öğeler hariç).
+  int salvaged = 0;
 
   /// Kayıt bu sürümden daha yeni bir biçimde: okunduğu kadar okunur ama
   /// üzerine yazılmaz (eski sürüme dönen oyuncunun ilerlemesi silinmesin).
@@ -518,9 +524,10 @@ class GameState extends ChangeNotifier {
   /// kayıtta kalır.
   void _restore(String? deviceLanguage) {
     Map? d;
+    Object? stored;
     try {
-      final raw = _prefs.getString(_prefsKey);
-      if (raw != null) d = _pick<Map>(jsonDecode(raw));
+      stored = _prefs.get(_prefsKey);
+      if (stored is String) d = _pick<Map>(jsonDecode(stored));
       if ((_pick<int>(d?['v']) ?? 1) > saveVersion) {
         _readOnly = true;
         saveNotice = 'saveNewer';
@@ -528,6 +535,7 @@ class GameState extends ChangeNotifier {
     } catch (e) {
       debugPrint('Kayıt okunamadı: $e');
     }
+    if (stored != null && d == null) _salvage(stored);
     if (d == null && deviceLanguage != null) {
       lang = startLanguage(deviceLanguage);
     }
@@ -590,6 +598,27 @@ class GameState extends ChangeNotifier {
     // Bu anahtardan önceki kayıtlarda satın alma yalnızca ana kayıttaydı.
     if (adFree && !backedUp) _prefs.setBool(_adFreeKey, true);
     adFree = adFree || backedUp;
+  }
+
+  /// Okunamayan kayıt: ilk kayıtta ezilmeden önce [_brokenKey]'e saklanır,
+  /// yarım kalmış JSON'daki tam kimlikler kurtarılır ve oyuncuya not düşer.
+  void _salvage(Object stored) {
+    final raw = '$stored';
+    _prefs.setString(_brokenKey, raw);
+    final list = raw.indexOf('"found":[');
+    final ids = list < 0
+        ? const <String>[]
+        : [
+            // Kapanış tırnağı olan kimlikler tamdır; yarım kalan sonuncusu atılır.
+            for (final m in RegExp(
+              r'"([^"\\]+)"(?=\s*(,|$))',
+            ).allMatches(raw.substring(list + 9).split(']').first))
+              if (book.items.containsKey(m[1])) m[1]!,
+          ];
+    found = {...ids}.toList();
+    salvaged = found.where((id) => !book.items[id]!.base).length;
+    saveNotice = salvaged > 0 ? 'saveRecovered' : 'saveLost';
+    debugPrint('Bozuk kayıt saklandı; $salvaged keşif kurtarıldı.');
   }
 
   static T? _pick<T>(Object? v) => v is T ? v : null;

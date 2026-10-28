@@ -53,6 +53,8 @@ const pt = <String, String>{
   'privacy': 'Opções de privacidade',
   'dPrivacy': 'Alterar consentimento de anúncios',
   'policy': 'Política de privacidade',
+  'saveLost': 'Não foi possível ler seu progresso, então um novo jogo começou.',
+  'saveRecovered': 'Seu progresso estava danificado; {n} das suas descobertas foram recuperadas.',
   'saveNewer': 'Este progresso vem de uma versão mais nova do jogo. Ele está seguro, mas esta versão não vai salvá-lo — atualize o jogo.',
   'discTitle': 'NOVO ELEMENTO DESCOBERTO',
   'discTap': 'Toque para continuar',

@@ -63,6 +63,8 @@ const _tr = <String, String>{
   'privacy': 'Gizlilik seçenekleri',
   'dPrivacy': 'Reklam izinlerini değiştir',
   'policy': 'Gizlilik politikası',
+  'saveLost': 'Kayıt okunamadı, yeni bir oyun başladı.',
+  'saveRecovered': 'Kayıt bozulmuştu; keşiflerinden {n} tanesi kurtarıldı.',
   'saveNewer': 'Bu kayıt oyunun daha yeni bir sürümünden. İlerlemen korunuyor ama bu sürüm onu kaydetmeyecek; lütfen oyunu güncelle.',
   'discTitle': 'YENİ ÖĞE KEŞFEDİLDİ',
   'discTap': 'Devam etmek için dokun',
@@ -197,6 +199,9 @@ const _en = <String, String>{
   'privacy': 'Privacy options',
   'dPrivacy': 'Change ad consent',
   'policy': 'Privacy policy',
+  'saveLost': 'Your save couldn’t be read, so a new game has started.',
+  'saveRecovered':
+      'Your save was damaged; {n} of your discoveries were recovered.',
   'saveNewer': 'This save comes from a newer version of the game. Your progress is safe, but this version won’t save it — please update the game.',
   'discTitle': 'NEW ITEM DISCOVERED',
   'discTap': 'Tap to continue',

@@ -249,8 +249,8 @@ class _PendingCelebrationsState extends State<_PendingCelebrations> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-/// Kayıtla ilgili bir not varsa (ör. kayıt daha yeni bir sürümden) açılışta
-/// bir kez gösterir.
+/// Kayıtla ilgili bir not varsa (kayıt daha yeni bir sürümden, bozuktu ve
+/// kurtarıldı ya da okunamadı) açılışta bir kez gösterir.
 class _SaveNotice extends StatefulWidget {
   const _SaveNotice({required this.game});
   final GameState game;
@@ -273,7 +273,7 @@ class _SaveNoticeState extends State<_SaveNotice> {
         context: context,
         builder: (ctx) => AlertDialog(
           content: Text(
-            g.t(key),
+            g.t(key).replaceAll('{n}', '${g.salvaged}'),
             textAlign: TextAlign.center,
             style: const TextStyle(color: AppColors.ink2),
           ),

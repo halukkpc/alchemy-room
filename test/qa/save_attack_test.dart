@@ -273,7 +273,8 @@ void main() {
     test('bozuk kayıt kurtarılamayınca silinmeden saklanır', () async {
       // Oyuncu bilgilendirilemiyorsa en azından veri geri getirilebilmeli.
       final o = await open({key: mid.substring(0, mid.length ~/ 2)});
-      expect(o.found, 5);
+      // B4 düzeltmesinden önce burada ilerlemenin tamamı gidiyordu (5).
+      expect(o.found, greaterThan(5), reason: 'kurtarma');
       expect(
         o.rawKept,
         isTrue,
@@ -356,6 +357,47 @@ void main() {
         '${again.found.length} | - | son 17 keşif kayıp; kayıt yarım değil, '
         'tam bir eski an |',
       );
+    });
+  });
+
+  group('bozuk kayıttan kurtarma (B4)', () {
+    test('yarım kayıt: tam kimlikler kurtarılır, bozuk metin saklanır, not '
+        'düşer', () async {
+      final half = mid.substring(0, mid.length ~/ 2);
+      SharedPreferences.setMockInitialValues({key: half});
+      final prefs = await SharedPreferences.getInstance();
+      final g = GameState(book, prefs);
+      final all = (jsonDecode(mid)['found'] as List).cast<String>();
+      expect(g.found.length, greaterThan(book.baseItems.length));
+      // Kurtarılan, kaydın baştan aynı sıradaki parçası.
+      expect(g.found, orderedEquals(all.take(g.found.length)));
+      expect(g.saveNotice, 'saveRecovered');
+      expect(g.salvaged, g.found.length - book.baseItems.length);
+      g.discover(g.findHint()!.result.id);
+      expect(prefs.getString('simya.v1.bozuk'), half);
+      rows.add(
+        '| kurtarma: kaydın ilk yarısı | hayır | ${g.found.length} | evet '
+        '(simya.v1.bozuk) | ${g.salvaged} keşif kurtarıldı, "saveRecovered" notu |',
+      );
+    });
+
+    test('hiçbir şey kurtarılamazsa yeni oyun ve "okunamadı" notu', () async {
+      for (final bad in <Object>['{"fou', '[]', 42]) {
+        SharedPreferences.setMockInitialValues({key: bad});
+        final prefs = await SharedPreferences.getInstance();
+        final g = GameState(book, prefs);
+        expect(g.found.length, book.baseItems.length, reason: '$bad');
+        expect(g.saveNotice, 'saveLost', reason: '$bad');
+        expect(prefs.getString('simya.v1.bozuk'), '$bad');
+      }
+    });
+
+    test('sağlam kayıtta not ya da yedek yok', () async {
+      SharedPreferences.setMockInitialValues({key: mid});
+      final prefs = await SharedPreferences.getInstance();
+      final g = GameState(book, prefs);
+      expect(g.saveNotice, isNull);
+      expect(prefs.getString('simya.v1.bozuk'), isNull);
     });
   });
 
