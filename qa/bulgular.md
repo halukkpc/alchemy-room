@@ -14,11 +14,11 @@
 | B10 | 4 | 280 dp genişlikte (Galaxy Z Fold 1 kapak ekranı) Sarartma ve Taş kutlamasında beş evre sırası 18 px taşıyor (her dil); ×1.3 yazıda ayarlar 12 px, tarif satırı 1.6 px, ru ana ekran düğmesi 20 px | Orta | ui_stress "Galaxy Z Fold kapak" |
 | B11 | 4 | 240×320 dp (Android'in en küçük desteklediği 320 dp'nin altı): ayarlar, madde sayfası, tezgâh başlığı, kutlama, evre sırası, reklamsız önerisi taşıyor | Düşük | ui_stress "çok küçük telefon", "240×320 ×1.3" |
 | B12 | 4 | Birleşmenin sonucu, 120 ms içinde aynı yere bırakılmış parçanın 27 px yakınında beliriyor (üst üste biniyor); `_spawn(res, _clamp(mid))` boş yer aramıyor | Düşük | ui_stress "sonuç belirmeden" (raporlandı) |
-| B13 | 5 | Uzun oturumda bellek büyüyor (test ortamı): ansiklopediyi aç/kapat ≈4 MB, tezgâh ≈2 MB; 1 saatlik karışık oturum 284→1043 MB. Ağaç sabit, görüntü önbelleği sınırlı, leak_tracker temiz | Orta (cihazda doğrulanmadı) | session_test + qa/asama5_oturum.md |
-| B14 | 5 | Sürüklerken tezgâh her karede bütün parçaları yeniden kuruyor: parça başına ≈17 widget; 100 parçada kare başına 1707 kurulum | Düşük–Orta | perf_test "parça sayısıyla" |
+| B13 | 5 | Uzun oturumda bellek büyüyor (test ortamı): ansiklopediyi aç/kapat ≈4 MB, tezgâh ≈2 MB; 1 saatlik karışık oturum 284→1043 MB. Ağaç sabit, görüntü önbelleği sınırlı, leak_tracker temiz | Yok (cihazda tekrarlanmadı: 100× aç/kapat sonrası düz; test motoruna özgü) | session_test + qa/cihaz_olcumleri.md |
+| B14 | 5 | Sürüklerken tezgâh her karede bütün parçaları yeniden kuruyor: parça başına ≈17 widget; 100 parçada kare başına 1707 kurulum. Cihazda (S23): 50 parçada %90 kare 17,5 ms, 100 parçada 23 ms; 3 sn'de 255 → 87 kare | Orta (cihazda doğrulandı) | perf_test "parça sayısıyla" |
 | B15 | 5 | Emoji önbelleğinden çıkan `ui.Image` dispose edilmiyor; yerel bellek GC'ye bırakılıyor | Düşük | kod denetimi (emoji_text.dart:62) |
 | B16 | 5 | 990 KB'lık ansiklopedi ilk kareden önce okunup ayrıştırılıyor (açılışı uzatır) | Düşük | perf_test "açılışın parçaları" |
-| B17 | 6 | Çevrimdışı ilk açılışta rıza bilgisi alınamayınca reklamlar o oturum hiç başlamıyor (`AdMobAds.start` bir kez çağrılıyor, yeniden denenmiyor): hakkı biten oyuncu ipucu reklamını uygulamayı yeniden başlatana dek izleyemez | Orta | kod denetimi (ads.dart:107–127, main.dart:27) |
+| B17 | 6 | Çevrimdışı ilk açılışta rıza bilgisi alınamayınca reklamlar o oturum hiç başlamıyor (`AdMobAds.start` bir kez çağrılıyor, yeniden denenmiyor): hakkı biten oyuncu ipucu reklamını uygulamayı yeniden başlatana dek izleyemez | Orta (cihazda doğrulandı) | kod denetimi + qa/cihaz_olcumleri.md |
 | B18 | 6 | Cihaz saati geri alınınca geçiş reklamı aralığı ve oturum süresi duvar saatiyle ölçüldüğü için reklamlar saat geri gelene dek (ör. 1 gün) hiç gösterilmiyor | Düşük (gelir) | lifecycle "saat 1 gün geri" |
 | B19 | 6 | Reklam/mağaza hataları yakalanmıyor: `startServices` (Future.wait, beklenmeden çağrılıyor), `adBreak` (aralığı da başlatmış sayıyor), ipucu reklamı (`_onHint`) hata fırlatırsa yakalanmamış hata | Düşük (gerçek SDK geri çağrı kullanıyor, nadiren fırlatır) | lifecycle "çevrimdışı ve hizmet hataları" (3 test) |
 | D1 | 1 | 32 öğe hiçbir tarife girmiyor (çıkmaz) | Düşük (tasarım) | graph_test |
@@ -107,7 +107,11 @@
 - Güncelleme sonrası ilk açılış (eski alanlar, silinmiş öğeler, eklenen temel öğe, eksik evreler): mevcut testler kapsıyor (game_state_test "eski sürüm…", edge_state_test "eski kayıtta evreler eksikse…").
 - Düşük depolama: Aşama 3 B7.
 
-## Cihaz oturumunda yapılacaklar (telefon bağlıyken)
+## Cihaz oturumu (2026-10-28) → qa/cihaz_olcumleri.md
+
+Aşağıdaki liste yapıldı; güncelleme ve pm clear sonrası reklamsız dışında.
+
+### Planlanan
 - Temiz kurulum (Play dahili test) → ilk açılış süresi (`adb shell am start -W`), dil seçimi.
 - Uçak modunda ilk kurulum → B17 doğrulaması; bağlantı gelince ipucu reklamı.
 - Üstüne güncelleme (+2 → yeni derleme) → kayıt korunuyor mu.

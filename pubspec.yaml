@@ -54,6 +54,11 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   # Satın alma testleri mağazanın sahte platformunu kurar.
   in_app_purchase_platform_interface: ^1.4.1
+  # Cihazda profil ölçümleri (integration_test/, test_driver/).
+  integration_test:
+    sdk: flutter
+  flutter_driver:
+    sdk: flutter
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
