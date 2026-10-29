@@ -1,6 +1,6 @@
 # Aşama 6 – Yaşam döngüsü ve ortam (otomatik çıktı)
 
-`flutter test test/qa/lifecycle_test.dart` üretir.
+`flutter test test/qa/lifecycle_test.dart --dart-define=QA_REPORT=true` üretir.
 
 - Saat 1 gün geri alındı, 6 dk oynandı: geçiş reklamı gösterilebilir (B18 düzeltildi: aralık monoton saatle).
 - Saat 1 yıl ileri: keşif, ipucu hakkı ve ilerleme aynı kaldı; oyunda zamanla gelen ödül yok ("Zaman" öğesi keşif sayısıyla açılıyor). Uzun arka plan yeni oturum sayılıyor (beklenen).

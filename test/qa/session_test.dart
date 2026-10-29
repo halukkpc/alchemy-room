@@ -17,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
 import '../helpers.dart';
+import 'report.dart';
 import '../layout_test.dart' show tour;
 
 final out = <String>[];
@@ -50,13 +51,13 @@ void main() {
   };
 
   tearDownAll(() {
-    Directory('qa').createSync();
-    File('qa/asama5_oturum.md').writeAsStringSync(
+    writeReport(
+      'qa/asama5_oturum.md',
       '# Aşama 5 – Uzun oturum ve sızıntılar (otomatik çıktı)\n\n'
-      '`flutter test test/qa/session_test.dart` üretir.\n\n'
-      '${out.map((l) => '- $l').join('\n')}\n\n'
-      '## leak_tracker\n\n'
-      '${leaks.isEmpty ? 'Sızıntı yok.' : leaks.toSet().map((l) => '- $l').join('\n')}\n',
+          '`flutter test test/qa/session_test.dart --dart-define=QA_REPORT=true` üretir.\n\n'
+          '${out.map((l) => '- $l').join('\n')}\n\n'
+          '## leak_tracker\n\n'
+          '${leaks.isEmpty ? 'Sızıntı yok.' : leaks.toSet().map((l) => '- $l').join('\n')}\n',
     );
   });
 

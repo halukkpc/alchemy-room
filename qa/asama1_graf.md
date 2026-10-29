@@ -1,6 +1,6 @@
 # Aşama 1 – Tarif grafı (otomatik çıktı)
 
-`flutter test test/qa/graph_test.dart` üretir; elle düzenlemeyin.
+`flutter test test/qa/graph_test.dart --dart-define=QA_REPORT=true` üretir; elle düzenlemeyin.
 
 ## Ham dosya
 

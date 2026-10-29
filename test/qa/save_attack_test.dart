@@ -3,7 +3,6 @@
 // Her durumun sonucu qa/asama3_kayit.md'ye yazılır.
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:alchemy_room/game_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +14,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_platfor
 import 'package:shared_preferences_platform_interface/types.dart';
 
 import '../helpers.dart';
+import 'report.dart';
 
 const key = 'simya.v1';
 
@@ -82,15 +82,15 @@ void main() {
   });
 
   tearDownAll(() {
-    Directory('qa').createSync();
-    File('qa/asama3_kayit.md').writeAsStringSync(
+    writeReport(
+      'qa/asama3_kayit.md',
       '# Aşama 3 – Kayıt saldırısı (otomatik çıktı)\n\n'
-      '`flutter test test/qa/save_attack_test.dart` üretir. "Keşif": açılıp '
-      'bir birleştirme yapıldıktan sonraki keşif sayısı (yeni oyun = 5). '
-      '"Bozuk kayıt duruyor": ilk kayıttan sonra eski metin hâlâ depoda mı.\n\n'
-      '| Durum | Çöktü | Keşif | Bozuk kayıt duruyor | Not |\n'
-      '|---|---|---|---|---|\n'
-      '${rows.join('\n')}\n',
+          '`flutter test test/qa/save_attack_test.dart --dart-define=QA_REPORT=true` üretir. "Keşif": açılıp '
+          'bir birleştirme yapıldıktan sonraki keşif sayısı (yeni oyun = 5). '
+          '"Bozuk kayıt duruyor": ilk kayıttan sonra eski metin hâlâ depoda mı.\n\n'
+          '| Durum | Çöktü | Keşif | Bozuk kayıt duruyor | Not |\n'
+          '|---|---|---|---|---|\n'
+          '${rows.join('\n')}\n',
     );
   });
 

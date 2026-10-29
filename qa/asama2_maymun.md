@@ -1,6 +1,6 @@
 # Aşama 2 – Maymun koşuları (otomatik çıktı)
 
-`flutter test test/qa/monkey_test.dart` üretir.
+`flutter test test/qa/monkey_test.dart --dart-define=QA_REPORT=true` üretir.
 
 | seed | hamle | Taş | sıfırlama | en çok keşif | ms |
 |---|---|---|---|---|---|

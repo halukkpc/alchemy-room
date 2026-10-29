@@ -3,7 +3,6 @@
 // yeniden kurulduğu ve açılışın parçaları. Sonuçlar qa/asama5_performans.md.
 // Mutlak süreler cihazdakinden farklıdır; oranlar ve sayılar karşılaştırılır.
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:alchemy_room/game_state.dart';
 import 'package:alchemy_room/main.dart';
@@ -17,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
+import 'report.dart';
 
 final out = <String>[];
 
@@ -61,12 +61,12 @@ String top(Map<String, int> m, [int n = 8]) {
 
 void main() {
   tearDownAll(() {
-    Directory('qa').createSync();
-    File('qa/asama5_performans.md').writeAsStringSync(
+    writeReport(
+      'qa/asama5_performans.md',
       '# Aşama 5 – Performans (otomatik çıktı)\n\n'
-      '`flutter test test/qa/perf_test.dart` üretir. Test ortamı: masaüstü '
-      'JIT, gerçek çizim yok; cihaz ölçümü değildir.\n\n'
-      '${out.map((l) => '- $l').join('\n')}\n',
+          '`flutter test test/qa/perf_test.dart --dart-define=QA_REPORT=true` üretir. Test ortamı: masaüstü '
+          'JIT, gerçek çizim yok; cihaz ölçümü değildir.\n\n'
+          '${out.map((l) => '- $l').join('\n')}\n',
     );
   });
 

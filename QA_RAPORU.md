@@ -195,7 +195,7 @@ Yayından önce **önerilen** (karar senin):
 | test/qa/lifecycle_test.dart | Aşama 6: saat, çevrimdışı, oyun sonu, sıfırlama |
 | integration_test/device_perf_test.dart + test_driver/perf_driver.dart | Cihaz: kare süreleri, bellek |
 
-Ayrıntılı çıktılar `qa/` altında (`asama1_graf.md` … `asama7_kod_denetimi.md`, `cihaz_olcumleri.md`, `bulgular.md`).
+Ayrıntılı çıktılar `qa/` altında (`asama1_graf.md` … `asama7_kod_denetimi.md`, `cihaz_olcumleri.md`, `bulgular.md`). Testler bu dosyaları yalnızca `--dart-define=QA_REPORT=true` ile yazar; düz `flutter test` çalışma ağacını değiştirmez.
 
 **Düzeltmelerden sonra (2026-10-28, `flutter test`): 364 test, hepsi geçiyor.**
 

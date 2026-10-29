@@ -2,11 +2,11 @@
 // kısaltılmış tekrar adımlarıyla qa/asama2_maymun.md'ye yazılır.
 //
 // Daha çok seed: flutter test test/qa/monkey_test.dart --dart-define=QA_SEEDS=50
-import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import 'report.dart';
 import 'monkey.dart';
 
 const seeds = int.fromEnvironment('QA_SEEDS', defaultValue: 10);
@@ -44,14 +44,14 @@ void main() {
         '${book.total} | ${watch.elapsedMilliseconds} |',
       );
     }
-    Directory('qa').createSync();
-    File('qa/asama2_maymun.md').writeAsStringSync(
+    writeReport(
+      'qa/asama2_maymun.md',
       '# Aşama 2 – Maymun koşuları (otomatik çıktı)\n\n'
-      '`flutter test test/qa/monkey_test.dart` üretir.\n\n'
-      '| seed | hamle | Taş | sıfırlama | en çok keşif | ms |\n'
-      '|---|---|---|---|---|---|\n'
-      '${rows.join('\n')}\n\n'
-      '## Bozulmalar\n\n${bad.isEmpty ? 'Yok.' : bad.join('\n')}\n',
+          '`flutter test test/qa/monkey_test.dart --dart-define=QA_REPORT=true` üretir.\n\n'
+          '| seed | hamle | Taş | sıfırlama | en çok keşif | ms |\n'
+          '|---|---|---|---|---|---|\n'
+          '${rows.join('\n')}\n\n'
+          '## Bozulmalar\n\n${bad.isEmpty ? 'Yok.' : bad.join('\n')}\n',
     );
     expect(bad, isEmpty, reason: bad.join('\n'));
   }, timeout: const Timeout(Duration(minutes: 30)));

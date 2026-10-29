@@ -1,6 +1,6 @@
 # Aşama 3 – Kayıt saldırısı (otomatik çıktı)
 
-`flutter test test/qa/save_attack_test.dart` üretir. "Keşif": açılıp bir birleştirme yapıldıktan sonraki keşif sayısı (yeni oyun = 5). "Bozuk kayıt duruyor": ilk kayıttan sonra eski metin hâlâ depoda mı.
+`flutter test test/qa/save_attack_test.dart --dart-define=QA_REPORT=true` üretir. "Keşif": açılıp bir birleştirme yapıldıktan sonraki keşif sayısı (yeni oyun = 5). "Bozuk kayıt duruyor": ilk kayıttan sonra eski metin hâlâ depoda mı.
 
 | Durum | Çöktü | Keşif | Bozuk kayıt duruyor | Not |
 |---|---|---|---|---|

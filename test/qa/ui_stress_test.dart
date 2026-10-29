@@ -2,7 +2,6 @@
 // açılırken süren sürükleme, birleşmenin ortasında arka plana alma, Büyük
 // Eser evresinin açıldığı birleştirme, geri tuşu seli, 250+ parça, çok küçük
 // ve çok büyük ekranlar, her dilde en uzun adlar ve evre unvanları.
-import 'dart:io';
 
 import 'package:alchemy_room/main.dart';
 import 'package:alchemy_room/screens/craft_screen.dart';
@@ -16,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../edge_widget_test.dart' show centers, collectErrors, setSize;
 import '../helpers.dart';
+import 'report.dart';
 import '../layout_test.dart' show loadRealFonts, tour;
 
 final notes = <String>[];
@@ -85,11 +85,11 @@ int screensOf<T>() => find.byType(T).evaluate().length;
 void main() {
   setUpAll(loadRealFonts);
   tearDownAll(() {
-    Directory('qa').createSync();
-    File('qa/asama4_arayuz.md').writeAsStringSync(
+    writeReport(
+      'qa/asama4_arayuz.md',
       '# Aşama 4 – Arayüz stresi (otomatik çıktı)\n\n'
-      '`flutter test test/qa/ui_stress_test.dart` üretir.\n\n'
-      '${notes.map((n) => '- $n').join('\n')}\n',
+          '`flutter test test/qa/ui_stress_test.dart --dart-define=QA_REPORT=true` üretir.\n\n'
+          '${notes.map((n) => '- $n').join('\n')}\n',
     );
   });
 

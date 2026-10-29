@@ -1,6 +1,6 @@
 # Aşama 4 – Arayüz stresi (otomatik çıktı)
 
-`flutter test test/qa/ui_stress_test.dart` üretir.
+`flutter test test/qa/ui_stress_test.dart --dart-define=QA_REPORT=true` üretir.
 
 - Aynı karede iki bırakma: yalnızca ilk parmak birleştirdi (Lav); çökme yok.
 - Sonuç belirmeden aynı yere bırakılan parça: çökme yok; iki parça 104 px aralıkla duruyor (üst üste binme yok).

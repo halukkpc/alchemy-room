@@ -11,6 +11,7 @@ import 'package:alchemy_room/models.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers.dart';
+import 'report.dart';
 
 final raw =
     jsonDecode(File('recipes.json').readAsStringSync()) as Map<String, dynamic>;
@@ -72,11 +73,11 @@ void step(GameState g, String id) {
 
 void main() {
   tearDownAll(() {
-    Directory('qa').createSync();
-    File('qa/asama1_graf.md').writeAsStringSync(
+    writeReport(
+      'qa/asama1_graf.md',
       '# Aşama 1 – Tarif grafı (otomatik çıktı)\n\n'
-      '`flutter test test/qa/graph_test.dart` üretir; elle düzenlemeyin.\n\n'
-      '$report',
+          '`flutter test test/qa/graph_test.dart --dart-define=QA_REPORT=true` üretir; elle düzenlemeyin.\n\n'
+          '$report',
     );
   });
 
@@ -505,8 +506,7 @@ void main() {
         if (r != null) hits++;
       }
     }
-    Directory('qa').createSync();
-    File('qa/combinations.csv').writeAsStringSync(out.toString());
+    writeReport('qa/combinations.csv', out.toString());
     say('\n## N×N tarama\n');
     say(
       '- ${ids.length} öğe → $rows sırasız çift (kendisiyle dahil); sonuç '

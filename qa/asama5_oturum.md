@@ -1,6 +1,6 @@
 # Aşama 5 – Uzun oturum ve sızıntılar (otomatik çıktı)
 
-`flutter test test/qa/session_test.dart` üretir.
+`flutter test test/qa/session_test.dart --dart-define=QA_REPORT=true` üretir.
 
 - 1 saatlik oturum: 2115 hamle, 688 birleştirme denemesi, 131 ekran değişimi, 173 keşif. Başta eleman 889, RSS 357 MB.
 -   - 16 dk: eleman 1534, parça 8, keşif 57, görüntü önbelleği 12000 KB, RSS 683 MB

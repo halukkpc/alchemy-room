@@ -19,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers.dart';
+import 'report.dart';
 import '../monetization_test.dart' show FakeAds, FakeStore, clockedGame;
 import '../recipe_scan_test.dart' show playThrough;
 
@@ -123,11 +124,11 @@ Future<GameState> almostWon() async {
 
 void main() {
   tearDownAll(() {
-    Directory('qa').createSync();
-    File('qa/asama6_yasam.md').writeAsStringSync(
+    writeReport(
+      'qa/asama6_yasam.md',
       '# Aşama 6 – Yaşam döngüsü ve ortam (otomatik çıktı)\n\n'
-      '`flutter test test/qa/lifecycle_test.dart` üretir.\n\n'
-      '${notes.map((n) => '- $n').join('\n')}\n',
+          '`flutter test test/qa/lifecycle_test.dart --dart-define=QA_REPORT=true` üretir.\n\n'
+          '${notes.map((n) => '- $n').join('\n')}\n',
     );
   });
 
