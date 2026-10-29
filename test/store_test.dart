@@ -19,11 +19,16 @@ class FakeIap extends InAppPurchasePlatform {
 
   /// Mağaza penceresi açıldı mı; null ise açarken hata verir.
   bool? opens = true;
+  bool restoreThrows = false;
   int buys = 0, restores = 0;
   final completed = <PurchaseDetails>[];
 
   /// Geri yüklemede akışa gelecek satın almalar (oyuncunun sahip oldukları).
   List<PurchaseDetails> owned = [];
+
+  /// Varsa geri yüklenen satın almalar, çağrı bittikten bu kadar sonra
+  /// gelir (iOS'ta olduğu gibi).
+  Duration? ownedLate;
 
   @override
   Stream<List<PurchaseDetails>> get purchaseStream => purchases.stream;
@@ -57,7 +62,14 @@ class FakeIap extends InAppPurchasePlatform {
   @override
   Future<void> restorePurchases({String? applicationUserName}) async {
     restores++;
-    if (owned.isNotEmpty) purchases.add(owned);
+    if (restoreThrows) throw PlatformExceptionLike();
+    if (owned.isEmpty) return;
+    final list = owned;
+    if (ownedLate case final d?) {
+      Timer(d, () => purchases.add(list));
+    } else {
+      purchases.add(list);
+    }
   }
 
   /// Akışa bir satın alma durumu gönderir ve işlenmesini bekler.
@@ -103,7 +115,7 @@ void main() {
   setUp(() {
     iap = FakeIap();
     InAppPurchasePlatform.instance = iap;
-    store = AppStore();
+    store = AppStore(restoreWait: const Duration(milliseconds: 300));
   });
   tearDown(() => store.dispose());
 
@@ -129,19 +141,30 @@ void main() {
   });
 
   test(
-    'bekleyen satın alma: meşgul, reklamsız yok; onaylanınca verilir',
+    'bekleyen satın alma: onay beklenir, reklamsız yok; onaylanınca verilir',
     () async {
       final (game, _) = await started();
       await store.buy();
       expect(store.busy.value, isTrue);
       await iap.send(PurchaseStatus.pending);
-      expect(store.busy.value, isTrue);
+      expect(store.pending.value, isTrue);
+      expect(store.busy.value, isFalse, reason: 'geri yükleme kilitlenmez');
       expect(game.adFree, isFalse, reason: 'para alınmadı');
       expect(iap.completed, isEmpty);
+
+      // Onay saatler sürebilir: bu arada ikinci satın alma açılmaz, geri
+      // yükleme yapılabilir.
+      await store.buy();
+      expect(iap.buys, 1);
+      final before = iap.restores;
+      expect(await store.restore(), isTrue);
+      expect(iap.restores, before + 1);
+      expect(store.pending.value, isTrue);
 
       await iap.send(PurchaseStatus.purchased);
       expect(game.adFree, isTrue);
       expect(store.busy.value, isFalse);
+      expect(store.pending.value, isFalse);
       expect(iap.completed, hasLength(1), reason: 'onaylanmazsa iade edilir');
       expect((await reload()).adFree, isTrue);
     },
@@ -262,6 +285,62 @@ void main() {
       expect(iap.buys, 0);
     },
   );
+
+  test('mağaza ilk açılışta yoksa yeniden denenince fiyat gelir', () async {
+    iap.available = false;
+    final (game, owned) = await started();
+    expect(store.price.value, isNull);
+
+    // Bağlantı geldi; oyun öne gelince yeniden dener.
+    iap
+      ..available = true
+      ..owned = [purchase(PurchaseStatus.restored)];
+    await store.start(game.grantAdFree);
+    await pumpEventQueue();
+    expect(store.price.value, '₺89,99');
+    expect(iap.restores, 1, reason: 'kaçan sessiz geri yükleme yapılır');
+    expect(game.adFree, isTrue);
+    expect(owned(), 0, reason: 'yeni geri çağrı kullanılır');
+
+    // Akış bir kez dinlenir: aynı satın alma tek kez işlenir.
+    await store.start(game.grantAdFree);
+    await iap.send(PurchaseStatus.purchased);
+    expect(iap.completed, hasLength(2));
+    expect(iap.restores, 1, reason: 'ürün bilindikten sonra yeniden sorulmaz');
+  });
+
+  test('geri yükleme: bulunursa hak verilir, hata false döner', () async {
+    final (game, _) = await started();
+    expect(await store.restore(), isTrue);
+    expect(game.adFree, isFalse, reason: 'sahip olunan yok');
+    expect(store.busy.value, isFalse);
+
+    iap.restoreThrows = true;
+    expect(await store.restore(), isFalse);
+    expect(store.busy.value, isFalse);
+
+    iap
+      ..restoreThrows = false
+      ..owned = [purchase(PurchaseStatus.restored)];
+    expect(await store.restore(), isTrue);
+    expect(game.adFree, isTrue, reason: 'dönmeden önce işlenir');
+  });
+
+  test('geri yükleme: satın alma geç gelse de beklenir', () async {
+    final (game, _) = await started();
+    iap
+      ..owned = [purchase(PurchaseStatus.restored)]
+      ..ownedLate = const Duration(milliseconds: 100);
+    final watch = Stopwatch()..start();
+    expect(await store.restore(), isTrue);
+    expect(game.adFree, isTrue, reason: 'ekran "bulunamadı" dememeli');
+    expect(
+      watch.elapsed,
+      lessThan(const Duration(milliseconds: 300)),
+      reason: 'satın alma gelince süre dolmadan döner',
+    );
+    expect(store.busy.value, isFalse);
+  });
 
   test(
     'mağaza penceresi açılmazsa ya da hata verirse düğme serbest kalır',

@@ -8,6 +8,7 @@ import '../sfx.dart';
 import '../theme.dart';
 import '../widgets/ad_free_offer.dart';
 import '../widgets/emoji_text.dart';
+import '../widgets/notice.dart';
 import '../widgets/orrery.dart';
 import 'craft_screen.dart';
 import 'discovery_screen.dart';
@@ -59,7 +60,8 @@ class StartScreen extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     final n = game.found.length, total = game.book.total;
-    final stone = game.book.goal!;
+    // Hedef öğesi olmayan tarif kitabında küre Taş'sız çizilir.
+    final stone = game.book.goal;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Column(
@@ -81,11 +83,13 @@ class StartScreen extends StatelessWidget {
                       animate: !game.reduceMotion,
                       level: game.opusLevel,
                       seen: game.opusShown,
-                      stone: ItemGlyph(
-                        emoji: stone.emoji,
-                        icon: stone.icon,
-                        size: 100,
-                      ),
+                      stone: stone == null
+                          ? null
+                          : ItemGlyph(
+                              emoji: stone.emoji,
+                              icon: stone.icon,
+                              size: 100,
+                            ),
                       onStep: (level) {
                         // Taş'ın kutlaması keşif ekranında yapıldı.
                         if (level > 4) return;
@@ -116,14 +120,14 @@ class StartScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 26),
-                _Progress(found: n, total: total, label: game.t('disc')),
+                _Progress(found: n, total: total, label: game.t('discovered')),
               ],
             ),
           ),
           const SizedBox(height: 16),
           _PrimaryButton(
             icon: Icons.play_arrow_rounded,
-            label: game.t(game.started ? 'cont' : 'play'),
+            label: game.t(game.started ? 'continue' : 'play'),
             onTap: () async {
               game.tap();
               await Navigator.push(context, fadeRoute(CraftScreen(game: game)));
@@ -137,7 +141,7 @@ class StartScreen extends StatelessWidget {
               Expanded(
                 child: _GhostButton(
                   icon: Icons.menu_book_rounded,
-                  label: game.t('enc'),
+                  label: game.t('encyclopedia'),
                   onTap: () async {
                     game.tap();
                     await Navigator.push(
@@ -269,22 +273,7 @@ class _SaveNoticeState extends State<_SaveNotice> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final g = widget.game;
-      showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          content: Text(
-            g.t(key).replaceAll('{n}', '${g.salvaged}'),
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.ink2),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text(g.t('hintClose')),
-            ),
-          ],
-        ),
-      );
+      showNotice(context, g, g.t(key, {'n': g.salvaged}));
     });
   }
 
@@ -590,12 +579,12 @@ class _PrimaryButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 26, color: const Color(0xFF2B1A00)),
+            Icon(icon, size: 26, color: AppColors.onGold),
             const SizedBox(width: 8),
             Text(
               label,
               style: serif.copyWith(
-                color: const Color(0xFF2B1A00),
+                color: AppColors.onGold,
                 fontSize: 19,
                 letterSpacing: 1.2,
               ),

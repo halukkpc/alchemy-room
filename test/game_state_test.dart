@@ -1,7 +1,9 @@
 // Oyun kuralları ve kayıt: keşif, ipucu, zamanla açılma, kalıcılık.
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:alchemy_room/game_state.dart';
+import 'package:alchemy_room/models.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,6 +12,16 @@ import 'helpers.dart';
 
 void main() {
   group('keşif', () {
+    test('bilinen tarif: iki girdi ve sonuç bulunmuş', () async {
+      final game = await newGame();
+      expect(game.knownRecipes, 0);
+      game.discover('steam');
+      expect(game.knownRecipes, 1, reason: 'ateş + su = buhar');
+      game.discover('wind');
+      expect(game.knownRecipes, 2);
+      expect(game.knownRecipes, lessThan(game.book.recipes.length));
+    });
+
     test('keşif, sıfırlama ve kalıcılık', () async {
       final game = await newGame();
       expect(game.found.length, 4);
@@ -455,7 +467,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(game.t('hintDone')), findsOneWidget);
       expect(game.hintCharges, charges);
-      await tester.tap(find.textContaining(game.t('hintClose')));
+      await tester.tap(find.textContaining(game.t('close')));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.arrow_back_rounded));
       await tester.pumpAndSettle();
@@ -471,5 +483,22 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('keşfedince'), findsNothing);
     });
+  });
+
+  test('yeniden adlandırılan öğenin keşfi eski kayıttan gelir', () async {
+    final raw = jsonDecode(
+      File('recipes.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    raw['renamed'] = {'vapour': 'steam'};
+    final renamedBook = RecipeBook.fromJson(raw);
+    SharedPreferences.setMockInitialValues({
+      'simya.v1': jsonEncode({
+        'found': ['air', 'earth', 'fire', 'water', 'vapour'],
+        'fresh': ['vapour'],
+      }),
+    });
+    final g = GameState(renamedBook, await SharedPreferences.getInstance());
+    expect(g.has('steam'), isTrue);
+    expect(g.fresh, contains('steam'));
   });
 }

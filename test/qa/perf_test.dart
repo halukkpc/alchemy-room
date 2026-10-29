@@ -258,9 +258,17 @@ void main() {
     expect(perFrame[100]!, lessThanOrEqualTo(perFrame[2]! + 20));
   });
 
+  test('emoji basamağı: madalyon 3x ekranda 160, büyükler 192', () {
+    expect(emojiTier(54 * 1.0), 96);
+    expect(emojiTier(54 * 2.0), 160);
+    expect(emojiTier(54 * 3.0), 160, reason: 'madalyon, %5 büyütme');
+    expect(emojiTier(54 * 3.5), 192);
+    expect(emojiTier(95 * 3.0), 192, reason: 'keşif ekranı');
+  });
+
   testWidgets('B15: emoji önbelleği taşınca eskiyenler bırakılır, ekrandakiler '
       'bozulmaz', (tester) async {
-    // 383 öğe × iki çözünürlük = 766 > 480: önbellek baştan boşaltır.
+    // 383 öğe × iki basamak (20 ve 120 dp) = 766 > 480: önbellek baştan boşaltır.
     Widget grid(double size) => Directionality(
       textDirection: TextDirection.ltr,
       child: Wrap(

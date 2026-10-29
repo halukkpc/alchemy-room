@@ -5,14 +5,14 @@
 | Durum | Çöktü | Keşif | Bozuk kayıt duruyor | Not |
 |---|---|---|---|---|
 | boş metin | hayır | 5 | evet |  |
-| yalnızca boşluk | hayır | 5 | hayır |  |
-| null | hayır | 5 | hayır |  |
-| dizi | hayır | 5 | hayır |  |
-| sayı | hayır | 5 | hayır |  |
-| BOM + geçerli kayıt | hayır | 5 | hayır |  |
-| iç içe 100 bin dizi | hayır | 5 | hayır |  |
+| yalnızca boşluk | hayır | 5 | evet |  |
+| null | hayır | 5 | evet |  |
+| dizi | hayır | 5 | evet |  |
+| sayı | hayır | 5 | evet |  |
+| BOM + geçerli kayıt | hayır | 120 | evet |  |
+| iç içe 100 bin dizi | hayır | 5 | evet |  |
 | aynı anahtar iki kez (son kazanır) | hayır | 120 | evet |  |
-| yarım JSON (2158 kesim noktası, gerçek kayıt 120 keşif) | 0 kez | 2158 kesimde ilerlemenin tamamı gitti | 41 kesimde | kesik kayıttan hiçbir şey kurtarılmıyor |
+| yarım JSON (2184 kesim noktası, gerçek kayıt 120 keşif) | 0 kez | 51 kesimde ilerlemenin tamamı gitti | 2184 kesimde | kesik kayıttan hiçbir şey kurtarılmıyor |
 | found metin | hayır | 5 | hayır |  |
 | found nesne | hayır | 5 | hayır |  |
 | found içinde sayı/null/dizi karışık | hayır | 120 | evet |  |
@@ -38,16 +38,19 @@
 | Türkçe/emoji kimlik ve tek vekil karakter | hayır | 5 | hayır | hak 13, ilerleme 7, evre gösterildi 0 |
 | version 999 (gelecek) | hayır | 120 | evet | ilerleme okundu |
 | version -1 (çok eski) | hayır | 120 | evet | ilerleme okundu |
-| gelecekteki sarmalanmış biçim {v:2,data:{…}} | hayır | 5 | hayır | ilerleme okunmadı, üzerine yazıldı |
+| gelecekteki sarmalanmış biçim {v:2,data:{…}} | hayır | 5 | evet | ilerleme okunmadı, üzerine yazıldı |
 | gelecekteki alan adı (found → items) | hayır | 5 | hayır | ilerleme okunmadı, üzerine yazıldı |
 | mojibake (Türkçe + emoji) | hayır | 120 | evet | keşif 120/120 |
-| simya.v1 sayı | hayır | 5 | hayır |  |
-| simya.v1 metin listesi | hayır | 5 | hayır |  |
+| simya.v1 sayı | hayır | 5 | evet |  |
+| simya.v1 metin listesi | hayır | 5 | evet |  |
 | simya.v1 bool | hayır | 5 | evet |  |
-| simya.adFree metin "true" | **ÇÖKTÜ** `type 'String' is not a subtype of type 'bool?' in type cast` | - | evet |  |
-| 10 MB çöp alan | hayır | 120 | evet | 45 ms |
-| disk dolu, sonra öldü | hayır | 4 (2 keşif kayıp) | - | oyuncuya bir şey söylenmiyor; yazma sonucu (`false`) okunmuyor |
-| yazma istisna fırlatır | hayır | - | - | 1 yakalanmamış asenkron hata |
+| simya.adFree metin "true" | hayır | 120 | evet |  |
+| simya.adFree sayı 1 | hayır | 120 | evet |  |
+| 10 MB çöp alan | hayır | 120 | evet | 56 ms |
+| disk dolu, sonra öldü | hayır | 4 (2 keşif kayıp) | - | oyuncu tezgâhta bir kez uyarılıyor ("saveFail"); yer açılınca her şey yazılır |
+| yazma istisna fırlatır | hayır | - | - | 0 yakalanmamış asenkron hata |
 | yazma sırasında ölüm (40 bekleyen yazmanın 23'ü bitti) | hayır | 27 | - | son 17 keşif kayıp; kayıt yarım değil, tam bir eski an |
+| kurtarma: kaydın ilk yarısı | hayır | 121 | evet (simya.v1.bozuk) | 116 keşif kurtarıldı, "saveRecovered" notu |
+| kayıt sürümü v2 (gelecek) | hayır | 120 | evet | okundu, salt okunur; oyuncuya "saveNewer" notu |
 | elle: bütün öğeler açık | hayır | 383 | evet | kazanıldı: true, evre 5, gösterilen 5; hiçbir denetim yok |
 | elle: simya.adFree = true | hayır | 120 | evet | reklamsız: true; mağazadan doğrulanmıyor |

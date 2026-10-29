@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../theme.dart';
 
@@ -11,9 +12,11 @@ import '../theme.dart';
 /// dolunca glifler boş çiziliyor, madalyonda yalnızca halka kalıyordu.
 /// Görsel olarak çizilen emoji atlasa hiç dokunmaz.
 ///
-/// İki çözünürlük var: madalyonlar gibi küçük görünenler için [_small],
-/// keşif ekranı gibi büyükler için [_large]. Önbellek tüm öğelerin küçük
-/// halini tutacak kadar büyük; ansiklopedide kaydırırken yeniden çizilmez.
+/// Çözünürlükler [emojiTiers]: ekrandaki fiziksel boyuta en yakın üstteki
+/// seçilir. 54 dp'lik madalyon 3x ekranda 162 px'tir ve 160'a düşer; yalnızca
+/// iki basamak varken 192'ye düşüp önbellekte %44 fazla yer tutuyordu.
+/// Önbellek tüm öğelerin madalyon halini tutacak kadar büyük; ansiklopedide
+/// kaydırırken yeniden çizilmez.
 class _EmojiRaster {
   _EmojiRaster(this.image, this.width, this.height, this.fontSize);
   final ui.Image image;
@@ -21,13 +24,12 @@ class _EmojiRaster {
   /// [fontSize] boyutundaki piksel ölçüleri.
   final double width, height, fontSize;
 
-  static const _small = 96.0, _large = 192.0;
   static const _maxEntries = 480;
   static final _cache = <String, _EmojiRaster>{}; // ekleme sırasını korur (LRU)
 
   /// Ekranda [pixels] fiziksel piksel boyunda çizilecek emoji.
   static _EmojiRaster of(String emoji, double pixels) {
-    final fontSize = pixels <= _small ? _small : _large;
+    final fontSize = emojiTier(pixels);
     final key = '${fontSize.toInt()}:$emoji';
     final hit = _cache.remove(key);
     if (hit != null) return _cache[key] = hit;
@@ -66,6 +68,45 @@ class _EmojiRaster {
     return raster;
   }
 }
+
+/// Emoji görsellerinin yazı boyutları (fiziksel piksel).
+const emojiTiers = [96.0, 160.0, 192.0];
+
+/// Görsel en çok bu oranda büyütülür; bu kadarı gözle görülmez.
+const _stretch = 1.05;
+
+/// Ekranda [pixels] fiziksel piksel boyunda çizilecek emojinin basamağı.
+@visibleForTesting
+double emojiTier(double pixels) => emojiTiers.firstWhere(
+  (t) => pixels <= t * _stretch,
+  orElse: () => emojiTiers.last,
+);
+
+/// [emojis]'i [size] mantıksal boyda çizilecekmiş gibi, uygulama boştayken
+/// birer birer görsele çevirir. Envanter ya da ansiklopedi ilk açıldığında
+/// görünen onlarca emoji aynı karede rasterlenip kare kaçırmasın.
+void prewarmEmojis(Iterable<String> emojis, double size, double dpr) {
+  for (final emoji in emojis) {
+    final parts = emoji.characters;
+    // İki emojili öğede ikincisi küçük rozettir (bkz. [_BadgedEmoji]).
+    final jobs = parts.length == 2
+        ? [(parts.first, size), (parts.last, size * _badgeScale)]
+        : [(emoji, size)];
+    for (final (e, s) in jobs) {
+      SchedulerBinding.instance.scheduleTask(
+        () => _EmojiRaster.of(e, s * dpr),
+        Priority.idle,
+      );
+    }
+  }
+}
+
+/// Önbellekteki emoji görseli sayısı (testler için).
+@visibleForTesting
+int get emojiRasterCount => _EmojiRaster._cache.length;
+
+/// Rozetteki ikinci emojinin ana emojiye oranı.
+const _badgeScale = .48;
 
 /// Tek ya da birleşik (ör. "🍞🔥") emoji. Kutuya sığmazsa küçülür.
 class EmojiText extends StatelessWidget {
@@ -129,13 +170,13 @@ class _BadgedEmoji extends StatelessWidget {
             padding: EdgeInsets.all(size * .05),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF1A1140),
+              color: AppColors.bg1,
               border: Border.all(
                 color: AppColors.gold.withValues(alpha: .5),
                 width: 1,
               ),
             ),
-            child: EmojiText(badge, size: size * .48),
+            child: EmojiText(badge, size: size * _badgeScale),
           ),
         ),
       ],

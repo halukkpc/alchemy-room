@@ -96,9 +96,7 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
           : [
               for (final i in all)
                 if (game.has(i.id) &&
-                    searchKey(
-                      '${i.name} ${i.nameTr} ${game.label(i)} ${i.sortKey(game.lang)}',
-                    ).contains(_query))
+                    searchKey(i.searchText(game.lang)).contains(_query))
                   i,
             ];
       if (shown.isEmpty) continue;
@@ -158,8 +156,12 @@ class _EncyclopediaScreenState extends State<EncyclopediaScreen> {
         children: [
           const SizedBox(height: 3),
           known
-              ? Medallion(emoji: it.emoji, icon: it.icon, diameter: 54)
-              : const _Unknown(diameter: 54),
+              ? Medallion(
+                  emoji: it.emoji,
+                  icon: it.icon,
+                  diameter: Medallion.listDiameter,
+                )
+              : const _Unknown(diameter: Medallion.listDiameter),
           const SizedBox(height: 4),
           Flexible(
             child: MedallionLabel(
@@ -276,7 +278,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   if (!it.base && nth > 0) ...[
                     const SizedBox(height: 8),
                     Text(
-                      g.t('encNth').replaceAll('{n}', '$nth'),
+                      g.t('encNth', {'n': nth}),
                       textAlign: TextAlign.center,
                       style: const TextStyle(
                         color: AppColors.ink3,
@@ -320,8 +322,7 @@ class _EntryScreenState extends State<EntryScreen> {
                             children: [
                               emojiSpan('🔒'),
                               TextSpan(
-                                text:
-                                    ' ${g.t('encHidden').replaceAll('{n}', '$hidden')}',
+                                text: ' ${g.t('encHidden', {'n': hidden})}',
                               ),
                             ],
                           ),
@@ -410,9 +411,7 @@ class _EntryScreenState extends State<EntryScreen> {
                   border: Border(top: BorderSide(color: AppColors.cardBorder)),
                 ),
                 child: Text(
-                  all
-                      ? g.t('encLess')
-                      : g.t('encMore').replaceAll('{n}', '${rows.length}'),
+                  all ? g.t('encLess') : g.t('encMore', {'n': rows.length}),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: AppColors.gold2,
@@ -480,7 +479,7 @@ class _Tabs extends StatelessWidget {
         color: AppColors.gold,
         borderRadius: BorderRadius.circular(9),
       ),
-      labelColor: const Color(0xFF2B1A00),
+      labelColor: AppColors.onGold,
       unselectedLabelColor: AppColors.ink2,
       labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
       splashFactory: NoSplash.splashFactory,

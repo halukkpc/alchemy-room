@@ -16,6 +16,12 @@ class Medallion extends StatelessWidget {
     this.lifted = false,
   });
 
+  /// Envanter ve ansiklopedi listelerindeki madalyon çapı.
+  static const listDiameter = 54.0;
+
+  /// [diameter] çaplı madalyonun içindeki ikonun boyu.
+  static double glyphSize(double diameter) => diameter * .5;
+
   final String emoji;
   final String? icon;
   final double diameter;
@@ -37,7 +43,7 @@ class Medallion extends StatelessWidget {
         gradient: const RadialGradient(
           center: Alignment(-.3, -.4),
           radius: 1,
-          colors: [Color(0xFF3F2C80), Color(0xFF1A1140)],
+          colors: [Color(0xFF3F2C80), AppColors.bg1],
         ),
         border: Border.all(color: ring, width: (glow || removing) ? 2.5 : 1.8),
         boxShadow: [
@@ -62,7 +68,7 @@ class Medallion extends StatelessWidget {
       child: ItemGlyph(
         emoji: emoji,
         icon: icon,
-        size: diameter * .5,
+        size: glyphSize(diameter),
         maxWidth: diameter * .74,
       ),
     );

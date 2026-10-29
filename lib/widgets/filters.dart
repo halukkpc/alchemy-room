@@ -33,7 +33,7 @@ class SearchField extends StatelessWidget {
   );
 }
 
-/// Katman süzgeci: 0 = Tümü (seçim yok); 1..6 birden fazla seçilebilir.
+/// Katman süzgeci: 0 = Tümü (seçim yok); katmanlar birden fazla seçilebilir.
 class LayerChips extends StatelessWidget {
   const LayerChips({
     super.key,
@@ -51,7 +51,8 @@ class LayerChips extends StatelessWidget {
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      itemCount: 7,
+      // 0 = Tümü, ardından tarif kitabındaki katmanlar.
+      itemCount: game.book.layerCount + 1,
       separatorBuilder: (_, _) => const SizedBox(width: 6),
       itemBuilder: (_, i) {
         final on = i == 0 ? selected.isEmpty : selected.contains(i);
@@ -81,7 +82,7 @@ class LayerChips extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: on ? const Color(0xFF2B1A00) : AppColors.ink2,
+                color: on ? AppColors.onGold : AppColors.ink2,
               ),
             ),
           ),

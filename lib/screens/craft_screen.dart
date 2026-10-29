@@ -315,7 +315,7 @@ class _HintBadge extends StatelessWidget {
         style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
-          color: count > 0 ? const Color(0xFF2B1A00) : AppColors.ink2,
+          color: count > 0 ? AppColors.onGold : AppColors.ink2,
         ),
       ),
     ),

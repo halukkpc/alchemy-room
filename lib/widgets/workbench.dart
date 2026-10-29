@@ -353,7 +353,7 @@ class WorkbenchState extends State<Workbench> {
       // Tarif doğru ama sonuç keşif sayısı kilidinde: başarısızlık gibi
       // sallanmaz, boş deneme sayılmaz; oyuncuya ne zaman açılacağı söylenir.
       game.buzz(Haptic.soft);
-      _say(game.t('tooEarly').replaceAll('{n}', '$wait'));
+      _say(game.t('tooEarly', {'n': wait}));
       setState(
         () => a.pos = _clamp(b.pos + _away(a, b) * game.pieceSize * _pushAway),
       );

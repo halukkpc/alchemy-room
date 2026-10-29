@@ -2,8 +2,11 @@
 // parça, ekranın daralması (döndürme, katlanabilir), tablet ve kısa ekran,
 // her dilde en uzun adlar.
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:alchemy_room/game_state.dart';
 import 'package:alchemy_room/main.dart';
+import 'package:alchemy_room/models.dart';
 import 'package:alchemy_room/screens/craft_screen.dart';
 import 'package:alchemy_room/screens/discovery_screen.dart';
 import 'package:alchemy_room/screens/start_screen.dart';
@@ -11,6 +14,7 @@ import 'package:alchemy_room/strings.dart';
 import 'package:alchemy_room/widgets/piece_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers.dart';
 import 'layout_test.dart' show loadRealFonts;
@@ -301,4 +305,23 @@ void main() {
       expect(errors, isEmpty, reason: longest.join(', '));
     });
   }
+
+  testWidgets('hedef öğesi olmayan tarif kitabında ana ekran açılır', (
+    tester,
+  ) async {
+    final raw = jsonDecode(
+      File('recipes.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
+    for (final i in raw['items'] as List) {
+      (i as Map).remove('goal');
+    }
+    SharedPreferences.setMockInitialValues({});
+    final game = GameState(
+      RecipeBook.fromJson(raw),
+      await SharedPreferences.getInstance(),
+    );
+    await openApp(tester, game);
+    expect(tester.takeException(), isNull);
+    expect(find.byType(StartScreen), findsOneWidget);
+  });
 }

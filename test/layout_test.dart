@@ -21,11 +21,13 @@ class _PricedStore implements Store {
   @override
   final busy = ValueNotifier(false);
   @override
+  final pending = ValueNotifier(false);
+  @override
   Future<void> start(VoidCallback onOwned) async {}
   @override
   Future<void> buy() async {}
   @override
-  Future<void> restore() async {}
+  Future<bool> restore() async => true;
 }
 
 /// Ekranları sırayla açıp her adımda yakalanan hataları (taşma vb.) toplar.

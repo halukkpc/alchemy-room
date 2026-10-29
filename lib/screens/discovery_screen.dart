@@ -114,7 +114,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
         ? g.t(widget.byTime ? 'discAuto' : 'discTitle')
         : it.goal
         ? g.t('opusDone')
-        : g.t('opusStage').replaceAll('{n}', '${g.book.opus.indexOf(it) + 1}');
+        : g.t('opusStage', {'n': g.book.opus.indexOf(it) + 1});
     // Taş bütün evrelerin rengini taşır; bir evre kendi renginin tonlarını.
     final sparks = it.goal
         ? [for (final s in g.book.opus) opusColor(s.id), AppColors.gold2]
@@ -141,16 +141,16 @@ class _DiscoveryScreenState extends State<DiscoveryScreen>
                             ? Color.lerp(AppColors.bg1, accent, .28)!
                             : const Color(0xFF3A2380))
                         .withValues(alpha: .97),
-                    const Color(0xFF0D0820).withValues(alpha: .98),
+                    AppColors.bg0.withValues(alpha: .98),
                   ],
                 ),
               ),
             ),
+            // Işınlar her karede döner: kendi katmanında boyanır, madalyon ve
+            // gölgesi her karede yeniden boyanmaz; widget de yeniden kurulmaz.
             IgnorePointer(
-              child: AnimatedBuilder(
-                animation: _rays,
-                builder: (_, _) =>
-                    CustomPaint(painter: _RayPainter(_rays.value, accent)),
+              child: RepaintBoundary(
+                child: CustomPaint(painter: _RayPainter(_rays, accent)),
               ),
             ),
             SafeArea(
@@ -379,8 +379,8 @@ class _Recipe extends StatelessWidget {
 }
 
 class _RayPainter extends CustomPainter {
-  _RayPainter(this.t, this.color);
-  final double t;
+  _RayPainter(this.turn, this.color) : super(repaint: turn);
+  final Animation<double> turn;
   final Color color;
 
   @override
@@ -393,7 +393,7 @@ class _RayPainter extends CustomPainter {
         colors: [color.withValues(alpha: .28), color.withValues(alpha: 0)],
       ).createShader(Rect.fromCircle(center: c, radius: r * .6));
     for (var i = 0; i < n; i++) {
-      final a = t * 2 * math.pi + i * 2 * math.pi / n;
+      final a = turn.value * 2 * math.pi + i * 2 * math.pi / n;
       final path = Path()
         ..moveTo(c.dx, c.dy)
         ..lineTo(c.dx + math.cos(a - .07) * r, c.dy + math.sin(a - .07) * r)
@@ -404,5 +404,5 @@ class _RayPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RayPainter old) => old.t != t || old.color != color;
+  bool shouldRepaint(_RayPainter old) => old.turn != turn || old.color != color;
 }

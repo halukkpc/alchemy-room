@@ -12,17 +12,7 @@ import 'sfx.dart';
 import 'store.dart';
 import 'strings.dart';
 
-const _prefsKey = 'simya.v1';
-
-/// Kayıt biçiminin sürümü; biçim değişince artırılır. Kayıtta yoksa 1.
-const saveVersion = 1;
-
-/// Satın alma ayrıca burada da tutulur: ana kayıt bozulsa ya da silinse de
-/// reklamsız hakkı kaybolmaz (iOS'ta ancak oyuncu geri yükleyince dönerdi).
-const _adFreeKey = 'simya.adFree';
-
-/// Okunamayan ana kayıt, üzerine yeni oyun yazılmadan önce buraya taşınır.
-const _brokenKey = 'simya.v1.bozuk';
+part 'game_save.dart';
 
 /// Dokunsal geri bildirim şiddeti; ayarlardaki seviyeye göre gerçek titreşime çevrilir.
 enum Haptic { tick, soft, hard }
@@ -121,14 +111,23 @@ class GameState extends ChangeNotifier {
   /// [discover]. Üyelik [has] ile, kümeden sorulur: ipucu araması tüm
   /// tarifleri dolaşır.
   List<String> get found => UnmodifiableListView(_found);
-  set found(List<String> ids) {
-    _found = ids;
-    _foundSet = ids.toSet();
+
+  /// Bulunanları baştan kurar (sıfırlama, kayıttan okuma). Liste kopyalanır:
+  /// çağıranın listesi sonradan değişse de liste ile küme ayrışmaz.
+  @visibleForTesting
+  set found(Iterable<String> ids) {
+    _found = [...ids];
+    _foundSet = _found.toSet();
+    _forgetHint();
   }
 
   List<String> _found = [];
   Set<String> _foundSet = {};
-  Set<String> fresh = {};
+
+  /// Bulunmuş ama oyuncunun henüz dokunmadığı öğeler (envanterdeki nokta);
+  /// yalnızca okunur, görüldü saymak için [markSeen].
+  Set<String> get fresh => UnmodifiableSetView(_fresh);
+  Set<String> _fresh = {};
 
   /// Hedef öğe (Taş) bulunduysa oyun kazanılmıştır.
   bool get won => book.goal != null && has(book.goal!.id);
@@ -245,11 +244,26 @@ class GameState extends ChangeNotifier {
   static String startLanguage(String code) =>
       languageNames.containsKey(code) ? code : 'en';
 
-  String t(String key) => tr(lang, key);
+  /// [key]'in oyunun dilindeki metni; [args]'taki `{ad}` yer tutucuları
+  /// doldurulur: `t('hintLeft', {'n': 3})`.
+  String t(String key, [Map<String, Object> args = const {}]) {
+    var text = tr(lang, key);
+    for (final MapEntry(key: name, :value) in args.entries) {
+      text = text.replaceAll('{$name}', '$value');
+    }
+    return text;
+  }
+
   String label(Item i) => i.label(lang);
   double get pieceSize => size.px;
   bool get started => found.length > book.baseItems.length;
   bool has(String id) => _foundSet.contains(id);
+
+  /// Oyuncunun bildiği tarif sayısı: iki girdisi de sonucu da bulunmuş
+  /// (ansiklopedideki "bilinen tarif" ile aynı ölçü).
+  int get knownRecipes => book.recipes.entries
+      .where((e) => has(e.value) && e.key.split('|').every(has))
+      .length;
 
   /// Bulunan Büyük Eser öğesi sayısı: 1-4 evreler (küredeki halkalar),
   /// 5 Felsefe Taşı. Evreler birbirinden yapıldığı için sırayla gelir.
@@ -264,7 +278,8 @@ class GameState extends ChangeNotifier {
     if (item == null || has(id)) return false;
     _found.add(id);
     _foundSet.add(id);
-    fresh.add(id);
+    _forgetHint();
+    _fresh.add(id);
     // Çözülen ipucu artık gösterilen ipucu değil; kayda da eskisi yazılmasın.
     if (_activeHintKey case final k? when book.recipes[k] == id) {
       _activeHintKey = null;
@@ -321,7 +336,7 @@ class GameState extends ChangeNotifier {
       _celebrations.isEmpty ? null : _celebrations.removeFirst();
 
   void markSeen(String id) {
-    if (fresh.remove(id)) {
+    if (_fresh.remove(id)) {
       _save();
       notifyListeners();
     }
@@ -346,11 +361,12 @@ class GameState extends ChangeNotifier {
 
   void reset() {
     found = book.baseItems.map((i) => i.id).toList();
-    fresh = {};
+    _fresh = {};
     _celebrations.clear();
     opusShown = 0;
     misses = 0;
     _activeHintKey = null;
+    _forgetHint();
     hintCharges = startHints;
     hintProgress = 0;
     _save();
@@ -362,17 +378,28 @@ class GameState extends ChangeNotifier {
   /// Eldeki öğelerle yapılabilen, sonucu henüz bulunmamış bir tarif. Yoksa null.
   /// Zamanla açılan öğeler ipucu olarak önerilmez.
   Hint? findHint() {
+    if (_hintKnown) return _hint;
+    _hintKnown = true;
+    return _hint = _searchHint();
+  }
+
+  /// [findHint]'in son sonucu. Tarifler taranırken bütün liste dolaşılır;
+  /// ipucu butonu ve nabzı bunu art arda sorar. Keşif, sıfırlama ve ipucu
+  /// kullanımı sonucu geçersiz kılar ([_forgetHint]).
+  Hint? _hint;
+  bool _hintKnown = false;
+  void _forgetHint() => _hintKnown = false;
+
+  Hint? _searchHint() {
     final active = _activeHintKey;
     if (active != null) {
       final res = book.recipes[active];
       if (res != null && !has(res)) return _toHint(active, res);
       _activeHintKey = null;
     }
-    for (final e in book.recipes.entries) {
-      final ids = e.key.split('|');
-      final result = book.items[e.value]!;
-      if (has(e.value) || result.autoUnlockAt != null) continue;
-      if (ids.every(has)) return _toHint(e.key, e.value);
+    for (final (a, b, result) in book.pairs) {
+      if (has(result) || book.items[result]!.autoUnlockAt != null) continue;
+      if (has(a) && has(b)) return _toHint(RecipeBook.pairKey(a, b), result);
     }
     return null;
   }
@@ -397,6 +424,7 @@ class GameState extends ChangeNotifier {
     if (access == HintAccess.locked && !rewarded) return null;
     final hint = findHint();
     _activeHintKey = hint?.key;
+    _forgetHint();
     if (access == HintAccess.charge && !rewarded) hintCharges--;
     misses = 0;
     _save();
@@ -499,9 +527,19 @@ class GameState extends ChangeNotifier {
     );
   }
 
+  /// Mağazayı yeniden başlatmayı dener: ilk açılış çevrimdışıysa fiyat
+  /// alınamamış, satın alma düğmesi gizli kalmış olabilir.
+  void retryStore() {
+    if (adFree) return;
+    store
+        .start(grantAdFree)
+        .catchError((Object e) => debugPrint('Mağaza başlatılamadı: $e'));
+  }
+
   /// Uygulama öne geldi; uzun süre arka plandaysa yeni oturum başlar.
   void resumed() {
     retryAds();
+    retryStore();
     final at = _pausedAt, atSteady = _pausedSteady;
     _pausedAt = _pausedSteady = null;
     if (at == null || atSteady == null) return;
@@ -560,93 +598,7 @@ class GameState extends ChangeNotifier {
   }
 
   // ---------------- kalıcılık ----------------
-
-  /// [deviceLanguage] dili yalnızca kayıt yokken, okunamadığında
-  /// ya da kayıttaki dil tanınmadığında belirler; sonra oyuncunun seçimi
-  /// kayıtta kalır.
-  void _restore(String? deviceLanguage) {
-    Map? d;
-    Object? stored;
-    try {
-      stored = _prefs.get(_prefsKey);
-      if (stored is String) d = _pick<Map>(jsonDecode(stored));
-      if ((_pick<int>(d?['v']) ?? 1) > saveVersion) {
-        _readOnly = true;
-        saveNotice = 'saveNewer';
-      }
-    } catch (e) {
-      debugPrint('Kayıt okunamadı: $e');
-    }
-    if (stored != null && d == null) _salvage(stored);
-    if (d == null && deviceLanguage != null) {
-      lang = startLanguage(deviceLanguage);
-    }
-    try {
-      if (d != null) {
-        // Her alan ayrı denetlenir: bozuk ya da tanınmayan bir değer yalnızca
-        // kendi varsayılanına döner, kaydın geri kalanını götürmez.
-        // Sırayı koruyarak tekrarları ve artık olmayan öğeleri at.
-        found = {
-          for (final id in _pick<List>(d['found']) ?? const [])
-            if (id is String && book.items.containsKey(id)) id,
-        }.toList();
-        fresh = {
-          for (final id in _pick<List>(d['fresh']) ?? const [])
-            if (id is String && has(id)) id,
-        };
-        // Bu alandan önceki kayıtlar: bulunanlar zaten görülmüş sayılır.
-        // Bulunandan fazlası gösterilmiş olamaz; yoksa sonraki evrelerin
-        // açılışı oynatılmaz.
-        opusShown = (_pick<int>(d['opusShown']) ?? opusLevel).clamp(
-          0,
-          opusLevel,
-        );
-        final h = _pick<Map>(d['hints']) ?? const {};
-        hintCharges = (_pick<int>(h['charges']) ?? hintCharges).clamp(
-          0,
-          _counterCap,
-        );
-        hintProgress = (_pick<int>(h['progress']) ?? 0).clamp(0, hintEvery - 1);
-        // Gösterilmiş ama çözülmemiş ipucu yeniden hak istemesin.
-        final active = _pick<String>(h['active']);
-        final res = book.recipes[active];
-        if (res != null && !has(res) && active!.split('|').every(has)) {
-          _activeHintKey = active;
-        }
-        adFree = _pick<bool>(d['adFree']) ?? false;
-        adsSinceOffer = (_pick<int>(d['adsSinceOffer']) ?? 0).clamp(
-          0,
-          _counterCap,
-        );
-        final s = _pick<Map>(d['settings']) ?? const {};
-        sound = _pick<bool>(s['sound']) ?? sound;
-        reduceMotion = _pick<bool>(s['reduce']) ?? reduceMotion;
-        if (languageNames.containsKey(s['lang'])) {
-          lang = s['lang'] as String;
-        } else if (deviceLanguage != null) {
-          lang = startLanguage(deviceLanguage);
-        }
-        size = _byKey(PieceSize.values, s['size'], (v) => v.key) ?? size;
-        sort = _byKey(SortOrder.values, s['sort'], (v) => v.name) ?? sort;
-        // Eski sürümde titreşim yalnızca aç/kapa idi.
-        haptic =
-            _byKey(HapticLevel.values, s['haptic'], (v) => v.name) ??
-            (s['vibrate'] == false ? HapticLevel.off : haptic);
-      }
-    } catch (e) {
-      debugPrint('Kayıt okunamadı: $e');
-    }
-    // Sonraki bir sürümde eklenen temel öğeler eski kayıtlara da gelir.
-    final missing = book.baseItems.where((i) => !has(i.id)).map((i) => i.id);
-    found = [...missing, ...found];
-
-    // Bool değilse (elle bozulmuş) yok sayılır; ana kayıtta reklamsız varsa
-    // aşağıda doğru tipte yeniden yazılır. getBool burada fırlatırdı.
-    final backedUp = _pick<bool>(_prefs.get(_adFreeKey)) ?? false;
-    // Bu anahtardan önceki kayıtlarda satın alma yalnızca ana kayıttaydı.
-    if (adFree && !backedUp) _prefs.setBool(_adFreeKey, true);
-    adFree = adFree || backedUp;
-  }
+  // Okuma, yazma ve bozuk kayıt kurtarma: game_save.dart.
 
   /// Yazma sonucu. Başarısızsa (ör. depolama dolu) oyuncu oturumda bir kez
   /// uyarılır; sonraki her kayıt yine bütün durumu yazar, yer açılınca hiçbir
@@ -659,70 +611,4 @@ class GameState extends ChangeNotifier {
   }
 
   bool _warnedSaveFail = false;
-
-  /// Okunamayan kayıt: ilk kayıtta ezilmeden önce [_brokenKey]'e saklanır,
-  /// yarım kalmış JSON'daki tam kimlikler kurtarılır ve oyuncuya not düşer.
-  void _salvage(Object stored) {
-    final raw = '$stored';
-    _prefs.setString(_brokenKey, raw);
-    final list = raw.indexOf('"found":[');
-    final ids = list < 0
-        ? const <String>[]
-        : [
-            // Kapanış tırnağı olan kimlikler tamdır; yarım kalan sonuncusu atılır.
-            for (final m in RegExp(
-              r'"([^"\\]+)"(?=\s*(,|$))',
-            ).allMatches(raw.substring(list + 9).split(']').first))
-              if (book.items.containsKey(m[1])) m[1]!,
-          ];
-    found = {...ids}.toList();
-    salvaged = found.where((id) => !book.items[id]!.base).length;
-    saveNotice = salvaged > 0 ? 'saveRecovered' : 'saveLost';
-    debugPrint('Bozuk kayıt saklandı; $salvaged keşif kurtarıldı.');
-  }
-
-  /// Kayıttan okunan sayaçların üst sınırı (elle bozulmuş devasa değerler).
-  static const _counterCap = 9999;
-
-  static T? _pick<T>(Object? v) => v is T ? v : null;
-
-  /// Kayıttaki [key]'e karşılık gelen seçenek; tanınmıyorsa null.
-  static E? _byKey<E>(List<E> values, Object? key, String Function(E) keyOf) =>
-      values.where((v) => keyOf(v) == key).firstOrNull;
-
-  void _save() {
-    if (_readOnly) return;
-    _prefs
-        .setString(
-          _prefsKey,
-          jsonEncode({
-            'v': saveVersion,
-            'found': found,
-            'fresh': fresh.toList(),
-            'opusShown': opusShown,
-            'hints': {
-              'charges': hintCharges,
-              'progress': hintProgress,
-              'active': _activeHintKey,
-            },
-            'adFree': adFree,
-            'adsSinceOffer': adsSinceOffer,
-            'settings': {
-              'sound': sound,
-              'haptic': haptic.name,
-              'reduce': reduceMotion,
-              'lang': lang,
-              'size': size.key,
-              'sort': sort.name,
-            },
-          }),
-        )
-        .then(
-          _saved,
-          onError: (Object e) {
-            debugPrint('Kayıt yazılamadı: $e');
-            _saved(false);
-          },
-        );
-  }
 }

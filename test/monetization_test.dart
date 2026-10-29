@@ -3,7 +3,9 @@ import 'dart:async';
 
 import 'package:alchemy_room/ads.dart';
 import 'package:alchemy_room/game_state.dart';
+import 'package:alchemy_room/screens/settings_screen.dart';
 import 'package:alchemy_room/store.dart';
+import 'package:alchemy_room/theme.dart';
 import 'package:alchemy_room/widgets/piece_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -54,6 +56,8 @@ class FakeStore implements Store {
   @override
   final busy = ValueNotifier(false);
   @override
+  final ValueNotifier<bool> pending = ValueNotifier(false);
+  @override
   Future<void> start(VoidCallback onOwned) async => _onOwned = onOwned;
   @override
   Future<void> buy() async {
@@ -61,8 +65,13 @@ class FakeStore implements Store {
     _onOwned();
   }
 
+  /// Geri yüklemede mağazaya ulaşılır mı, satın alma bulunur mu.
+  bool restoreReaches = true, restoreFinds = false;
   @override
-  Future<void> restore() async {}
+  Future<bool> restore() async {
+    if (restoreReaches && restoreFinds) _onOwned();
+    return restoreReaches;
+  }
 }
 
 /// Başlatılınca hiç cevap vermeyen mağaza (ör. Play hizmetleri takıldı).
@@ -72,11 +81,13 @@ class _SilentStore implements Store {
   @override
   final busy = ValueNotifier(false);
   @override
+  final pending = ValueNotifier(false);
+  @override
   Future<void> start(VoidCallback onOwned) => Completer<void>().future;
   @override
   Future<void> buy() async {}
   @override
-  Future<void> restore() async {}
+  Future<bool> restore() async => true;
 }
 
 /// Saati elle ilerletilebilen oyun.
@@ -505,6 +516,77 @@ void main() {
       expect(find.byKey(const ValueKey('remove-ads')), findsNothing);
     });
 
+    testWidgets('ayarlarda geri yükleme sonucu oyuncuya söylenir', (
+      tester,
+    ) async {
+      final store = FakeStore();
+      final game = await newGame();
+      final shop = GameState(
+        game.book,
+        await SharedPreferences.getInstance(),
+        store: store,
+      );
+      await store.start(shop.grantAdFree);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildTheme(),
+          home: SettingsScreen(game: shop),
+        ),
+      );
+      final row = find.text('Satın almaları geri yükle');
+
+      Future<void> restore() async {
+        await tester.scrollUntilVisible(
+          row,
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.tap(row);
+        await tester.pumpAndSettle();
+      }
+
+      store.restoreReaches = false;
+      await restore();
+      expect(find.textContaining('Mağazaya bağlanılamadı'), findsOneWidget);
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+
+      store.restoreReaches = true;
+      await restore();
+      expect(find.textContaining('satın alma bulunamadı'), findsOneWidget);
+      await tester.tap(find.text('Kapat'));
+      await tester.pumpAndSettle();
+
+      store.restoreFinds = true;
+      await restore();
+      expect(shop.adFree, isTrue);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Satın alındı. Teşekkürler!'), findsOneWidget);
+    });
+
+    testWidgets('onay bekleyen satın almada düğme bunu söyler', (tester) async {
+      final store = FakeStore()..pending.value = true;
+      final game = await outOfHints(store: store);
+      await openApp(tester, game);
+      await tester.tap(find.byKey(const ValueKey('remove-ads')));
+      await tester.pumpAndSettle();
+      final buy = find.byKey(const ValueKey('offer-buy'));
+      expect(
+        find.descendant(of: buy, matching: find.text('Onay bekleniyor')),
+        findsOneWidget,
+      );
+      await tester.tap(buy);
+      await tester.pumpAndSettle();
+      expect(store.bought, 0, reason: 'ikinci satın alma açılmaz');
+
+      store.pending.value = false;
+      await tester.pump();
+      expect(
+        find.descendant(of: buy, matching: find.text('₺89,99')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('mağaza fiyat vermezse bağlantı görünmez', (tester) async {
       final store = FakeStore()..price.value = null;
       final game = await outOfHints(store: store);
@@ -539,6 +621,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(game.hintCharges, GameState.startHints - 1);
       expect(find.text('Çalışma alanına koy'), findsOneWidget);
+      // Tek pencere açılmış olmalı (ikincisi birincinin altında kalırdı).
+      expect(find.byType(BottomSheet, skipOffstage: false), findsOneWidget);
     });
 
     testWidgets('ödüllü reklam yüklenmediyse düğme bekler, gelince açılır', (
@@ -553,8 +637,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(ads.rewardedShown, 0);
       expect(find.text(game.t('hintAdWait')), findsOneWidget);
+      expect(
+        find.text(
+          'Yeni hak: ${game.hintProgress}/${GameState.hintEvery} keşif',
+        ),
+        findsOneWidget,
+      );
+      // Kısa beklemede açıklama yok; reklam uzun süre gelmezse nedeni yazar.
+      expect(find.byKey(const ValueKey('hint-ad-slow')), findsNothing);
+      await tester.pump(const Duration(seconds: 6));
+      expect(find.byKey(const ValueKey('hint-ad-slow')), findsOneWidget);
       ads.rewardedReady.value = true;
       await tester.pump();
+      expect(find.byKey(const ValueKey('hint-ad-slow')), findsNothing);
       await tester.tap(find.byKey(const ValueKey('hint-ad')));
       await tester.pumpAndSettle();
       expect(ads.rewardedShown, 1);

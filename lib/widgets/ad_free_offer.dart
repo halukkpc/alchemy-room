@@ -11,10 +11,9 @@ Future<void> showAdFreeOffer(BuildContext context, GameState game) =>
       builder: (ctx) => ListenableBuilder(
         // Satın alma mağaza penceresinden dönünce gelir; pencere açık kalır
         // ve teşekkür eder.
-        listenable: Listenable.merge([game, game.store.price, game.store.busy]),
+        listenable: Listenable.merge([game, game.store.price]),
         builder: (ctx, _) {
           final price = game.store.price.value;
-          final busy = game.store.busy.value;
           return AlertDialog(
             key: const ValueKey('ad-free-offer'),
             // Kısa ekranda (bölünmüş ekran, büyük yazı) metin kaydırılır,
@@ -35,31 +34,51 @@ Future<void> showAdFreeOffer(BuildContext context, GameState game) =>
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: Text(game.t(game.adFree ? 'hintClose' : 'offerLater')),
+                child: Text(game.t(game.adFree ? 'close' : 'offerLater')),
               ),
               if (!game.adFree && price != null)
-                FilledButton(
+                BuyButton(
                   key: const ValueKey('offer-buy'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.gold,
-                    foregroundColor: const Color(0xFF2B1A00),
-                    textStyle: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  onPressed: busy
-                      ? null
-                      : () {
-                          game.tap();
-                          game.store.buy();
-                        },
-                  child: busy
-                      ? const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Text(price),
+                  game: game,
+                  price: price,
                 ),
             ],
           );
         },
       ),
     );
+
+/// "Reklamsız"ı satın aldıran altın düğme: fiyatı yazar; mağaza penceresi
+/// açıkken döner, satın alma onay beklerken "Onay bekleniyor" der.
+class BuyButton extends StatelessWidget {
+  const BuyButton({super.key, required this.game, required this.price});
+  final GameState game;
+  final String price;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([game.store.busy, game.store.pending]),
+    builder: (context, _) {
+      final busy = game.store.busy.value, pending = game.store.pending.value;
+      return FilledButton(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.gold,
+          foregroundColor: AppColors.onGold,
+          textStyle: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        onPressed: busy || pending
+            ? null
+            : () {
+                game.tap();
+                game.store.buy();
+              },
+        child: busy
+            ? const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(pending ? game.t('buyPending') : price),
+      );
+    },
+  );
+}

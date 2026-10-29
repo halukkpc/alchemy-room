@@ -93,18 +93,34 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
     setState(() => _rows = rows);
   }
 
+  /// Son süzülen liste ve neye göre süzüldüğü. Çekmece her keşifte, yeni
+  /// öğeye dokununca ve boyu değişirken her karede yeniden kurulur; liste
+  /// yalnızca girdileri değişince yeniden hesaplanır.
+  List<Item>? _list;
+  Object? _listInputs;
+
+  /// Dile göre normalleştirilmiş arama metinleri (öğe kimliğiyle).
+  final _searchKeys = <String, String>{};
+  String? _searchLang;
+
   List<Item> _inventory() {
+    final inputs = (game.found.length, _query, _layers, game.sort, game.lang);
+    if (_list case final list? when _listInputs == inputs) return list;
     var list = [for (final id in game.found) game.book.items[id]!];
     if (_layers.isNotEmpty) {
       list = list.where((i) => _layers.contains(i.layer)).toList();
     }
     if (_query.isNotEmpty) {
+      if (_searchLang != game.lang) {
+        _searchKeys.clear();
+        _searchLang = game.lang;
+      }
       final q = searchKey(_query);
       list = list
           .where(
-            (i) => searchKey(
-              '${i.name} ${i.nameTr} ${game.label(i)} ${i.sortKey(game.lang)}',
-            ).contains(q),
+            (i) => (_searchKeys[i.id] ??= searchKey(
+              i.searchText(game.lang),
+            )).contains(q),
           )
           .toList();
     }
@@ -115,7 +131,8 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
             compareText(game.lang, a.sortKey(game.lang), b.sortKey(game.lang)),
       );
     }
-    return list;
+    _listInputs = inputs;
+    return _list = list;
   }
 
   @override
@@ -279,7 +296,11 @@ class _InventoryDrawerState extends State<InventoryDrawer> {
           Stack(
             clipBehavior: Clip.none,
             children: [
-              Medallion(emoji: it.emoji, icon: it.icon, diameter: 54),
+              Medallion(
+                emoji: it.emoji,
+                icon: it.icon,
+                diameter: Medallion.listDiameter,
+              ),
               if (isFresh)
                 Positioned(
                   top: -1,

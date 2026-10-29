@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart' show rootBundle;
@@ -56,6 +57,11 @@ class Item {
   /// A–Z sıralamasında kullanılan anahtar; yoksa dildeki adı.
   String sortKey(String lang) => sortKeys[lang] ?? label(lang);
 
+  /// Aramada eşlenen metin: İngilizce, Türkçe ve dildeki adı, okunuşu.
+  /// [searchKey] ile normalleştirilip aranır.
+  String searchText(String lang) =>
+      '$name $nameTr ${label(lang)} ${sortKey(lang)}';
+
   /// Büyük Eser'in bir evresi ya da Felsefe Taşı'nın kendisi.
   bool get opus => category == 'magnum_opus';
 }
@@ -68,15 +74,28 @@ class RecipeBook {
     required this.items,
     required this.itemList,
     required this.recipes,
+    this.renamed = const {},
   });
 
   final String version;
+
+  /// Yeniden adlandırılan öğeler: eski kimlik → yeni kimlik. Yayınlanmış bir
+  /// kimlik değişirse eski kayıtlardaki keşif kaybolmasın diye buraya yazılır
+  /// (`recipes.json` → `renamed`).
+  final Map<String, String> renamed;
 
   /// Kategori kimlikleri, dosyadaki sırayla.
   final List<String> categories;
   final Map<String, Item> items;
   final List<Item> itemList;
   final Map<String, String> recipes;
+
+  /// Bütün tarifler (a, b, sonuç); anahtarları her taramada yeniden
+  /// bölmemek için bir kez kurulur.
+  late final List<(String, String, String)> pairs = [
+    for (final e in recipes.entries)
+      if (e.key.split('|') case [final a, final b]) (a, b, e.value),
+  ];
 
   /// [id] öğesini veren tarifler: (a, b).
   List<(String, String)> recipesFor(String id) => _makes[id] ?? const [];
@@ -102,6 +121,9 @@ class RecipeBook {
     }
     return m;
   }();
+
+  /// Katman sayısı (1'den başlar); süzgeç bu kadar katman düğmesi gösterir.
+  late final int layerCount = itemList.fold(0, (m, i) => math.max(m, i.layer));
 
   List<Item> get baseItems => itemList.where((i) => i.base).toList();
   List<Item> get autoUnlocks =>
@@ -167,6 +189,10 @@ class RecipeBook {
         for (final r in json['recipes'] as List)
           pairKey((r as Map)['a'] as String, r['b'] as String):
               r['result'] as String,
+      },
+      renamed: {
+        for (final e in ((json['renamed'] as Map?) ?? const {}).entries)
+          e.key as String: e.value as String,
       },
     );
   }

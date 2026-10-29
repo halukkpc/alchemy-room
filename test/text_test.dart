@@ -27,7 +27,7 @@ void main() {
       expect(
         [
           for (final c in book.categories) 'cat.$c',
-          for (var i = 0; i <= 6; i++) 'layer.$i',
+          for (var i = 0; i <= book.layerCount; i++) 'layer.$i',
           for (final o in book.opus) 'opus.${o.id}',
         ].where((k) => !keys.contains(k)),
         isEmpty,
@@ -180,7 +180,23 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.arrow_back_rounded));
     await tester.pumpAndSettle();
-    expect(find.textContaining(upper('en', tr('en', 'cont'))), findsOneWidget);
-    expect(find.textContaining(upper('tr', tr('tr', 'cont'))), findsNothing);
+    expect(
+      find.textContaining(upper('en', tr('en', 'continue'))),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(upper('tr', tr('tr', 'continue'))),
+      findsNothing,
+    );
+  });
+
+  test('metindeki yer tutucular doldurulur', () async {
+    final game = await newGame();
+    expect(game.t('hintLeft', {'n': 2}), 'Kalan ipucu: 2');
+    expect(
+      game.t('hintNext', {'n': 3, 'm': GameState.hintEvery}),
+      'Yeni hak: 3/${GameState.hintEvery} keşif',
+    );
+    expect(game.t('hintLeft'), contains('{n}'), reason: 'değer yoksa dokunmaz');
   });
 }

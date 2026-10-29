@@ -88,8 +88,20 @@ class AdUnits {
 }
 
 class AdMobAds implements Ads {
-  AdMobAds(this.units);
+  AdMobAds(
+    this.units, {
+    DateTime Function()? clock,
+    this.consentWait = const Duration(seconds: 20),
+  }) : _now = clock ?? DateTime.now;
   final AdUnits units;
+  final DateTime Function() _now;
+
+  /// Rıza bilgisinin güncellenmesi için en çok beklenen süre.
+  final Duration consentWait;
+
+  /// Yüklenen reklam bir saat sonra geçersizleşir (Google); biraz önce
+  /// atılır ki oyuncu "Reklam izle"ye basınca boş dönmesin.
+  static const lifetime = Duration(minutes: 55);
 
   @override
   final ValueNotifier<bool> rewardedReady = ValueNotifier(false);
@@ -98,6 +110,7 @@ class AdMobAds implements Ads {
 
   RewardedAd? _rewarded;
   InterstitialAd? _interstitial;
+  DateTime? _rewardedAt, _interstitialAt;
   bool _started = false;
 
   /// Rıza sorgusu sürüyor; ikinci bir [start] beklemeden döner.
@@ -111,11 +124,33 @@ class AdMobAds implements Ads {
   static const _maxRetry = Duration(minutes: 10);
 
   @override
-  bool get interstitialReady => _interstitial != null;
+  bool get interstitialReady {
+    _dropStale();
+    return _interstitial != null;
+  }
+
+  bool _stale(DateTime? loadedAt) =>
+      loadedAt != null && _now().difference(loadedAt) >= lifetime;
+
+  /// Süresi dolan reklamları atar ve yenilerini ister.
+  void _dropStale() {
+    if (_rewarded != null && _stale(_rewardedAt)) {
+      _rewarded!.dispose();
+      _rewarded = null;
+      rewardedReady.value = false;
+      _loadRewarded();
+    }
+    if (_interstitial != null && _stale(_interstitialAt)) {
+      _interstitial!.dispose();
+      _interstitial = null;
+      _loadInterstitial();
+    }
+  }
 
   @override
   Future<void> start() async {
     if (_started) {
+      _dropStale();
       // Bağlantı geri gelmiş olabilir: geri çekilme süresini beklemeden dene.
       _loadRewarded();
       _loadInterstitial();
@@ -131,31 +166,52 @@ class AdMobAds implements Ads {
   }
 
   Future<void> _requestConsent() async {
-    final done = Completer<void>();
+    final updated = Completer<bool>();
     ConsentInformation.instance.requestConsentInfoUpdate(
       ConsentRequestParameters(),
-      () => ConsentForm.loadAndShowConsentFormIfRequired((error) {
-        if (error != null) debugPrint('Rıza formu: ${error.message}');
-        done.complete();
-      }),
+      () => updated.complete(true),
       (error) {
         // Güncelleme başarısızsa önceki oturumun rızası geçerli kalır.
         debugPrint('Rıza bilgisi alınamadı: ${error.message}');
-        done.complete();
+        updated.complete(false);
       },
     );
-    await done.future;
+    // Eklenti bazı hatalarda iki geri çağrıyı da yapmaz; ağ da cevap
+    // vermeyebilir. Sonsuza kadar beklenmez: önceki rıza geçerli kalır,
+    // bir sonraki [start] yeniden sorar. Form adımı oyuncuyu bekler, ona
+    // süre konmaz.
+    final ok = await updated.future.timeout(
+      consentWait,
+      onTimeout: () {
+        debugPrint('Rıza bilgisi zamanında gelmedi.');
+        return false;
+      },
+    );
+    if (ok) {
+      final shown = Completer<void>();
+      ConsentForm.loadAndShowConsentFormIfRequired((error) {
+        if (error != null) debugPrint('Rıza formu: ${error.message}');
+        shown.complete();
+      });
+      await shown.future;
+    }
     privacyOptionsRequired.value =
         await ConsentInformation.instance
             .getPrivacyOptionsRequirementStatus() ==
         PrivacyOptionsRequirementStatus.required;
-    if (await ConsentInformation.instance.canRequestAds()) _begin();
+    if (await ConsentInformation.instance.canRequestAds()) await _begin();
   }
 
   Future<void> _begin() async {
     if (_started) return;
     _started = true;
-    await MobileAds.instance.initialize();
+    try {
+      await MobileAds.instance.initialize();
+    } catch (e) {
+      // Başlamadı sayılır: bir sonraki [start] yeniden dener.
+      _started = false;
+      rethrow;
+    }
     _loadRewarded();
     _loadInterstitial();
   }
@@ -170,6 +226,7 @@ class AdMobAds implements Ads {
         onAdLoaded: (ad) {
           _rewardedLoading = false;
           _rewarded = ad;
+          _rewardedAt = _now();
           _rewardedRetry = _minRetry;
           rewardedReady.value = true;
         },
@@ -193,6 +250,7 @@ class AdMobAds implements Ads {
         onAdLoaded: (ad) {
           _interstitialLoading = false;
           _interstitial = ad;
+          _interstitialAt = _now();
           _interstitialRetry = _minRetry;
         },
         onAdFailedToLoad: (error) {
@@ -209,6 +267,7 @@ class AdMobAds implements Ads {
 
   @override
   Future<bool> showRewarded() {
+    _dropStale();
     final ad = _rewarded;
     if (ad == null) return Future.value(false);
     _rewarded = null;
@@ -228,12 +287,18 @@ class AdMobAds implements Ads {
         finish();
       },
     );
-    ad.show(onUserEarnedReward: (_, _) => earned = true);
+    // Gösterim platformda hata verirse SDK geri çağırmayabilir: sonuç yine
+    // gelsin, sıradaki reklam yüklensin.
+    ad.show(onUserEarnedReward: (_, _) => earned = true).catchError((Object e) {
+      debugPrint('Ödüllü reklam gösterilemedi: $e');
+      finish();
+    });
     return done.future;
   }
 
   @override
   Future<bool> showInterstitial() {
+    _dropStale();
     final ad = _interstitial;
     if (ad == null) return Future.value(false);
     _interstitial = null;
@@ -251,16 +316,28 @@ class AdMobAds implements Ads {
         finish(false);
       },
     );
-    ad.show();
+    ad.show().catchError((Object e) {
+      debugPrint('Geçiş reklamı gösterilemedi: $e');
+      finish(false);
+    });
     return done.future;
   }
 
   @override
   Future<void> showPrivacyOptions() async {
-    await ConsentForm.showPrivacyOptionsForm((error) {
-      if (error != null) debugPrint('Gizlilik seçenekleri: ${error.message}');
-    });
+    // Ayarlar ekranı bunu beklemeden çağırır: hata yukarı çıkmaz.
+    try {
+      await ConsentForm.showPrivacyOptionsForm((error) {
+        if (error != null) debugPrint('Gizlilik seçenekleri: ${error.message}');
+      });
+    } catch (e) {
+      debugPrint('Gizlilik seçenekleri açılamadı: $e');
+    }
     // Oyuncu rıza verdiyse reklamlar artık başlayabilir.
-    if (await ConsentInformation.instance.canRequestAds()) _begin();
+    try {
+      if (await ConsentInformation.instance.canRequestAds()) await _begin();
+    } catch (e) {
+      debugPrint('Reklamlar başlatılamadı: $e');
+    }
   }
 }

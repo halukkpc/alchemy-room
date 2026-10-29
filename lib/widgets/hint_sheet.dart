@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../game_state.dart';
@@ -62,7 +64,7 @@ Future<bool?> showHintSheet(
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
           child: Text(
-            '${game.t('hintClose')}  ·  ${_left(game)}',
+            '${game.t('close')}  ·  ${_left(game)}',
             style: const TextStyle(color: AppColors.ink2),
           ),
         ),
@@ -72,8 +74,7 @@ Future<bool?> showHintSheet(
 }
 
 /// Kalan hak.
-String _left(GameState game) =>
-    game.t('hintLeft').replaceAll('{n}', '${game.hintCharges}');
+String _left(GameState game) => game.t('hintLeft', {'n': game.hintCharges});
 
 /// Hak bitti penceresi: reklam izleyip ipucu almayı önerir. Oyuncu reklamı
 /// seçerse true, kapatırsa null döner.
@@ -92,31 +93,82 @@ Future<bool?> showHintOutSheet(BuildContext context, GameState game) {
         ),
         const SizedBox(height: 6),
         Text(
-          game.t('hintNext').replaceAll('{n}', '${game.hintProgress}'),
+          game.t('hintNext', {
+            'n': game.hintProgress,
+            'm': GameState.hintEvery,
+          }),
           textAlign: TextAlign.center,
           style: const TextStyle(color: AppColors.ink2, fontSize: 14),
         ),
         const SizedBox(height: 10),
         GoldBar(value: game.hintProgress / GameState.hintEvery),
         const SizedBox(height: 20),
-        ValueListenableBuilder(
-          valueListenable: game.ads.rewardedReady,
-          builder: (context, ready, _) => _WideButton(
-            key: const ValueKey('hint-ad'),
-            filled: true,
-            onPressed: ready ? () => Navigator.pop(ctx, true) : null,
-            label: game.t(ready ? 'hintAd' : 'hintAdWait'),
-            icon: Icons.play_circle_fill_rounded,
-          ),
-        ),
+        _AdButton(game: game, onWatch: () => Navigator.pop(ctx, true)),
         const SizedBox(height: 6),
         TextButton(
           onPressed: () => Navigator.pop(ctx),
           child: Text(
-            game.t('hintClose'),
+            game.t('close'),
             style: const TextStyle(color: AppColors.ink2),
           ),
         ),
+      ],
+    ),
+  );
+}
+
+/// "Reklam izle" düğmesi. Reklam uzun süre hazır olmazsa (çevrimdışı, reklam
+/// yok) altında nedeni ve hakkın keşifle de geldiği yazar.
+class _AdButton extends StatefulWidget {
+  const _AdButton({required this.game, required this.onWatch});
+  final GameState game;
+  final VoidCallback onWatch;
+
+  /// Reklam bu kadar beklenince açıklama belirir; kısa yüklemede görünmez.
+  static const patience = Duration(seconds: 6);
+
+  @override
+  State<_AdButton> createState() => _AdButtonState();
+}
+
+class _AdButtonState extends State<_AdButton> {
+  late final Timer _timer;
+  bool _slow = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer(_AdButton.patience, () => setState(() => _slow = true));
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: widget.game.ads.rewardedReady,
+    builder: (context, ready, _) => Column(
+      children: [
+        _WideButton(
+          key: const ValueKey('hint-ad'),
+          filled: true,
+          onPressed: ready ? widget.onWatch : null,
+          label: widget.game.t(ready ? 'hintAd' : 'hintAdWait'),
+          icon: Icons.play_circle_fill_rounded,
+        ),
+        if (!ready && _slow)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+              widget.game.t('hintAdSlow'),
+              key: const ValueKey('hint-ad-slow'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.ink3, fontSize: 13),
+            ),
+          ),
       ],
     ),
   );
@@ -140,7 +192,7 @@ class _Frame extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF2A1A5E), Color(0xFF160D38)],
+            colors: [AppColors.bg2, Color(0xFF160D38)],
           ),
           border: Border.all(color: AppColors.cardBorder),
         ),
@@ -212,7 +264,7 @@ class _WideButton extends StatelessWidget {
           ? FilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.gold,
-                foregroundColor: const Color(0xFF2B1A00),
+                foregroundColor: AppColors.onGold,
                 disabledBackgroundColor: AppColors.gold.withValues(alpha: .3),
                 disabledForegroundColor: AppColors.ink2,
                 shape: shape,

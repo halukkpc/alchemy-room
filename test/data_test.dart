@@ -256,4 +256,25 @@ void main() {
     expect(loaded.guide('tr').length, lore.guide('tr').length);
     expect(loaded.text('air', 'tr'), isNotNull);
   });
+
+  test('yayınlanmış öğe kimlikleri kaybolmaz (silinirse ya da değişirse '
+      '"renamed" içine yazılmalı)', () {
+    // Oyuncuların kayıtlarında bu kimlikler var. Yeni öğe eklenince bu
+    // listeye de eklenir; listeden çıkarılmaz.
+    final released = (jsonDecode(
+      File('test/data/released_ids.json').readAsStringSync(),
+    ) as List).cast<String>();
+    expect(
+      released.where((id) => !book.items.containsKey(book.renamed[id] ?? id)),
+      isEmpty,
+    );
+    for (final MapEntry(key: old, value: now) in book.renamed.entries) {
+      expect(book.items.containsKey(now), isTrue, reason: '$old → $now');
+      expect(book.items.containsKey(old), isFalse, reason: old);
+    }
+  });
+
+  test('katman sayısı kategorilerden gelir', () {
+    expect(book.layerCount, 6);
+  });
 }

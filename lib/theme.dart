@@ -10,6 +10,9 @@ class AppColors {
   static const gold = Color(0xFFF2C14E);
   static const gold2 = Color(0xFFFFDF8A);
   static const goldDark = Color(0xFFA8791C);
+
+  /// Altın zemin üstündeki koyu yazı ve ikon rengi.
+  static const onGold = Color(0xFF2B1A00);
   static const danger = Color(0xFFFF6B81);
   static final card = Colors.white.withValues(alpha: .06);
   static final cardBorder = Colors.white.withValues(alpha: .12);

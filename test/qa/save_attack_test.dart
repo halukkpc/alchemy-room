@@ -401,6 +401,22 @@ void main() {
       );
     });
 
+    test('kayıt ikinci kez bozulursa ilk yedek ezilmez', () async {
+      final first = mid.substring(0, mid.length ~/ 2);
+      SharedPreferences.setMockInitialValues({key: first});
+      var prefs = await SharedPreferences.getInstance();
+      GameState(book, prefs).discover('steam');
+
+      SharedPreferences.setMockInitialValues({
+        key: '{"fou',
+        'simya.v1.bozuk': first,
+      });
+      prefs = await SharedPreferences.getInstance();
+      GameState(book, prefs);
+      expect(prefs.getString('simya.v1.bozuk'), first);
+      expect(prefs.getString('simya.v1.bozuk.son'), '{"fou');
+    });
+
     test('hiçbir şey kurtarılamazsa yeni oyun ve "okunamadı" notu', () async {
       for (final bad in <Object>['{"fou', '[]', 42]) {
         SharedPreferences.setMockInitialValues({key: bad});
@@ -466,7 +482,7 @@ void main() {
       await openApp(tester, game);
       await tester.pump();
       expect(find.text(game.t('saveNewer')), findsOneWidget);
-      await tester.tap(find.text(game.t('hintClose')));
+      await tester.tap(find.text(game.t('close')));
       await tester.pumpAndSettle();
       expect(find.text(game.t('saveNewer')), findsNothing);
       expect(game.saveNotice, isNull);

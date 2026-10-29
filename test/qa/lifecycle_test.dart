@@ -24,6 +24,18 @@ import '../recipe_scan_test.dart' show playThrough;
 
 final notes = <String>[];
 
+/// Başlatılma sayısını tutan, istenirse başlarken hata veren mağaza.
+class CountingStore extends FakeStore {
+  bool startThrows = false;
+  int starts = 0;
+  @override
+  Future<void> start(VoidCallback onOwned) async {
+    starts++;
+    if (startThrows) throw Exception('mağaza yok');
+    await super.start(onOwned);
+  }
+}
+
 /// Başlarken ya da gösterirken hata fırlatan reklamlar (çevrimdışı, SDK
 /// hatası).
 class BrokenAds extends FakeAds {
@@ -275,6 +287,32 @@ void main() {
         'gelince ikinci deneme ${retried ? 'çalıştı, ekran takılmadı' : 'ÇALIŞMADI'}.',
       );
       expect(find.text('Çalışma alanına koy'), findsOneWidget);
+    });
+  });
+
+  group('Mağaza başlatılamadıysa yeniden denenir', () {
+    test('uygulama öne gelince mağaza yeniden başlatılır, hatası yakalanır; '
+        'reklamsız alındıysa denenmez', () async {
+      final store = CountingStore();
+      final (game, _) = await clockedGame(store: store);
+      store
+        ..startThrows = true
+        ..starts = 0;
+      final errors = <Object>[];
+      await runZonedGuarded(() async {
+        game
+          ..paused()
+          ..resumed();
+        await pumpEventQueue();
+      }, (e, _) => errors.add(e));
+      expect(store.starts, 1);
+      expect(errors, isEmpty);
+
+      game.grantAdFree();
+      game
+        ..paused()
+        ..resumed();
+      expect(store.starts, 1);
     });
   });
 
