@@ -1,6 +1,9 @@
 # Miscellaneous
 *.class
 *.lock
+# Uygulamada pubspec.lock repoda tutulur: yayın derlemesi her makinede
+# aynı paket sürümleriyle yapılır.
+!pubspec.lock
 *.log
 *.pyc
 *.swp
