@@ -6,7 +6,7 @@ publish_to: 'none'
 # Sürüm adı + derleme numarası: Android'de versionName+versionCode,
 # iOS'ta CFBundleShortVersionString+CFBundleVersion. Her mağaza yüklemesinde
 # derleme numarası artırılmalı.
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.13.4
